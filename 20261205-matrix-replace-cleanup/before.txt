@@ -1,0 +1,27 @@
+# Before: main 762f028b1bb6 packed as a local update tarball
+# Flow per run: fresh container on OpenClaw 2026.12.1 with ClawHub @openclaw/matrix 2026.12.1,
+# Matrix encryption on, local Matrix homeserver, mock model; then: openclaw update --tag ./openclaw.tgz --yes
+
+## Gateway journal, run b1, around the in-place plugin replacement (journalctl --user)
+node[2240]: 2026-12-05T11:01:33.056+00:00 [reload] config change detected; evaluating reload (plugins.installs.matrix.version, plugins.installs.matrix.integrity, plugins.installs.matrix.resolvedAt, plugins.installs.matrix.installedAt, plugins.installs.matrix.npmIntegrity, plugins.installs.matrix.npmShasum, plugins.installs.matrix.npmTarballName, plugins.installs.matrix.clawpackSha256, plugins.installs.matrix.clawpackSize, plugins.installs.matrix.sourceSnapshotDigests)
+node[2240]: 2026-12-05T11:01:33.789+00:00 [gateway] Waiting for admitted plugin cleanup before replacing it.
+node[2240]: 2026-12-05T11:01:33.789+00:00 [gateway] Plugin retained references (queued); a turn awaiting its own retained work cannot drain.
+node[2240]: 2026-12-05T11:01:33.791+00:00 [MatrixClient.sync] SyncApi.stop
+node[2240]: 2026-12-05T11:01:33.794+00:00 [MatrixClient] stopping MatrixClient
+node[2240]: 2026-12-05T11:01:33.794+00:00 [MatrixClient.sync] SyncApi.stop
+node[2233]: 2026-12-05T11:01:33.808+00:00 [IdbPersistence] Failed to persist IndexedDB snapshot: Error: Plugin "matrix" runtime is no longer active.
+node[2233]:     at capturePluginStateOperationModuleSource (file:///home/claw/.openclaw/git-install/releases/95fbef15-eb4a-4325-89e8-6d4acc9dac62/openclaw/dist/plugin-setup-module-CuDQ6d89.mjs:119:1525)
+node[2233]:     at Object.openKeyedStoreV2 (file:///home/claw/.openclaw/git-install/releases/95fbef15-eb4a-4325-89e8-6d4acc9dac62/openclaw/dist/plugin-state-store-BZzWsLI_.mjs:11:6505)
+node[2233]:     at async Object.persistSnapshot (file:///home/claw/.openclaw/tmp/plugin-captures/1eafacb3-543e-488f-a474-8b549f30c5bf/captures/plugin-preparation-Xo1tzf/openclaw-plugin-build-HomILz/package-0/node_modules/matrix/dist/.setup/sdk-Cu2qdD8m.mjs:1117:7)
+node[2240]: 2026-12-05T11:01:36.327+00:00 [gateway] Plugin replacement applied: matrix
+node[2233]: 2026-12-05T11:01:36.702+00:00 [matrix] [default] channel exited: Matrix crypto state has an unresolved unsafe final state (discarded, failed, or lost save); refusing another owner. Preserve the account state and run "openclaw matrix doctor inspect". Recovery guidance: https://docs.openclaw.ai/channels/matrix/encryption
+node[2240]: 2026-12-05T11:01:36.702+00:00 [matrix] [default] auto-restart attempt 1/10 in 5s
+
+## Result per run (state read with: openclaw matrix doctor inspect; openclaw channels status)
+before-main/b1: before update channel=CONNECTED store=CLEAN | after update store=BLOCKED channel=REFUSED | core 2026.12.2 (before-main/b10), matrix plugin replaced to before-main/b11, replacements=1 persist-failures=1 unsafe-final-state-lines=4
+before-main/b2: before update channel=CONNECTED store=CLEAN | after update store=BLOCKED channel=REFUSED | core 2026.12.2 (before-main/b20), matrix plugin replaced to before-main/b21, replacements=1 persist-failures=1 unsafe-final-state-lines=4
+before-main/b3: before update channel=CONNECTED store=CLEAN | after update store=BLOCKED channel=REFUSED | core 2026.12.2 (before-main/b30), matrix plugin replaced to before-main/b31, replacements=1 persist-failures=1 unsafe-final-state-lines=4
+before-main/b4: before update channel=CONNECTED store=CLEAN | after update store=BLOCKED channel=REFUSED | core 2026.12.2 (before-main/b40), matrix plugin replaced to before-main/b41, replacements=1 persist-failures=1 unsafe-final-state-lines=4
+
+## Gateway send after the update, run b4
+b4: store=BLOCKED messageId=(none) encrypted events stored by the homeserver after the update=0
