@@ -1,0 +1,27 @@
+# After: this branch (ff00c6e95c3 = main 762f028b1bb6 plus the fix), packed the same way, same flow
+
+## Gateway journal, run a1, around the in-place plugin replacement (journalctl --user)
+node[2241]: 2026-12-05T11:45:59.355+00:00 [reload] config change detected; evaluating reload (plugins.installs.matrix.version, plugins.installs.matrix.integrity, plugins.installs.matrix.resolvedAt, plugins.installs.matrix.installedAt, plugins.installs.matrix.npmIntegrity, plugins.installs.matrix.npmShasum, plugins.installs.matrix.npmTarballName, plugins.installs.matrix.clawpackSha256, plugins.installs.matrix.clawpackSize, plugins.installs.matrix.sourceSnapshotDigests)
+node[2241]: 2026-12-05T11:46:00.115+00:00 [gateway] Waiting for admitted plugin cleanup before replacing it.
+node[2241]: 2026-12-05T11:46:00.116+00:00 [gateway] Plugin retained references (queued); a turn awaiting its own retained work cannot drain.
+node[2241]: 2026-12-05T11:46:02.670+00:00 [gateway] Plugin replacement applied: matrix
+node[2241]: 2026-12-05T11:46:02.677+00:00 [matrix] [default] starting account (reason: plugin-reload)
+node[2241]: 2026-12-05T11:46:02.677+00:00 [matrix] [default] starting provider (http://fix-196512-hs:8008)
+node[2241]: 2026-12-05T11:46:02.963+00:00 [reload] config hot reload applied (plugins.installs.matrix.version, plugins.installs.matrix.integrity, plugins.installs.matrix.npmIntegrity, plugins.installs.matrix.npmShasum, plugins.installs.matrix.npmTarballName, plugins.installs.matrix.clawpackSha256, plugins.installs.matrix.clawpackSize, plugins.installs.matrix.sourceSnapshotDigests)
+node[2241]: 2026-12-05T11:46:02.968+00:00 [reload] config source revision 1 accepted (file)
+node[2241]: 2026-12-05T11:46:03.024+00:00 [ws] ⇄ res ✓ plugins.reload 3873ms bytes=420 conn=d9df9dbb…8852 id=2:b0d43671-2…6c22
+
+## Count of failure lines in the whole update journal of each run
+a1: 'Failed to persist IndexedDB snapshot'=0 'unsafe final state'=0
+a2: 'Failed to persist IndexedDB snapshot'=0 'unsafe final state'=0
+a3: 'Failed to persist IndexedDB snapshot'=0 'unsafe final state'=0
+
+## Result per run (state read with: openclaw matrix doctor inspect; openclaw channels status)
+after-fix/a1: before update channel=CONNECTED store=CLEAN | after update store=CLEAN channel=CONNECTED | core 2026.12.2 (after-fix/a10), matrix plugin replaced to after-fix/a11, replacements=1 persist-failures=0 unsafe-final-state-lines=0
+after-fix/a2: before update channel=CONNECTED store=CLEAN | after update store=CLEAN channel=CONNECTED | core 2026.12.2 (after-fix/a20), matrix plugin replaced to after-fix/a21, replacements=1 persist-failures=0 unsafe-final-state-lines=0
+after-fix/a3: before update channel=CONNECTED store=CLEAN | after update store=CLEAN channel=CONNECTED | core 2026.12.2 (after-fix/a30), matrix plugin replaced to after-fix/a31, replacements=1 persist-failures=0 unsafe-final-state-lines=0
+
+## Gateway send after the update: m.room.encrypted events from the bot stored by the homeserver
+a1: message id returned, encrypted events stored after the update=2
+a2: message id returned, encrypted events stored after the update=2
+a3: message id returned, encrypted events stored after the update=2
