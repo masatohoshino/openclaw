@@ -1,0 +1,47 @@
+# After: fix/matrix-startup-stop 35ad5b3e304 (base 1c6e5327f37 plus the fix), packed the same way, same rig and steps
+# Proxy holds GET /room_keys/version and POST /keys/query for proxyDelayMs (injected: a slow homeserver);
+# proxyDelayMs=0 rows are the fast-homeserver control, mode=plain rows a normal stop of a fully started account.
+
+mode=startup proxyDelayMs=3000 stopAfterS=0.5 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=3000 stopAfterS=1.0 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=3000 stopAfterS=1.5 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=3000 stopAfterS=2.0 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=8000 stopAfterS=0.5 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=8000 stopAfterS=1.0 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=8000 stopAfterS=1.5 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=8000 stopAfterS=2.0 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=0 stopAfterS=0.5 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=0 stopAfterS=1.0 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=0 stopAfterS=2.0 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=0 stopAfterS=0.5 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=0 stopAfterS=1.0 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=0 stopAfterS=2.0 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=plain proxyDelayMs=0 stopAfterS=0 inspect=CLEAN next-start=CONNECTED sigterms=1 shutdown-clean=1 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=plain proxyDelayMs=0 stopAfterS=0 inspect=CLEAN next-start=CONNECTED sigterms=1 shutdown-clean=1 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=plain proxyDelayMs=0 stopAfterS=0 inspect=CLEAN next-start=CONNECTED sigterms=1 shutdown-clean=1 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+
+mode=plain proxyDelayMs=0 stopAfterS=0 shutdown durations (normal stop, then stop during startup): 151ms 
+mode=plain proxyDelayMs=0 stopAfterS=0 shutdown durations (normal stop, then stop during startup): 214ms 
+mode=plain proxyDelayMs=0 stopAfterS=0 shutdown durations (normal stop, then stop during startup): 178ms 
+mode=startup proxyDelayMs=0 stopAfterS=0.5 shutdown durations (normal stop, then stop during startup): 197ms 470ms 
+mode=startup proxyDelayMs=0 stopAfterS=0.5 shutdown durations (normal stop, then stop during startup): 201ms 475ms 
+mode=startup proxyDelayMs=0 stopAfterS=1.0 shutdown durations (normal stop, then stop during startup): 215ms 497ms 
+mode=startup proxyDelayMs=0 stopAfterS=1.0 shutdown durations (normal stop, then stop during startup): 239ms 310ms 
+mode=startup proxyDelayMs=0 stopAfterS=2.0 shutdown durations (normal stop, then stop during startup): 222ms 354ms 
+mode=startup proxyDelayMs=0 stopAfterS=2.0 shutdown durations (normal stop, then stop during startup): 170ms 373ms 
+mode=startup proxyDelayMs=3000 stopAfterS=0.5 shutdown durations (normal stop, then stop during startup): 222ms 539ms 
+mode=startup proxyDelayMs=3000 stopAfterS=1.0 shutdown durations (normal stop, then stop during startup): 229ms 386ms 
+mode=startup proxyDelayMs=3000 stopAfterS=1.5 shutdown durations (normal stop, then stop during startup): 213ms 666ms 
+mode=startup proxyDelayMs=3000 stopAfterS=2.0 shutdown durations (normal stop, then stop during startup): 207ms 427ms 
+mode=startup proxyDelayMs=8000 stopAfterS=0.5 shutdown durations (normal stop, then stop during startup): 178ms 485ms 
+mode=startup proxyDelayMs=8000 stopAfterS=1.0 shutdown durations (normal stop, then stop during startup): 199ms 347ms 
+mode=startup proxyDelayMs=8000 stopAfterS=1.5 shutdown durations (normal stop, then stop during startup): 264ms 649ms 
+mode=startup proxyDelayMs=8000 stopAfterS=2.0 shutdown durations (normal stop, then stop during startup): 202ms 433ms 
+
+# Journal of the try proxyDelayMs=3000 stopAfterS=1.0:
+2026-12-05T17:02:44.642+00:00 [gateway] received SIGTERM; shutting down
+2026-12-05T17:02:44.894+00:00 [shutdown] completed cleanly in 229ms
+2026-12-05T17:02:53.075+00:00 [matrix] [default] starting account (reason: startup)
+2026-12-05T17:02:54.116+00:00 [gateway] received SIGTERM; shutting down
+2026-12-05T17:02:54.572+00:00 [shutdown] completed cleanly in 386ms
+2026-12-05T17:03:02.705+00:00 [matrix] [default] starting account (reason: startup)
