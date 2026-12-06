@@ -1,0 +1,36 @@
+# Before: upstream/main 1c6e5327f37, OpenClaw core and Matrix plugin packed from that commit
+# Proxy holds GET /room_keys/version and POST /keys/query for proxyDelayMs (injected: a slow homeserver).
+# Each row: normal stop of the connected account, start, second stop stopAfterS after
+# 'starting account (reason: startup)', next start, matrix doctor inspect, one encrypted send.
+
+mode=startup proxyDelayMs=3000 stopAfterS=0.5 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=3000 stopAfterS=1.0 inspect=BLOCKED next-start=REFUSED sigterms=2 shutdown-clean=1 shutdown-warnings=1 stop-timeouts=4 refusal-lines=2 encrypted-arrived=-
+mode=startup proxyDelayMs=3000 stopAfterS=2.0 inspect=BLOCKED next-start=REFUSED sigterms=2 shutdown-clean=1 shutdown-warnings=1 stop-timeouts=4 refusal-lines=2 encrypted-arrived=-
+mode=startup proxyDelayMs=8000 stopAfterS=0.5 inspect=CLEAN next-start=CONNECTED sigterms=2 shutdown-clean=2 shutdown-warnings=0 stop-timeouts=0 refusal-lines=0 encrypted-arrived=1
+mode=startup proxyDelayMs=8000 stopAfterS=1.0 inspect=BLOCKED next-start=REFUSED sigterms=2 shutdown-clean=1 shutdown-warnings=1 stop-timeouts=4 refusal-lines=2 encrypted-arrived=-
+mode=startup proxyDelayMs=8000 stopAfterS=2.0 inspect=BLOCKED next-start=REFUSED sigterms=2 shutdown-clean=1 shutdown-warnings=1 stop-timeouts=4 refusal-lines=2 encrypted-arrived=-
+mode=startup proxyDelayMs=3000 stopAfterS=1.5 inspect=BLOCKED next-start=REFUSED sigterms=2 shutdown-clean=1 shutdown-warnings=1 stop-timeouts=4 refusal-lines=2 encrypted-arrived=-
+mode=startup proxyDelayMs=8000 stopAfterS=1.5 inspect=BLOCKED next-start=REFUSED sigterms=2 shutdown-clean=1 shutdown-warnings=1 stop-timeouts=4 refusal-lines=2 encrypted-arrived=-
+
+mode=startup proxyDelayMs=3000 stopAfterS=0.5 shutdown durations (normal stop, then stop during startup): 150ms 417ms 
+mode=startup proxyDelayMs=3000 stopAfterS=1.0 shutdown durations (normal stop, then stop during startup): 185ms 10345ms 
+mode=startup proxyDelayMs=3000 stopAfterS=1.5 shutdown durations (normal stop, then stop during startup): 165ms 10491ms 
+mode=startup proxyDelayMs=3000 stopAfterS=2.0 shutdown durations (normal stop, then stop during startup): 216ms 10337ms 
+mode=startup proxyDelayMs=8000 stopAfterS=0.5 shutdown durations (normal stop, then stop during startup): 238ms 443ms 
+mode=startup proxyDelayMs=8000 stopAfterS=1.0 shutdown durations (normal stop, then stop during startup): 218ms 10308ms 
+mode=startup proxyDelayMs=8000 stopAfterS=1.5 shutdown durations (normal stop, then stop during startup): 165ms 10610ms 
+mode=startup proxyDelayMs=8000 stopAfterS=2.0 shutdown durations (normal stop, then stop during startup): 249ms 10398ms 
+
+# Journal of the try proxyDelayMs=3000 stopAfterS=1.0:
+2026-12-05T16:20:01.105+00:00 [gateway] received SIGTERM; shutting down
+2026-12-05T16:20:01.317+00:00 [shutdown] completed cleanly in 185ms
+2026-12-05T16:20:09.696+00:00 [matrix] [default] starting account (reason: startup)
+2026-12-05T16:20:10.710+00:00 [gateway] received SIGTERM; shutting down
+2026-12-05T16:20:15.930+00:00 [matrix] [default] channel stop exceeded 5000ms after abort; continuing shutdown
+2026-12-05T16:20:20.981+00:00 [plugins/cleanup] Plugin matrix forced retirement after 5000ms: 1 still-running call(s), 0 retained consumer(s); resource cleanup remains pending.
+2026-12-05T16:20:21.065+00:00 [plugins/cleanup] Plugin matrix cleanup failed: Plugin matrix cleanup did not settle; Matrix client retirement did not settle within 5000ms
+2026-12-05T16:20:21.071+00:00 [shutdown] Plugin matrix cleanup failed (instance): Plugin matrix forced retirement after 5000ms: 1 still-running call(s), 0 retained consumer(s); resource cleanup remains pending.
+2026-12-05T16:20:21.071+00:00 [shutdown] completed in 10345ms with warnings: channel/matrix, plugin/matrix
+2026-12-05T16:20:30.200+00:00 [matrix] [default] starting account (reason: startup)
+2026-12-05T16:20:30.767+00:00 [matrix] [default] channel exited: Matrix crypto state has an unresolved unsafe final state (discarded, failed, or lost save); refusing another owner. Preserve the account state and run "openclaw matrix doctor inspect". Recovery g
+2026-12-05T16:20:36.162+00:00 [matrix] [default] starting account (reason: auto-restart)
