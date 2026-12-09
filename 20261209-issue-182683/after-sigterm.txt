@@ -1,0 +1,91 @@
+After: branch c85c6b667fa5, SIGTERM to Doctor during repair (2 runs), plus SIGKILL (stated limit)
+Ubuntu 24.04 KVM guest, 4 GB RAM, 2 vCPUs, Node 24.23.0. OpenClaw 2026.12.6 installed with install.sh and onboarded
+(systemd user service openclaw-gateway, loopback 18789), then updated to the packed build with
+'openclaw update --tag ./openclaw.tgz'. 'openclaw doctor --fix --yes' runs in a pseudo-terminal; 5 s after it
+prints 'Stopped the managed Gateway for Doctor repair.' the interruption is sent. Checks run 60 s after Doctor exits.
+
+=================== run: after-term-1
+06:13:14 cli OpenClaw 2026.12.5 (c85c6b6); unit active
+06:13:18 doctor printed Stopped after 5s; signalling in 5s
+06:13:23 unit before signal: inactive
+06:13:23 sent SIGTERM to Doctor pid 2282
+06:13:33 Doctor pid 2282 gone after 11s
+06:13:33 doctor exit=143
+--- Doctor's last lines (as printed in its terminal)
+Doctor interrupted by SIGTERM; cancelling inspections and settling admitted repairs before exit.
+Doctor: maintenance finish
+Restarted systemd service: openclaw-gateway.service
+Gateway restarted and verified after Doctor maintenance.
+The Gateway was stopped for 14.8 s.
+Doctor could not complete maintenance. Check the reported service state and resolve the failure.
+Doctor: maintenance release
+Doctor interrupted by SIGTERM; cancelling inspections and settling admitted repairs before exit.
+CLI signal cleanup did not complete. Retry the command to reclaim interrupted snapshots.
+--- 60 s later
+$ systemctl --user is-active openclaw-gateway.service
+active
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18789/healthz
+200
+$ openclaw gateway status
+CLI version: 2026.12.5 (~/.openclaw/git-install/openclaw/dist/entry.js)
+Gateway version: 2026.12.5
+Runtime: running (pid 2771, state active, sub running)
+Connectivity check: ok
+Listening: 127.0.0.1:18789
+
+=================== run: after-term-2
+06:16:10 cli OpenClaw 2026.12.5 (c85c6b6); unit active
+06:16:14 doctor printed Stopped after 5s; signalling in 5s
+06:16:19 unit before signal: inactive
+06:16:19 sent SIGTERM to Doctor pid 2250
+06:16:28 Doctor pid 2250 gone after 10s
+06:16:28 doctor exit=143
+--- Doctor's last lines (as printed in its terminal)
+Doctor interrupted by SIGTERM; cancelling inspections and settling admitted repairs before exit.
+Doctor: maintenance finish
+Restarted systemd service: openclaw-gateway.service
+Gateway restarted and verified after Doctor maintenance.
+The Gateway was stopped for 13.5 s.
+Doctor could not complete maintenance. Check the reported service state and resolve the failure.
+Doctor: maintenance release
+Doctor interrupted by SIGTERM; cancelling inspections and settling admitted repairs before exit.
+CLI signal cleanup did not complete. Retry the command to reclaim interrupted snapshots.
+--- 60 s later
+$ systemctl --user is-active openclaw-gateway.service
+active
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18789/healthz
+200
+$ openclaw gateway status
+CLI version: 2026.12.5 (~/.openclaw/git-install/openclaw/dist/entry.js)
+Gateway version: 2026.12.5
+Runtime: running (pid 2739, state active, sub running)
+Connectivity check: ok
+Listening: 127.0.0.1:18789
+
+=================== run: after-kill-1
+06:25:06 cli OpenClaw 2026.12.5 (c85c6b6); unit active
+06:25:10 doctor printed Stopped after 5s; signalling in 5s
+06:25:15 unit before signal: inactive
+06:25:15 sent SIGKILL to Doctor pid 2263
+06:25:16 Doctor pid 2263 gone after 2s
+06:25:16 doctor exit=137
+--- Doctor's last lines (as printed in its terminal)
+Doctor: validate
+Doctor: materialize
+Doctor: observe
+Doctor: plugin metadata completion
+Doctor: cron repair import
+Doctor: cron repair
+Doctor: cron policy scan
+Doctor: legacy state migrations
+bash: line 1:  2263 Killed                  openclaw doctor --fix --yes
+--- 60 s later
+$ systemctl --user is-active openclaw-gateway.service
+inactive
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18789/healthz
+000
+$ openclaw gateway status
+CLI version: 2026.12.5 (~/.openclaw/git-install/openclaw/dist/entry.js)
+Gateway service version: 2026.12.5 (~/.openclaw/git-install/releases/7b6c4fa6-a504-46b5-8bd0-611d95c672b9/openclaw)
+Runtime: stopped (state inactive, sub dead, last exit 0, reason 1)
+Connectivity check: failed
