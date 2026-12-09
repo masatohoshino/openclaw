@@ -1,0 +1,93 @@
+Before: base bb1c71d52f0c, terminal closed during repair (3 runs)
+Ubuntu 24.04 KVM guest, 4 GB RAM, 2 vCPUs, Node 24.23.0. OpenClaw 2026.12.6 installed with install.sh and onboarded
+(systemd user service openclaw-gateway, loopback 18789), then updated to the packed build with
+'openclaw update --tag ./openclaw.tgz'. 'openclaw doctor --fix --yes' runs in a pseudo-terminal; 5 s after it
+prints 'Stopped the managed Gateway for Doctor repair.' the interruption is sent. Checks run 60 s after Doctor exits.
+
+=================== run: before-hup-1
+06:21:31 cli OpenClaw 2026.12.5 (bb1c71d); unit active
+06:21:35 doctor printed Stopped after 5s; signalling in 5s
+06:21:40 unit before signal: inactive
+06:21:40 closed the terminal
+06:21:44 Doctor pid 2333 gone after 5s
+06:21:44 doctor exit=1
+--- Doctor's last lines (as printed in its terminal)
+Doctor: env
+Doctor: validate
+Doctor: materialize
+Doctor: observe
+Doctor: plugin metadata completion
+Doctor: cron repair import
+Doctor: cron repair
+Doctor: cron policy scan
+Doctor: legacy state migrations
+--- 60 s later
+$ systemctl --user is-active openclaw-gateway.service
+inactive
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18789/healthz
+000
+$ openclaw gateway status
+CLI version: 2026.12.5 (~/.openclaw/git-install/openclaw/dist/entry.js)
+Gateway service version: 2026.12.5 (~/.openclaw/git-install/releases/1d35ebdf-72d6-4a47-b3d8-75fa460baa23/openclaw)
+Runtime: stopped (state inactive, sub dead, last exit 0, reason 1)
+Connectivity check: failed
+
+=================== run: before-hup-2
+06:24:20 cli OpenClaw 2026.12.5 (bb1c71d); unit active
+06:24:25 doctor printed Stopped after 6s; signalling in 5s
+06:24:30 unit before signal: inactive
+06:24:30 closed the terminal
+06:24:33 Doctor pid 2238 gone after 4s
+06:24:33 doctor exit=1
+--- Doctor's last lines (as printed in its terminal)
+Doctor: env
+Doctor: validate
+Doctor: materialize
+Doctor: observe
+Doctor: plugin metadata completion
+Doctor: cron repair import
+Doctor: cron repair
+Doctor: cron policy scan
+Doctor: legacy state migrations
+--- 60 s later
+$ systemctl --user is-active openclaw-gateway.service
+inactive
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18789/healthz
+000
+$ openclaw gateway status
+CLI version: 2026.12.5 (~/.openclaw/git-install/openclaw/dist/entry.js)
+Gateway service version: 2026.12.5 (~/.openclaw/git-install/releases/acf86dce-2a3d-405e-a1e3-eb4e5fb8158e/openclaw)
+Runtime: stopped (state inactive, sub dead, last exit 0, reason 1)
+Connectivity check: failed
+
+=================== run: before-hup-3
+06:28:36 cli OpenClaw 2026.12.5 (bb1c71d); unit active
+06:28:40 doctor printed Stopped after 5s; signalling in 5s
+06:28:45 unit before signal: inactive
+06:28:45 closed the terminal
+06:28:47 Doctor pid 2274 gone after 3s
+06:28:47 doctor exit=1
+--- Doctor's last lines (as printed in its terminal)
+Doctor: env
+Doctor: validate
+Doctor: materialize
+Doctor: observe
+Doctor: plugin metadata completion
+Doctor: cron repair import
+Doctor: cron repair
+Doctor: cron policy scan
+Doctor: legacy state migrations
+--- Doctor's file log after the terminal closed (messages only)
+Doctor interrupted by output I/O failed (EIO); cancelling inspections and settling admitted repairs before exit.
+Warning: Doctor could not complete Gateway recovery: Doctor gateway-restoration failed. The managed Gateway could not be restored after Doctor maintenance: AbortError: CLI stopping (output I/O failed (EIO)) Run openclaw gateway status --deep; resolve the repor
+Doctor could not complete maintenance. Check the reported service state and resolve the failure.
+--- 60 s later
+$ systemctl --user is-active openclaw-gateway.service
+inactive
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18789/healthz
+000
+$ openclaw gateway status
+CLI version: 2026.12.5 (~/.openclaw/git-install/openclaw/dist/entry.js)
+Gateway service version: 2026.12.5 (~/.openclaw/git-install/releases/564110c5-1b07-485f-9e81-6375d3468906/openclaw)
+Runtime: stopped (state inactive, sub dead, last exit 0, reason 1)
+Connectivity check: failed
