@@ -1,0 +1,95 @@
+After: branch c85c6b667fa5, terminal closed during repair (3 runs)
+Ubuntu 24.04 KVM guest, 4 GB RAM, 2 vCPUs, Node 24.23.0. OpenClaw 2026.12.6 installed with install.sh and onboarded
+(systemd user service openclaw-gateway, loopback 18789), then updated to the packed build with
+'openclaw update --tag ./openclaw.tgz'. 'openclaw doctor --fix --yes' runs in a pseudo-terminal; 5 s after it
+prints 'Stopped the managed Gateway for Doctor repair.' the interruption is sent. Checks run 60 s after Doctor exits.
+
+=================== run: after-hup-1
+06:19:12 cli OpenClaw 2026.12.5 (c85c6b6); unit active
+06:19:16 doctor printed Stopped after 5s; signalling in 5s
+06:19:21 unit before signal: inactive
+06:19:21 closed the terminal
+06:19:32 Doctor pid 2250 gone after 12s
+06:19:32 doctor exit=1
+--- Doctor's last lines (as printed in its terminal)
+Doctor: env
+Doctor: validate
+Doctor: materialize
+Doctor: observe
+Doctor: plugin metadata completion
+Doctor: cron repair import
+Doctor: cron repair
+Doctor: cron policy scan
+Doctor: legacy state migrations
+--- 60 s later
+$ systemctl --user is-active openclaw-gateway.service
+active
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18789/healthz
+200
+$ openclaw gateway status
+CLI version: 2026.12.5 (~/.openclaw/git-install/openclaw/dist/entry.js)
+Gateway version: 2026.12.5
+Runtime: running (pid 2775, state active, sub running)
+Connectivity check: ok
+Listening: 127.0.0.1:18789
+
+=================== run: after-hup-2
+06:22:06 cli OpenClaw 2026.12.5 (c85c6b6); unit active
+06:22:10 doctor printed Stopped after 5s; signalling in 5s
+06:22:15 unit before signal: inactive
+06:22:15 closed the terminal
+06:22:26 Doctor pid 2252 gone after 12s
+06:22:26 doctor exit=1
+--- Doctor's last lines (as printed in its terminal)
+Doctor: env
+Doctor: validate
+Doctor: materialize
+Doctor: observe
+Doctor: plugin metadata completion
+Doctor: cron repair import
+Doctor: cron repair
+Doctor: cron policy scan
+Doctor: legacy state migrations
+--- 60 s later
+$ systemctl --user is-active openclaw-gateway.service
+active
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18789/healthz
+200
+$ openclaw gateway status
+CLI version: 2026.12.5 (~/.openclaw/git-install/openclaw/dist/entry.js)
+Gateway version: 2026.12.5
+Runtime: running (pid 2777, state active, sub running)
+Connectivity check: ok
+Listening: 127.0.0.1:18789
+
+=================== run: after-hup-3
+06:31:33 cli OpenClaw 2026.12.5 (c85c6b6); unit active
+06:31:37 doctor printed Stopped after 5s; signalling in 5s
+06:31:42 unit before signal: inactive
+06:31:42 closed the terminal
+06:31:54 Doctor pid 2250 gone after 13s
+06:31:54 doctor exit=1
+--- Doctor's last lines (as printed in its terminal)
+Doctor: env
+Doctor: validate
+Doctor: materialize
+Doctor: observe
+Doctor: plugin metadata completion
+Doctor: cron repair import
+Doctor: cron repair
+Doctor: cron policy scan
+Doctor: legacy state migrations
+--- Doctor's file log after the terminal closed (messages only)
+Doctor interrupted by output I/O failed (EIO); cancelling inspections and settling admitted repairs before exit.
+Gateway restarted and verified after Doctor maintenance.
+--- 60 s later
+$ systemctl --user is-active openclaw-gateway.service
+active
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18789/healthz
+200
+$ openclaw gateway status
+CLI version: 2026.12.5 (~/.openclaw/git-install/openclaw/dist/entry.js)
+Gateway version: 2026.12.5
+Runtime: running (pid 2769, state active, sub running)
+Connectivity check: ok
+Listening: 127.0.0.1:18789
