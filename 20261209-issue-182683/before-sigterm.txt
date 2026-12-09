@@ -1,0 +1,61 @@
+Before: base bb1c71d52f0c, SIGTERM to Doctor during repair (2 runs)
+Ubuntu 24.04 KVM guest, 4 GB RAM, 2 vCPUs, Node 24.23.0. OpenClaw 2026.12.6 installed with install.sh and onboarded
+(systemd user service openclaw-gateway, loopback 18789), then updated to the packed build with
+'openclaw update --tag ./openclaw.tgz'. 'openclaw doctor --fix --yes' runs in a pseudo-terminal; 5 s after it
+prints 'Stopped the managed Gateway for Doctor repair.' the interruption is sent. Checks run 60 s after Doctor exits.
+
+=================== run: before-term-1
+06:15:38 cli OpenClaw 2026.12.5 (bb1c71d); unit active
+06:15:43 doctor printed Stopped after 6s; signalling in 5s
+06:15:48 unit before signal: inactive
+06:15:48 sent SIGTERM to Doctor pid 2288
+06:15:50 Doctor pid 2288 gone after 3s
+06:15:50 doctor exit=143
+--- Doctor's last lines (as printed in its terminal)
+Doctor: legacy state migrations
+Command interrupted by SIGTERM. Waiting for cleanup before exiting.
+Doctor interrupted by SIGTERM; cancelling inspections and settling admitted repairs before exit.
+Doctor: maintenance finish
+Warning: Doctor could not complete Gateway recovery: Doctor gateway-restoration failed. The managed Gateway could not be restored after Doctor maintenance: AbortError: CLI stopping (SIGTERM) Run openclaw gateway status --deep; resolve the reported failure, then openclaw doctor --fix and openclaw gateway restart. | 20. Keep the Gateway stopped until Doctor (PID 2288) and its repair children have exited. Resolve any storage or cleanup failure, then run `openclaw doctor --fix` to finish and verify repairs. After repair succeeds, run `openclaw gateway status --deep`; if still stopped, run `openclaw gateway start`.
+Doctor could not complete maintenance. Check the reported service state and resolve the failure.
+Doctor: maintenance release
+Doctor interrupted by SIGTERM; cancelling inspections and settling admitted repairs before exit. Doctor gateway-restoration failed. The managed Gateway could not be restored after Doctor maintenance: AbortError: CLI stopping (SIGTERM) Run openclaw gateway status --deep; resolve the reported failure, then openclaw doctor --fix and openclaw gateway restart. | 20
+CLI signal cleanup did not complete. Retry the command to reclaim interrupted snapshots.
+--- 60 s later
+$ systemctl --user is-active openclaw-gateway.service
+inactive
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18789/healthz
+000
+$ openclaw gateway status
+CLI version: 2026.12.5 (~/.openclaw/git-install/openclaw/dist/entry.js)
+Gateway service version: 2026.12.5 (~/.openclaw/git-install/releases/9360fb3e-2096-49b6-aff0-f3686032878d/openclaw)
+Runtime: stopped (state inactive, sub dead, last exit 0, reason 1)
+Connectivity check: failed
+
+=================== run: before-term-2
+06:18:27 cli OpenClaw 2026.12.5 (bb1c71d); unit active
+06:18:32 doctor printed Stopped after 6s; signalling in 5s
+06:18:37 unit before signal: inactive
+06:18:37 sent SIGTERM to Doctor pid 2249
+06:18:39 Doctor pid 2249 gone after 3s
+06:18:39 doctor exit=143
+--- Doctor's last lines (as printed in its terminal)
+Doctor: legacy state migrations
+Command interrupted by SIGTERM. Waiting for cleanup before exiting.
+Doctor interrupted by SIGTERM; cancelling inspections and settling admitted repairs before exit.
+Doctor: maintenance finish
+Warning: Doctor could not complete Gateway recovery: Doctor gateway-restoration failed. The managed Gateway could not be restored after Doctor maintenance: AbortError: CLI stopping (SIGTERM) Run openclaw gateway status --deep; resolve the reported failure, then openclaw doctor --fix and openclaw gateway restart. | 20. Keep the Gateway stopped until Doctor (PID 2249) and its repair children have exited. Resolve any storage or cleanup failure, then run `openclaw doctor --fix` to finish and verify repairs. After repair succeeds, run `openclaw gateway status --deep`; if still stopped, run `openclaw gateway start`.
+Doctor could not complete maintenance. Check the reported service state and resolve the failure.
+Doctor: maintenance release
+Doctor interrupted by SIGTERM; cancelling inspections and settling admitted repairs before exit. Doctor gateway-restoration failed. The managed Gateway could not be restored after Doctor maintenance: AbortError: CLI stopping (SIGTERM) Run openclaw gateway status --deep; resolve the reported failure, then openclaw doctor --fix and openclaw gateway restart. | 20
+CLI signal cleanup did not complete. Retry the command to reclaim interrupted snapshots.
+--- 60 s later
+$ systemctl --user is-active openclaw-gateway.service
+inactive
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18789/healthz
+000
+$ openclaw gateway status
+CLI version: 2026.12.5 (~/.openclaw/git-install/openclaw/dist/entry.js)
+Gateway service version: 2026.12.5 (~/.openclaw/git-install/releases/95f3fd31-875f-40c0-83a2-57eba2d4ed4d/openclaw)
+Runtime: stopped (state inactive, sub dead, last exit 0, reason 1)
+Connectivity check: failed
