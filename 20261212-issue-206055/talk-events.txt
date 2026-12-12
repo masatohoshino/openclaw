@@ -1,0 +1,300 @@
+## Before (base f052c4df1f7), room microphone run
+13:27:48.664Z  Gateway talk session.ready
+13:27:48.784Z  Gateway talk turn.started
+13:27:49.140Z  step: tap Talk (start)
+13:28:12.107Z  step: play control question
+13:28:18.375Z  Gateway talk transcript.done
+13:28:18.775Z  Gateway talk output.text.done
+13:28:20.271Z  Gateway talk turn.ended
+13:28:20.357Z  Gateway talk turn.started
+13:28:34.480Z  step: long-press a reply
+13:28:57.097Z  step: tap Listen in the menu
+13:28:59.591Z  Gateway tts.speak (Listen synthesis)
+13:29:09.020Z  step: play second question
+13:29:15.126Z  step: second question ends
+13:29:37.863Z  step: tap the chat (close menu)
+13:29:46.192Z  Gateway talk session.closed
+13:29:48.248Z  step: tap end Talk
+
+## Before (base f052c4df1f7), screen-and-audio recording run
+13:30:16.296Z  Gateway talk turn.started
+13:30:16.561Z  Gateway talk session.ready
+13:30:16.813Z  step: tap Talk (start)
+13:30:39.797Z  step: play control question
+13:30:45.855Z  Gateway talk transcript.done
+13:30:46.240Z  Gateway talk output.text.done
+13:30:48.085Z  Gateway talk turn.ended
+13:30:48.103Z  Gateway talk turn.started
+13:31:02.082Z  step: long-press a reply
+13:31:24.521Z  step: tap Listen in the menu
+13:31:27.427Z  Gateway tts.speak (Listen synthesis)
+13:31:36.452Z  step: play second question
+13:31:42.427Z  step: second question ends
+13:32:26.914Z  step: tap the chat (close menu)
+13:32:35.144Z  Gateway talk session.closed
+13:32:37.116Z  step: tap end Talk
+
+## Before (base f052c4df1f7), second recording run
+13:59:18.182Z  Gateway talk turn.started
+13:59:18.495Z  Gateway talk session.ready
+13:59:19.104Z  step: tap Talk (start)
+13:59:42.038Z  step: play control question
+13:59:48.038Z  Gateway talk transcript.done
+13:59:48.241Z  Gateway talk output.text.done
+13:59:50.191Z  Gateway talk turn.ended
+13:59:50.194Z  Gateway talk turn.started
+14:00:04.326Z  step: long-press a reply
+14:00:26.723Z  step: tap Listen in the menu
+14:00:29.715Z  Gateway tts.speak (Listen synthesis)
+14:00:38.710Z  step: play second question
+14:00:44.801Z  step: second question ends
+14:01:28.972Z  step: tap the chat (close menu)
+14:01:37.086Z  Gateway talk session.closed
+14:01:39.140Z  step: tap end Talk
+
+## After (head 6cb8727bc1f), room microphone run
+14:55:05.426Z  Gateway talk turn.started
+14:55:05.487Z  Gateway talk session.ready
+14:55:05.940Z  step: tap Talk (start)
+14:55:28.902Z  step: play control question
+14:55:35.103Z  Gateway talk transcript.done
+14:55:35.488Z  Gateway talk output.text.done
+14:55:37.219Z  Gateway talk turn.ended
+14:55:37.231Z  Gateway talk turn.started
+14:55:51.198Z  step: long-press a reply
+14:56:13.682Z  step: tap Listen in the menu
+14:56:25.636Z  step: play second question
+14:56:31.650Z  step: second question ends
+14:56:31.884Z  Gateway talk transcript.done
+14:56:32.158Z  Gateway talk output.text.done
+14:56:33.835Z  Gateway talk turn.ended
+14:56:33.930Z  Gateway talk turn.started
+14:56:54.900Z  step: tap the chat (close menu)
+14:57:03.245Z  Gateway talk session.closed
+14:57:05.266Z  step: tap end Talk
+
+## After (head 6cb8727bc1f), screen-and-audio recording run (the published video)
+15:07:43.963Z  Gateway talk turn.started
+15:07:44.186Z  Gateway talk session.ready
+15:07:44.738Z  step: tap Talk (start)
+15:08:07.691Z  step: play control question
+15:08:10.725Z  Gateway talk transcript.done
+15:08:11.643Z  Gateway talk output.text.done
+15:08:13.112Z  Gateway talk turn.ended
+15:08:13.119Z  Gateway talk turn.started
+15:08:29.963Z  step: long-press a reply
+15:08:52.287Z  step: tap Listen in the menu
+15:09:04.231Z  step: play second question
+15:09:09.686Z  step: second question ends
+15:09:10.004Z  Gateway talk transcript.done
+15:09:10.231Z  Gateway talk output.text.done
+15:09:12.041Z  Gateway talk turn.ended
+15:09:12.066Z  Gateway talk turn.started
+15:09:54.586Z  step: tap the chat (close menu)
+15:10:02.687Z  Gateway talk session.closed
+15:10:04.786Z  step: tap end Talk
+
+## Every screen-and-audio recording run from 14:52Z: head 6cb8727bc1f and base f052c4df1f7 (from 15:07Z alternating, each after installing its build)
+Talk heard the control question / the second question (transcript.done between the step and the next one); tts.speak = the Listen synthesis was requested.
+14:52:18Z  head  control no   second yes  tts.speak no
+14:58:02Z  head  control no   second yes  tts.speak no
+15:02:37Z  base  control yes  second no   tts.speak yes
+15:07:43Z  head  control yes  second yes  tts.speak no
+15:11:24Z  base  control yes  second no   tts.speak yes
+15:15:03Z  head  control yes  second yes  tts.speak no
+15:18:45Z  base  control no   second no   tts.speak yes
+15:22:25Z  head  control no   second yes  tts.speak no
+15:26:06Z  base  control no   second no   tts.speak yes
+
+## After (head 6cb8727bc1f), recording run, control question missed
+14:52:18.200Z  Gateway talk turn.started
+14:52:18.442Z  Gateway talk session.ready
+14:52:19.180Z  step: tap Talk (start)
+14:52:42.113Z  step: play control question
+14:53:04.415Z  step: long-press a reply
+14:53:26.771Z  step: tap Listen in the menu
+14:53:38.697Z  step: play second question
+14:53:44.657Z  step: second question ends
+14:53:44.792Z  Gateway talk transcript.done
+14:53:45.081Z  Gateway talk output.text.done
+14:53:46.903Z  Gateway talk turn.ended
+14:53:46.908Z  Gateway talk turn.started
+14:54:27.243Z  step: tap the chat (close menu)
+14:54:35.493Z  Gateway talk session.closed
+14:54:37.577Z  step: tap end Talk
+
+## After (head 6cb8727bc1f), second recording run, control question missed
+14:58:02.878Z  Gateway talk turn.started
+14:58:03.115Z  Gateway talk session.ready
+14:58:03.409Z  step: tap Talk (start)
+14:58:26.343Z  step: play control question
+14:58:48.606Z  step: long-press a reply
+14:59:11.067Z  step: tap Listen in the menu
+14:59:22.999Z  step: play second question
+14:59:28.982Z  step: second question ends
+14:59:29.121Z  Gateway talk transcript.done
+14:59:29.406Z  Gateway talk output.text.done
+14:59:31.117Z  Gateway talk turn.ended
+14:59:31.189Z  Gateway talk turn.started
+15:00:13.667Z  step: tap the chat (close menu)
+15:00:21.708Z  Gateway talk session.closed
+15:00:23.845Z  step: tap end Talk
+
+## Before (base f052c4df1f7), third recording run
+15:02:37.277Z  Gateway talk turn.started
+15:02:37.569Z  Gateway talk session.ready
+15:02:38.016Z  step: tap Talk (start)
+15:03:00.941Z  step: play control question
+15:03:06.934Z  Gateway talk transcript.done
+15:03:07.670Z  Gateway talk output.text.done
+15:03:09.490Z  Gateway talk turn.ended
+15:03:09.588Z  Gateway talk turn.started
+15:03:23.218Z  step: long-press a reply
+15:03:47.736Z  step: tap Listen in the menu
+15:03:50.161Z  Gateway tts.speak (Listen synthesis)
+15:03:59.709Z  step: play second question
+15:04:05.752Z  step: second question ends
+15:04:46.341Z  step: tap the chat (close menu)
+15:04:54.782Z  Gateway talk session.closed
+15:04:56.835Z  step: tap end Talk
+
+## Alternation base 1
+15:11:24.198Z  Gateway talk turn.started
+15:11:24.466Z  Gateway talk session.ready
+15:11:24.935Z  step: tap Talk (start)
+15:11:47.881Z  step: play control question
+15:11:53.738Z  Gateway talk transcript.done
+15:11:53.779Z  Gateway talk output.text.done
+15:11:54.587Z  Gateway talk turn.ended
+15:11:54.607Z  Gateway talk turn.started
+15:12:10.103Z  step: long-press a reply
+15:12:32.793Z  step: tap Listen in the menu
+15:12:35.049Z  Gateway tts.speak (Listen synthesis)
+15:12:44.702Z  step: play second question
+15:12:50.189Z  step: second question ends
+15:13:33.980Z  step: tap the chat (close menu)
+15:13:42.181Z  Gateway talk session.closed
+15:13:44.230Z  step: tap end Talk
+
+## Alternation head 2
+15:15:03.661Z  Gateway talk turn.started
+15:15:03.920Z  Gateway talk session.ready
+15:15:04.580Z  step: tap Talk (start)
+15:15:27.546Z  step: play control question
+15:15:33.573Z  Gateway talk transcript.done
+15:15:33.649Z  Gateway talk output.text.done
+15:15:35.382Z  Gateway talk turn.ended
+15:15:35.473Z  Gateway talk turn.started
+15:15:49.853Z  step: long-press a reply
+15:16:12.227Z  step: tap Listen in the menu
+15:16:24.153Z  step: play second question
+15:16:30.127Z  Gateway talk transcript.done
+15:16:30.138Z  step: second question ends
+15:16:30.338Z  Gateway talk output.text.done
+15:16:32.103Z  Gateway talk turn.ended
+15:16:32.216Z  Gateway talk turn.started
+15:17:15.550Z  step: tap the chat (close menu)
+15:17:23.880Z  Gateway talk session.closed
+15:17:26.020Z  step: tap end Talk
+
+## Alternation base 2, control question missed
+15:18:45.583Z  Gateway talk turn.started
+15:18:45.708Z  Gateway talk session.ready
+15:18:46.394Z  step: tap Talk (start)
+15:19:09.354Z  step: play control question
+15:19:31.586Z  step: long-press a reply
+15:19:54.166Z  step: tap Listen in the menu
+15:19:56.705Z  Gateway tts.speak (Listen synthesis)
+15:20:06.070Z  step: play second question
+15:20:12.083Z  step: second question ends
+15:20:55.730Z  step: tap the chat (close menu)
+15:21:04.109Z  Gateway talk session.closed
+15:21:06.159Z  step: tap end Talk
+
+## Alternation head 3, control question missed
+15:22:25.718Z  Gateway talk turn.started
+15:22:25.859Z  Gateway talk session.ready
+15:22:26.533Z  step: tap Talk (start)
+15:22:49.468Z  step: play control question
+15:23:11.762Z  step: long-press a reply
+15:23:34.161Z  step: tap Listen in the menu
+15:23:46.110Z  step: play second question
+15:23:52.111Z  Gateway talk transcript.done
+15:23:52.161Z  step: second question ends
+15:23:52.364Z  Gateway talk output.text.done
+15:23:54.260Z  Gateway talk turn.ended
+15:23:54.303Z  Gateway talk turn.started
+15:24:36.873Z  step: tap the chat (close menu)
+15:24:44.966Z  Gateway talk session.closed
+15:24:47.106Z  step: tap end Talk
+
+## Alternation base 3, control question missed
+15:26:06.566Z  Gateway talk turn.started
+15:26:06.800Z  Gateway talk session.ready
+15:26:07.441Z  step: tap Talk (start)
+15:26:30.390Z  step: play control question
+15:26:52.640Z  step: long-press a reply
+15:27:15.247Z  step: tap Listen in the menu
+15:27:17.442Z  Gateway tts.speak (Listen synthesis)
+15:27:27.181Z  step: play second question
+15:27:33.160Z  step: second question ends
+15:28:17.232Z  step: tap the chat (close menu)
+15:28:25.408Z  Gateway talk session.closed
+15:28:27.472Z  step: tap end Talk
+
+## Scenario B, Before (base f052c4df1f7): did not reproduce
+13:33:11.843Z  Gateway talk turn.started
+13:33:11.969Z  Gateway talk session.ready
+13:33:12.662Z  step: tap Talk (start)
+13:33:30.665Z  step: play story request
+13:33:41.041Z  Gateway talk transcript.done
+13:33:41.044Z  Gateway talk tool.call
+13:33:44.896Z  Gateway talk tool.result
+13:33:59.900Z  Gateway talk output.text.done
+13:34:38.875Z  Gateway talk turn.ended
+13:34:38.946Z  Gateway talk turn.started
+13:35:01.586Z  Gateway talk session.closed
+13:35:03.582Z  step: tap end Talk
+13:35:09.555Z  step: long-press a reply
+13:35:31.923Z  step: tap Listen in the menu
+13:35:44.708Z  Gateway talk turn.started
+13:35:44.933Z  Gateway talk session.ready
+13:35:45.548Z  step: tap Talk (start again)
+13:35:53.202Z  Gateway tts.speak (Listen synthesis)
+13:36:42.527Z  step: play second question
+13:36:48.093Z  step: second question ends
+13:36:48.858Z  Gateway talk transcript.done
+13:36:49.933Z  Gateway talk output.text.done
+13:36:51.010Z  Gateway talk turn.ended
+13:36:51.113Z  Gateway talk turn.started
+13:37:31.010Z  Gateway talk session.closed
+13:37:33.051Z  step: tap end Talk
+
+## Scenario B, After (previous head 95837c9ab4c; not rerun at 6cb8727bc1f)
+13:48:44.642Z  Gateway talk turn.started
+13:48:44.770Z  Gateway talk session.ready
+13:48:45.102Z  step: tap Talk (start)
+13:49:03.104Z  step: play story request
+13:49:13.338Z  Gateway talk tool.call
+13:49:13.338Z  Gateway talk transcript.done
+13:49:17.480Z  Gateway talk tool.result
+13:49:32.469Z  Gateway talk output.text.done
+13:50:10.914Z  Gateway talk turn.ended
+13:50:10.927Z  Gateway talk turn.started
+13:50:33.946Z  Gateway talk session.closed
+13:50:35.963Z  step: tap end Talk
+13:50:41.899Z  step: long-press a reply
+13:51:04.138Z  step: tap Listen in the menu
+13:51:16.704Z  Gateway talk turn.started
+13:51:16.845Z  Gateway talk session.ready
+13:51:17.559Z  step: tap Talk (start again)
+13:51:26.510Z  Gateway tts.speak (Listen synthesis)
+13:52:14.564Z  step: play second question
+13:52:20.545Z  step: second question ends
+13:52:20.727Z  Gateway talk transcript.done
+13:52:21.064Z  Gateway talk output.text.done
+13:52:22.865Z  Gateway talk turn.ended
+13:52:22.913Z  Gateway talk turn.started
+13:53:03.371Z  Gateway talk session.closed
+13:53:05.395Z  step: tap end Talk
+
