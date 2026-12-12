@@ -1,0 +1,27 @@
+Room microphone (USB speakerphone next to the iPhone), RMS per 0.5 s window; windows above -60 dBFS and the summary line.
+The questions are played through the same speakerphone, whose echo canceller removes its own playback, so only the iPhone's sound shows.
+
+## before-room 02-control
+    9.0s   -48.5 dBFS ###############
+    9.5s   -43.4 dBFS ##################
+   10.0s   -44.8 dBFS #################
+   10.5s   -48.6 dBFS ###############
+min -120.0 median -70.2 max -43.4 dBFS
+
+## before-room 04-listen
+min -120.0 median -70.0 max -69.1 dBFS
+
+## after-room 02-control (head 6cb8727bc1f)
+    9.0s   -45.5 dBFS #################
+    9.5s   -44.5 dBFS #################
+   10.0s   -44.9 dBFS #################
+   10.5s   -43.9 dBFS ##################
+min -120.0 median -70.25 max -43.9 dBFS
+
+## after-room 04-listen (head 6cb8727bc1f)
+   28.5s   -42.2 dBFS ##################
+   29.0s   -44.9 dBFS #################
+   29.5s   -43.1 dBFS ##################
+   30.0s   -53.9 dBFS #############
+min -120.0 median -70.2 max -42.2 dBFS
+
