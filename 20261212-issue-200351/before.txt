@@ -1,0 +1,43 @@
+Before: openclaw built from be14af27131, Gateway installed as a Windows Scheduled Task (no provider key)
+Windows 11 (build 26300), Intel Celeron N5105 (4 logical cores), 7.8 GB RAM, Node 26.14.0: slow hardware
+Each run: wall time of one `openclaw gateway status` call; PowerShell = every powershell.exe the CLI spawned;
+task probes = the Task Scheduler queries (powershell -EncodedCommand) among them. Two rounds of 5 runs.
+
+$ openclaw gateway status
+  r1 run 1:  21.08 s  exit 0  PowerShell 7  task probes 4
+  r1 run 2:  16.97 s  exit 0  PowerShell 7  task probes 4
+  r1 run 3:  16.52 s  exit 0  PowerShell 7  task probes 4
+  r1 run 4:  16.39 s  exit 0  PowerShell 7  task probes 4
+  r1 run 5:  17.07 s  exit 0  PowerShell 7  task probes 4
+  r2 run 1:  17.05 s  exit 0  PowerShell 7  task probes 4
+  r2 run 2:  16.14 s  exit 0  PowerShell 7  task probes 4
+  r2 run 3:  16.49 s  exit 0  PowerShell 7  task probes 4
+  r2 run 4:  16.42 s  exit 0  PowerShell 7  task probes 4
+  r2 run 5:  16.18 s  exit 0  PowerShell 7  task probes 4
+  median of 10: 16.50 s
+
+$ openclaw gateway status --no-probe
+  r1 run 1:  15.18 s  exit 0  PowerShell 7  task probes 4
+  r1 run 2:  14.74 s  exit 0  PowerShell 7  task probes 4
+  r1 run 3:  15.06 s  exit 0  PowerShell 7  task probes 4
+  r1 run 4:  14.78 s  exit 0  PowerShell 7  task probes 4
+  r1 run 5:  15.01 s  exit 0  PowerShell 7  task probes 4
+  r2 run 1:  15.63 s  exit 0  PowerShell 7  task probes 4
+  r2 run 2:  14.72 s  exit 0  PowerShell 7  task probes 4
+  r2 run 3:  14.89 s  exit 0  PowerShell 7  task probes 4
+  r2 run 4:  14.74 s  exit 0  PowerShell 7  task probes 4
+  r2 run 5:  15.10 s  exit 0  PowerShell 7  task probes 4
+  median of 10: 14.95 s
+
+Task Scheduler probes in one `gateway status` call (r2 run 3), with the caller that spawned each:
+   1171 ms  probeScheduledTaskState < readWindowsTaskCommand < readScheduledTaskCommand
+    854 ms  probeScheduledTaskState < isScheduledTaskInstalled < readGatewayServiceLoadState
+    842 ms  probeScheduledTaskState < readScheduledTaskRuntime < readRuntime
+    853 ms  probeScheduledTaskState < probeScheduledTaskExists < auditGatewayServiceConfig
+
+Same run, status output (excerpt):
+  Service: Scheduled Task (registered)
+  CLI version: 2026.12.10 (<install dir>\node_modules\openclaw\openclaw.mjs)
+  Runtime: running (pid 7076, last run 267009, last run time 2026-12-12T13:01:38.0000000Z, Matching installed process detected for gateway port 18789.)
+  Connectivity check: ok
+  Listening: 127.0.0.1:18789
