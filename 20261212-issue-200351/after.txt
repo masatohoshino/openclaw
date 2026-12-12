@@ -1,0 +1,41 @@
+After: openclaw built from 0a451600d04, Gateway installed as a Windows Scheduled Task (no provider key)
+Windows 11 (build 26300), Intel Celeron N5105 (4 logical cores), 7.8 GB RAM, Node 26.14.0: slow hardware
+Each run: wall time of one `openclaw gateway status` call; PowerShell = every powershell.exe the CLI spawned;
+task probes = the Task Scheduler queries (powershell -EncodedCommand) among them. Two rounds of 5 runs.
+
+$ openclaw gateway status
+  r1 run 1:  15.08 s  exit 0  PowerShell 5  task probes 2
+  r1 run 2:  15.06 s  exit 0  PowerShell 5  task probes 2
+  r1 run 3:  14.47 s  exit 0  PowerShell 5  task probes 2
+  r1 run 4:  14.93 s  exit 0  PowerShell 5  task probes 2
+  r1 run 5:  14.66 s  exit 0  PowerShell 5  task probes 2
+  r2 run 1:  15.04 s  exit 0  PowerShell 5  task probes 2
+  r2 run 2:  14.51 s  exit 0  PowerShell 5  task probes 2
+  r2 run 3:  14.74 s  exit 0  PowerShell 5  task probes 2
+  r2 run 4:  14.44 s  exit 0  PowerShell 5  task probes 2
+  r2 run 5:  14.69 s  exit 0  PowerShell 5  task probes 2
+  median of 10: 14.71 s
+
+$ openclaw gateway status --no-probe
+  r1 run 1:  13.15 s  exit 0  PowerShell 5  task probes 2
+  r1 run 2:  13.39 s  exit 0  PowerShell 5  task probes 2
+  r1 run 3:  13.15 s  exit 0  PowerShell 5  task probes 2
+  r1 run 4:  12.98 s  exit 0  PowerShell 5  task probes 2
+  r1 run 5:  13.09 s  exit 0  PowerShell 5  task probes 2
+  r2 run 1:  12.93 s  exit 0  PowerShell 5  task probes 2
+  r2 run 2:  13.49 s  exit 0  PowerShell 5  task probes 2
+  r2 run 3:  13.44 s  exit 0  PowerShell 5  task probes 2
+  r2 run 4:  13.08 s  exit 0  PowerShell 5  task probes 2
+  r2 run 5:  12.90 s  exit 0  PowerShell 5  task probes 2
+  median of 10: 13.12 s
+
+Task Scheduler probes in one `gateway status` call (r2 run 3), with the caller that spawned each:
+   1178 ms  probeScheduledTaskState < readWindowsTaskCommand < readScheduledTaskCommand
+    882 ms  probeScheduledTaskState < probeScheduledTaskExists < auditGatewayServiceConfig
+
+Same run, status output (excerpt):
+  Service: Scheduled Task (registered)
+  CLI version: 2026.12.10 (<install dir>\node_modules\openclaw\openclaw.mjs)
+  Runtime: running (pid 10356, last run 267009, last run time 2026-12-12T12:56:44.0000000Z, Matching installed process detected for gateway port 18789.)
+  Connectivity check: ok
+  Listening: 127.0.0.1:18789
