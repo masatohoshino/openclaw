@@ -1,0 +1,131 @@
+Windows proof: `openclaw gateway status --json` when Task Scheduler first finds the task, its launcher is
+missing, and the task is deleted before the command reader's recovery runs.
+
+Build: npm tarball packed from 37d368e3028 (the reviewed head), `--version` prints "OpenClaw 2026.12.10 (37d368e)".
+PC: Windows 11 lab PC (build 26300, Intel Celeron N5105, 4 logical cores, 7.8 GB RAM, Node 26.14.0). This is slow
+hardware: one PowerShell start takes about 0.7 to 1.2 s here. No provider key, no credentials.
+
+How the state was reached (ordinary means, no code change):
+1. `openclaw gateway install` from this build registered the Scheduled Task "OpenClaw Gateway" (action:
+   cmd.exe /d /s /c "%USERPROFILE%\.openclaw\gateway.cmd"). Its definition was exported with
+   `schtasks /Query /XML`, the Gateway was stopped, and before each attempt the task was registered again from that
+   XML with `schtasks /Create /XML` and the launcher `gateway.cmd` was deleted.
+2. `openclaw gateway status --json` was started under a `--require` preload that logs each child process with its
+   caller and, for Task Scheduler queries, the exit code and output (task found as JSON, or the missing code).
+3. A plain `schtasks /Delete /TN "OpenClaw Gateway" /F` ran from the same PowerShell after a fixed delay. A first
+   run with the deletion after the CLI exited (calibration) showed the first query ending about 7.4 s after start,
+   so the delay was set to 7.5 s and 7.65 s. Both attempts landed between the first query and the recovery queries.
+Times below are Unix epoch milliseconds from the same clock. In both attempts the deletion finished after the
+first query had returned the task and before the recovery's query ran (a query's own lookup runs at the end of its
+PowerShell start, so a recovery PowerShell that started a few milliseconds before the deletion still saw it gone).
+
+=== Attempt 7500 ms
+== attempt d7500 delayMs=7500 OpenClaw 2026.12.10 (37d368e)
+before: task registered=True state=Ready launcher exists=False
+cli start epoch=1797085991917; task delete epoch=1797085999474..1797085999526 (+7557..+7609 ms); cli exit=0 after 12802 ms
+after: task registered=False launcher exists=False
+Task Scheduler queries during the status read (all of them):
+  query ended epoch=1797085999269 (ran 1184 ms, started epoch=1797085998085)
+    caller: queryTaskScheduler < probeScheduledTaskState < readWindowsTaskCommand < Object.readScheduledTaskCommand [as readCommand]
+    exit=0 stdout={... "taskPath":"\\OpenClaw Gateway","state":3 ...} (found)
+  query ended epoch=1797085999975 (ran 695 ms, started epoch=1797085999280)
+    caller: queryTaskScheduler < probeScheduledTaskState < isScheduledTaskDefinitionAbsent < readWindowsTaskCommand
+    exit=1 stdout=-2147024894 (missing: ERROR_FILE_NOT_FOUND)
+  query ended epoch=1797086000651 (ran 673 ms, started epoch=1797085999978)
+    caller: queryTaskScheduler < probeScheduledTaskState < isScheduledTaskDefinitionAbsent < async readWindowsTaskCommand
+    exit=1 stdout=-2147024894 (missing: ERROR_FILE_NOT_FOUND)
+`openclaw gateway status --json`, service part (exit 0):
+{
+  "service": {
+    "label": "Scheduled Task",
+    "loaded": false,
+    "loadState": {
+      "status": "not-loaded"
+    },
+    "loadedText": "registered",
+    "notLoadedText": "missing",
+    "targetRole": "target",
+    "command": null,
+    "runtime": {
+      "status": "stopped",
+      "missingUnit": true
+    },
+    "configAudit": {
+      "ok": true,
+      "issues": []
+    }
+  }
+}
+
+=== Attempt 7650 ms
+== attempt d7650 delayMs=7650 OpenClaw 2026.12.10 (37d368e)
+before: task registered=True state=Ready launcher exists=False
+cli start epoch=1797086009869; task delete epoch=1797086017565..1797086017625 (+7696..+7756 ms); cli exit=0 after 12829 ms
+after: task registered=False launcher exists=False
+Task Scheduler queries during the status read (all of them):
+  query ended epoch=1797086017518 (ran 1155 ms, started epoch=1797086016363)
+    caller: queryTaskScheduler < probeScheduledTaskState < readWindowsTaskCommand < Object.readScheduledTaskCommand [as readCommand]
+    exit=0 stdout={... "taskPath":"\\OpenClaw Gateway","state":3 ...} (found)
+  query ended epoch=1797086018237 (ran 707 ms, started epoch=1797086017530)
+    caller: queryTaskScheduler < probeScheduledTaskState < isScheduledTaskDefinitionAbsent < readWindowsTaskCommand
+    exit=1 stdout=-2147024894 (missing: ERROR_FILE_NOT_FOUND)
+  query ended epoch=1797086018936 (ran 682 ms, started epoch=1797086018254)
+    caller: queryTaskScheduler < probeScheduledTaskState < isScheduledTaskDefinitionAbsent < async readWindowsTaskCommand
+    exit=1 stdout=-2147024894 (missing: ERROR_FILE_NOT_FOUND)
+`openclaw gateway status --json`, service part (exit 0):
+{
+  "service": {
+    "label": "Scheduled Task",
+    "loaded": false,
+    "loadState": {
+      "status": "not-loaded"
+    },
+    "loadedText": "registered",
+    "notLoadedText": "missing",
+    "targetRole": "target",
+    "command": null,
+    "runtime": {
+      "status": "stopped",
+      "missingUnit": true
+    },
+    "configAudit": {
+      "ok": true,
+      "issues": []
+    }
+  }
+}
+
+=== Contrast, calibration run (task still registered, launcher missing, deleted only after the CLI exited)
+== attempt cal1 delayMs=30000 OpenClaw 2026.12.10 (37d368e)
+before: task registered=True state=Ready launcher exists=False
+cli start epoch=1797085946443; task delete epoch=1797085976486..1797085976557 (+30043..+30114 ms); cli exit=0 after 30127 ms
+after: task registered=False launcher exists=False
+The CLI had already exited when the task was deleted (the script collects the exit code only after its delay, so
+the 30127 ms above is the delay, not the CLI's run). The recovery's first query still finds the task, so the recovery does not confirm absence, the reader reports an
+inspection failure and the load-state and runtime readers query again (7 queries in this run, two service reads).
+This branch is unchanged by the PR. Service part:
+{
+  "service": {
+    "label": "Scheduled Task",
+    "loaded": true,
+    "loadState": {
+      "status": "loaded"
+    },
+    "loadedText": "registered",
+    "notLoadedText": "missing",
+    "targetRole": "target",
+    "command": null,
+    "runtime": {
+      "status": "unknown",
+      "detail": "service runtime inspection failed; retry with openclaw gateway status --deep",
+      "inspectionFailure": {
+        "code": "service-runtime-inspection-failed",
+        "detail": "Effective Scheduled Task service command could not be inspected."
+      }
+    },
+    "configAudit": {
+      "ok": true,
+      "issues": []
+    }
+  }
+}
