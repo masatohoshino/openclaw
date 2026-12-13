@@ -1,0 +1,288 @@
+Voice Wake on an iPhone SE (iOS 27.2.1), Voice Wake turned on in the app, wake words openclaw / claude / computer (the Gateway's default list).
+Clips: en-US synthetic speech played through a speakerphone next to the phone. Times JST (UTC+9).
+Gateway rows: the test Gateway's session transcript, metadata only (role, length, provenance); no message text.
+
+== base e5a257e3586 run before (2026-12-14 00:05:21-00:10:17)
+  00:05:28 clip start  "Claude. What is the capital of Italy?"
+  00:05:33 clip end
+  00:05:48 clip start  "Computer. What is the capital of Spain?"
+  00:05:54 clip end
+  00:06:09 clip start  no wake word: "Good morning. The weather is nice today."
+  00:06:14 clip end
+  00:06:21 clip start  "Computer. What is the capital of Spain?"
+  00:06:27 clip end
+  00:06:42 clip start  "Claude." 3 s pause "What is the capital of Italy?"
+  00:06:49 clip end
+  00:07:04 clip start  "OpenClaw. What is the capital of Peru?"
+  00:07:10 clip end
+  00:07:25 clip start  word before the wake word: "Hey Claude. What is the capital of France?"
+  00:07:31 clip end
+  00:07:46 clip start  other speech 0.6 s before the wake word: "The weather is nice. Claude. What is the capital of Japan?"
+  00:07:53 clip end
+  00:08:08 clip start  filler after the wake word: "Claude. Um. What is the capital of Germany?"
+  00:08:15 clip end
+  00:08:30 clip start  another wake word later in the sentence: "Computer. Ask Claude to summarize my mail."
+  00:08:36 clip end
+  00:08:51 clip start  another wake word later in the sentence: "Claude. How do I update OpenClaw?"
+  00:08:57 clip end
+  (no Gateway transcript rows)
+
+== base e5a257e3586 run before2 (2026-12-14 00:10:18-00:15:15)
+  00:10:25 clip start  "Claude. What is the capital of Italy?"
+  00:10:30 clip end
+  00:10:45 clip start  "Computer. What is the capital of Spain?"
+  00:10:51 clip end
+  00:11:06 clip start  no wake word: "Good morning. The weather is nice today."
+  00:11:11 clip end
+  00:11:18 clip start  "Computer. What is the capital of Spain?"
+  00:11:24 clip end
+  00:11:39 clip start  "Claude." 3 s pause "What is the capital of Italy?"
+  00:11:47 clip end
+  00:12:02 clip start  "OpenClaw. What is the capital of Peru?"
+  00:12:08 clip end
+  00:12:23 clip start  word before the wake word: "Hey Claude. What is the capital of France?"
+  00:12:28 clip end
+  00:12:43 clip start  other speech 0.6 s before the wake word: "The weather is nice. Claude. What is the capital of Japan?"
+  00:12:51 clip end
+  00:13:06 clip start  filler after the wake word: "Claude. Um. What is the capital of Germany?"
+  00:13:13 clip end
+  00:13:28 clip start  another wake word later in the sentence: "Computer. Ask Claude to summarize my mail."
+  00:13:33 clip end
+  00:13:48 clip start  another wake word later in the sentence: "Claude. How do I update OpenClaw?"
+  00:13:54 clip end
+  (no Gateway transcript rows)
+
+== head 6bc56eefdc0 run after (2026-12-14 00:17:47-00:22:45)
+  00:17:54 clip start  "Claude. What is the capital of Italy?"
+  00:18:00 clip end
+  00:18:14 clip start  "Computer. What is the capital of Spain?"
+  00:18:20 clip end
+  00:18:35 clip start  no wake word: "Good morning. The weather is nice today."
+  00:18:40 clip end
+  00:18:47 clip start  "Computer. What is the capital of Spain?"
+  00:18:53 clip end
+  00:19:08 clip start  "Claude." 3 s pause "What is the capital of Italy?"
+  00:19:16 clip end
+  00:19:31 clip start  "OpenClaw. What is the capital of Peru?"
+  00:19:36 clip end
+  00:19:51 clip start  word before the wake word: "Hey Claude. What is the capital of France?"
+  00:19:57 clip end
+  00:20:12 clip start  other speech 0.6 s before the wake word: "The weather is nice. Claude. What is the capital of Japan?"
+  00:20:20 clip end
+  00:20:35 clip start  filler after the wake word: "Claude. Um. What is the capital of Germany?"
+  00:20:41 clip end
+  00:20:56 clip start  another wake word later in the sentence: "Computer. Ask Claude to summarize my mail."
+  00:21:02 clip end
+  00:21:17 clip start  another wake word later in the sentence: "Claude. How do I update OpenClaw?"
+  00:21:23 clip end
+  00:18:02 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:18:03 assistant chars=29  (Gateway)
+  00:18:22 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:18:23 assistant chars=31  (Gateway)
+  00:18:54 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:18:55 assistant chars=31  (Gateway)
+  00:19:17 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:19:18 assistant chars=29  (Gateway)
+  00:19:59 user chars=29 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:20:00 assistant chars=31  (Gateway)
+  00:20:43 user chars=30 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:20:44 assistant chars=33  (Gateway)
+  00:21:04 user chars=31 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:21:11 assistant chars=661  (Gateway)
+  00:21:25 user chars=20 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:21:31 assistant chars=936  (Gateway)
+
+== head 6bc56eefdc0 run after2 (2026-12-14 00:22:45-00:27:42)
+  00:22:52 clip start  "Claude. What is the capital of Italy?"
+  00:22:58 clip end
+  00:23:13 clip start  "Computer. What is the capital of Spain?"
+  00:23:18 clip end
+  00:23:33 clip start  no wake word: "Good morning. The weather is nice today."
+  00:23:38 clip end
+  00:23:45 clip start  "Computer. What is the capital of Spain?"
+  00:23:51 clip end
+  00:24:06 clip start  "Claude." 3 s pause "What is the capital of Italy?"
+  00:24:14 clip end
+  00:24:29 clip start  "OpenClaw. What is the capital of Peru?"
+  00:24:35 clip end
+  00:24:50 clip start  word before the wake word: "Hey Claude. What is the capital of France?"
+  00:24:55 clip end
+  00:25:10 clip start  other speech 0.6 s before the wake word: "The weather is nice. Claude. What is the capital of Japan?"
+  00:25:18 clip end
+  00:25:33 clip start  filler after the wake word: "Claude. Um. What is the capital of Germany?"
+  00:25:39 clip end
+  00:25:54 clip start  another wake word later in the sentence: "Computer. Ask Claude to summarize my mail."
+  00:26:01 clip end
+  00:26:16 clip start  another wake word later in the sentence: "Claude. How do I update OpenClaw?"
+  00:26:21 clip end
+  00:22:59 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:23:00 assistant chars=29  (Gateway)
+  00:23:20 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:23:21 assistant chars=31  (Gateway)
+  00:23:53 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:23:53 assistant chars=31  (Gateway)
+  00:24:15 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:24:16 assistant chars=29  (Gateway)
+  00:24:57 user chars=29 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:24:58 assistant chars=31  (Gateway)
+  00:25:41 user chars=30 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:25:42 assistant chars=33  (Gateway)
+  00:26:02 user chars=31 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:26:03 assistant chars=315  (Gateway)
+  00:26:23 user chars=25 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:26:25 assistant chars=619  (Gateway)
+
+== head 6bc56eefdc0 run probe (2026-12-14 00:27:49-00:31:14)  (pause probe)
+  00:27:54 clip start  no wake word "Good morning. The weather is nice today.", 4.0 s gap, then "Computer. What is the capital of Spain?"
+  00:28:07 clip end
+  00:28:23 clip start  no wake word "Good morning. The weather is nice today.", 3.0 s gap, then "Computer. What is the capital of Spain?"
+  00:28:34 clip end
+  00:28:50 clip start  no wake word "Good morning. The weather is nice today.", 2.5 s gap, then "Computer. What is the capital of Spain?"
+  00:29:01 clip end
+  00:29:17 clip start  no wake word "Good morning. The weather is nice today.", 2.0 s gap, then "Computer. What is the capital of Spain?"
+  00:29:28 clip end
+  00:29:44 clip start  "Claude. What is the capital of Italy?", 4.0 s gap, then "Computer. What is the capital of Spain?"
+  00:29:57 clip end
+  00:30:13 clip start  "Claude. What is the capital of Italy?", 3.0 s gap, then "Computer. What is the capital of Spain?"
+  00:30:25 clip end
+  00:28:09 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:28:09 assistant chars=31  (Gateway)
+  00:28:36 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:28:37 assistant chars=31  (Gateway)
+  00:29:03 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:29:04 assistant chars=31  (Gateway)
+  00:29:51 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:29:52 assistant chars=29  (Gateway)
+  00:29:58 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:29:59 assistant chars=31  (Gateway)
+  00:30:20 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:30:21 assistant chars=29  (Gateway)
+  00:30:26 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:30:27 assistant chars=31  (Gateway)
+  microphone indicator off (seconds into the screen recording):
+    8.55-9.05 s (0.50 s), 16.15-16.65 s (0.50 s), 37.40-37.90 s (0.50 s), 43.80-44.30 s (0.50 s), 64.50-64.95 s (0.45 s), 70.70-71.20 s (0.50 s), 91.65-92.15 s (0.50 s), 97.35-97.90 s (0.55 s), 118.80-119.30 s (0.50 s), 126.20-126.70 s (0.50 s), 147.65-148.15 s (0.50 s), 154.05-154.55 s (0.50 s)
+
+== head 6bc56eefdc0 run probe2 (2026-12-14 00:31:14-00:34:34)  (pause probe)
+  00:31:19 clip start  no wake word "Good morning. The weather is nice today.", 3.5 s gap, then "Computer. What is the capital of Spain?"
+  00:31:31 clip end
+  00:31:47 clip start  "Claude. What is the capital of Italy?", 3.5 s gap, then "Computer. What is the capital of Spain?"
+  00:32:00 clip end
+  00:32:16 clip start  no wake word "Good morning. The weather is nice today.", 3.0 s gap, then "Computer. What is the capital of Spain?"
+  00:32:28 clip end
+  00:32:44 clip start  "Claude. What is the capital of Italy?", 3.0 s gap, then "Computer. What is the capital of Spain?"
+  00:32:55 clip end
+  00:33:11 clip start  no wake word "Good morning. The weather is nice today.", 3.0 s gap, then "Computer. What is the capital of Spain?"
+  00:33:23 clip end
+  00:33:39 clip start  "Claude. What is the capital of Italy?", 3.0 s gap, then "Computer. What is the capital of Spain?"
+  00:33:51 clip end
+  00:31:33 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:31:34 assistant chars=31  (Gateway)
+  00:31:55 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:31:56 assistant chars=29  (Gateway)
+  00:32:02 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:32:03 assistant chars=31  (Gateway)
+  00:32:29 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:32:30 assistant chars=31  (Gateway)
+  00:32:51 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:32:52 assistant chars=29  (Gateway)
+  00:32:57 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:32:58 assistant chars=31  (Gateway)
+  00:33:25 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:33:26 assistant chars=31  (Gateway)
+  00:33:46 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:33:47 assistant chars=29  (Gateway)
+  00:33:53 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  00:33:54 assistant chars=31  (Gateway)
+  microphone indicator off (seconds into the screen recording):
+    8.50-8.95 s (0.45 s), 15.55-16.05 s (0.50 s), 37.15-37.65 s (0.50 s), 44.20-44.70 s (0.50 s), 65.20-65.70 s (0.50 s), 71.55-72.05 s (0.50 s), 93.20-93.70 s (0.50 s), 99.60-100.10 s (0.50 s), 120.70-121.20 s (0.50 s), 127.40-127.90 s (0.50 s), 148.80-149.30 s (0.50 s), 155.25-155.75 s (0.50 s)
+
+== commit 51c6047f031 (an earlier commit of this branch: full teardown at each restart) run probe (2026-12-13 22:40:11-22:43:35)  (pause probe)
+  22:40:16 clip start  no wake word "Good morning. The weather is nice today.", 4.0 s gap, then "Computer. What is the capital of Spain?"
+  22:40:29 clip end
+  22:40:45 clip start  no wake word "Good morning. The weather is nice today.", 3.0 s gap, then "Computer. What is the capital of Spain?"
+  22:40:57 clip end
+  22:41:13 clip start  no wake word "Good morning. The weather is nice today.", 2.5 s gap, then "Computer. What is the capital of Spain?"
+  22:41:24 clip end
+  22:41:40 clip start  no wake word "Good morning. The weather is nice today.", 2.0 s gap, then "Computer. What is the capital of Spain?"
+  22:41:51 clip end
+  22:42:07 clip start  "Claude. What is the capital of Italy?", 4.0 s gap, then "Computer. What is the capital of Spain?"
+  22:42:20 clip end
+  22:42:36 clip start  "Claude. What is the capital of Italy?", 3.0 s gap, then "Computer. What is the capital of Spain?"
+  22:42:47 clip end
+  22:40:31 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  22:40:32 assistant chars=31  (Gateway)
+  22:42:14 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  22:42:15 assistant chars=29  (Gateway)
+  22:42:21 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  22:42:22 assistant chars=31  (Gateway)
+  22:42:43 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  22:42:44 assistant chars=29  (Gateway)
+  microphone indicator off (seconds into the screen recording):
+    9.45-10.75 s (1.30 s), 16.85-18.10 s (1.25 s), 37.90-39.20 s (1.30 s), 44.60-45.85 s (1.25 s), 65.60-66.90 s (1.30 s), 71.75-73.05 s (1.30 s), 92.75-94.05 s (1.30 s), 98.20-99.50 s (1.30 s), 119.90-121.15 s (1.25 s), 127.25-128.55 s (1.30 s), 148.90-150.15 s (1.25 s), 155.05-156.35 s (1.30 s)
+
+== commit 51c6047f031 (an earlier commit of this branch: full teardown at each restart) run probe2 (2026-12-13 22:44:22-22:47:41)  (pause probe)
+  22:44:27 clip start  no wake word "Good morning. The weather is nice today.", 3.5 s gap, then "Computer. What is the capital of Spain?"
+  22:44:39 clip end
+  22:44:55 clip start  "Claude. What is the capital of Italy?", 3.5 s gap, then "Computer. What is the capital of Spain?"
+  22:45:07 clip end
+  22:45:23 clip start  no wake word "Good morning. The weather is nice today.", 3.0 s gap, then "Computer. What is the capital of Spain?"
+  22:45:35 clip end
+  22:45:51 clip start  "Claude. What is the capital of Italy?", 3.0 s gap, then "Computer. What is the capital of Spain?"
+  22:46:03 clip end
+  22:46:19 clip start  no wake word "Good morning. The weather is nice today.", 3.0 s gap, then "Computer. What is the capital of Spain?"
+  22:46:30 clip end
+  22:46:46 clip start  "Claude. What is the capital of Italy?", 3.0 s gap, then "Computer. What is the capital of Spain?"
+  22:46:58 clip end
+  22:44:41 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  22:44:42 assistant chars=31  (Gateway)
+  22:45:02 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  22:45:03 assistant chars=29  (Gateway)
+  22:45:58 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  22:45:59 assistant chars=29  (Gateway)
+  22:46:54 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  22:46:55 assistant chars=29  (Gateway)
+  microphone indicator off (seconds into the screen recording):
+    9.00-10.30 s (1.30 s), 16.25-17.55 s (1.30 s), 37.75-39.05 s (1.30 s), 44.40-45.70 s (1.30 s), 65.50-66.75 s (1.25 s), 72.15-73.40 s (1.25 s), 93.45-94.75 s (1.30 s), 99.85-101.15 s (1.30 s), 121.25-122.55 s (1.30 s), 127.65-128.95 s (1.30 s), 149.05-150.35 s (1.30 s), 155.40-156.70 s (1.30 s)
+
+Pause probe clip timing (inside each clip): the first sentence ends at 2.9 s (no wake word) or 3.1 s (Claude), then silence for the named gap, then the Computer sentence.
+The indicator was sampled at 20 fps from the status bar. It goes off once after each spoken sentence, when Voice Wake restarts recognition after the pause: for 0.45-0.55 s on the head, and for 1.25-1.30 s with the full teardown of commit 51c6047f031.
+
+
+== root cause: recognizer callbacks on main without this fix
+Local diagnostic build of main at a2348674ee5 with metadata-only logging added to the recognition callback; the diagnostic switches it also adds (on-device recognition, a text fallback) were off in these runs.
+Same phone and Gateway, Voice Wake on, default recognition (server, partial results). Clips: a wake word, 1 s of silence, a question, synthetic speech through the same speakerphone.
+Per callback: final flag, error, segment count, how many segments had a timestamp > 0 (tsPos) and a duration > 0 (durPos),
+the trigger's timing (start+duration) and the gap to the next word that the 0.45 s gate measures. No transcript text.
+
+-- run 17:14 JST, default recognition, OpenClaw / Claude / Computer clips x3 each
+  17:14:45 final=false err=- segs=1 tsPos=0 durPos=0 trigger=no trigTiming=- gap=none match=false
+  17:14:46 final=false err=- segs=2 tsPos=0 durPos=0 trigger=no trigTiming=- gap=none match=false
+  17:15:01 final=false err=- segs=3 tsPos=0 durPos=0 trigger=no trigTiming=- gap=none match=false
+  17:15:16 final=false err=- segs=5 tsPos=0 durPos=0 trigger=no trigTiming=- gap=none match=false
+  17:16:17 final=false err=- segs=8 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=noNext match=false
+  17:16:33 final=false err=- segs=10 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  17:16:49 final=false err=- segs=11 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  17:16:49 final=false err=- segs=11 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  17:17:05 final=false err=- segs=13 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  17:17:05 final=false err=- segs=14 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  17:17:20 final=false err=- segs=15 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  17:17:33 final=false err=- segs=16 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  callbacks=12 final=true: 0
+
+-- run 17:29 JST, default recognition, same clips louder (peak -2.4 dBFS)
+  17:29:13 final=false err=- segs=1 tsPos=0 durPos=0 trigger=no trigTiming=- gap=none match=false
+  17:29:29 final=false err=- segs=4 tsPos=0 durPos=0 trigger=no trigTiming=- gap=none match=false
+  17:29:44 final=false err=- segs=6 tsPos=0 durPos=0 trigger=no trigTiming=- gap=none match=false
+  17:29:44 final=false err=- segs=7 tsPos=0 durPos=0 trigger=no trigTiming=- gap=none match=false
+  17:30:45 final=false err=- segs=9 tsPos=0 durPos=0 trigger=no trigTiming=- gap=none match=false
+  17:30:46 final=false err=- segs=10 tsPos=0 durPos=0 trigger=no trigTiming=- gap=none match=false
+  17:31:01 final=false err=- segs=13 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=noNext match=false
+  17:31:17 final=false err=- segs=15 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  17:31:33 final=false err=- segs=17 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  17:31:34 final=false err=- segs=18 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  17:31:48 final=false err=- segs=19 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  17:32:02 final=false err=- segs=20 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  17:32:02 final=false err=- segs=20 tsPos=0 durPos=0 trigger=yes trigTiming=0.00+0.00 gap=0.00 match=false
+  callbacks=13 final=true: 0
+
+gap=none: no trigger in the transcript; gap=noNext: trigger is the last word so far; gap=0.00: trigger and next word both at time 0, below the 0.45 s gate.
