@@ -1,0 +1,38 @@
+macOS native chat window (OpenClaw Chat), debug build of e95d455ff5e, connected to the test Gateway.
+Accessibility states read from the window after each step. Times UTC 2026-12-13.
+Room: the phone's microphone next to the Mac's USB speakerphone, RMS per 0.5 s; "loud" = above -45 dBFS.
+
+Run A: Talk Mode started while Listen speaks (recording from 04:34:39.9)
+04:34:46.2  click Listen on the assistant story
+04:35:11.0  Gateway: res tts.speak 22498 ms; speech audible in the room from 31.0 s
+04:35:25.4  "Stop Listening" shown; Start realtime chat = "Talk mode off"
+04:35:34.9  click Start realtime chat; speech stops at 56.0 s
+04:35:44.1  no "Stop Listening"; Stop realtime chat = "Talk mode ready"; Record Voice Note enabled=False
+04:36:07.7  click Listen during Talk Mode: button not actionable; no new tts.speak on the Gateway
+04:36:24.5  click Stop realtime chat
+04:36:33.8  Start realtime chat = "Talk mode off"; Record Voice Note enabled=True
+Room levels: before audio 1-31 s median -52.8, 0/60 loud; Listen speaking 31-56 s median -20.0, 48/50 loud;
+Talk Mode on 56.5-104.6 s median -53.4, 1/97 loud; after Talk Mode off 105.6-169.5 s median -54.0, 1/127 loud (no resume).
+
+Run B: voice note started while Listen speaks (recording from 04:43:41.7)
+04:43:48.0  click Listen on the assistant story
+04:44:12.2  Gateway: res tts.speak 21870 ms; speech audible in the room from 30.0 s
+04:44:21.2  "Stop Listening" shown
+04:44:26.6  open the mic menu and choose Record Voice Note; speech stops at 51.0 s
+04:44:36.0  "Recording" with Cancel/Finish voice note; Listen enabled=False (all four); no "Stop Listening"
+04:44:42.3  click Listen while recording: button not actionable; no new tts.speak on the Gateway
+04:44:55.9  click Finish voice note
+04:45:04.0  "Voice note" attachment staged in the composer; Listen enabled=True (all four)
+04:45:09.4  click Listen again
+04:45:33.6  Gateway: res tts.speak 21938 ms; speech audible from 111.5 s; "Stop Listening" shown at 04:45:40.5
+04:45:45.9  click Stop Listening; speech stops at 125.5 s
+04:45:51.1  remove the staged voice note (not sent); Record Voice Note and Start realtime chat back
+Room levels: before audio 1-30 s median -53.5, 0/58 loud; Listen speaking 30-51 s median -21.6, 40/42 loud;
+voice note recording 51-74 s median -53.7, 0/46 loud; staged, before the second Listen audio 74-111.5 s
+median -51.9, 9/75 loud (low-frequency knocks at 76-84 s, no speech band in the spectrogram);
+Listen speaking again 111.5-125.5 s median -20.4, 26/28 loud; after Stop Listening 126-259.5 s median -53.4, 0/267 loud.
+
+Earlier run (03:58-04:01, same build): Talk Mode started while a Listen request was still waiting for audio;
+the audio arrived during Talk Mode and did not play; Listen was disabled during Talk Mode and worked after it.
+After that run the Mac's audio device stopped answering any process until a pending microphone permission
+prompt on the Mac was answered; Runs A and B ran after that, with a fresh launch of the app.
