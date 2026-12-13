@@ -1,0 +1,53 @@
+iPhone SE (iOS 27.2.1), app built from e95d455ff5e, test Gateway, room microphone run 2026-12-13 (UTC).
+Capture started while Listen was already speaking: t = Talk (composer Talk button), p = push-to-talk (Gateway node commands talk.ptt.start / talk.ptt.stop).
+Questions are recorded speech played through the USB speakerphone next to the phone; the speakerphone's own playback is removed from its microphone, so the questions do not show in the room levels.
+
+Steps (driver clock)
+  start 03:43:36.010930470
+  rec 03:43:38.355687198
+  listen-t 03:44:02.177058013
+  shot-t-speaking 03:44:34.204222249
+  talk-on 03:44:39.374696378
+  shot-t-talk 03:44:47.397847584
+  play-germany 03:44:51.432460975
+  shot-t-after 03:45:05.461440664
+  talk-off 03:45:07.395877167
+  shot-t-menu 03:45:18.131488519
+  listen-p 03:45:38.513428867
+  shot-p-speaking 03:46:10.539963928
+  ptt-start 03:46:14.889201638
+  shot-p-ptt 03:46:26.201838108
+  play-canada 03:46:27.226489974
+  ptt-stop 03:46:37.551302835
+  shot-p-after 03:46:49.674988622
+  shot-p-menu 03:47:16.050042244
+  shot-end 03:47:24.904964079
+  scenario-end 03:47:26.161772658
+  done 03:48:19.872389083
+
+Gateway events
+  2026-12-13T03:44:24.570Z   ⇄ res ✓ tts.speak 23399ms bytes=4426484
+  2026-12-13T03:44:39.922Z turn.started 8998ab89 talk event turn.started
+  2026-12-13T03:44:39.998Z session.ready 8998ab89 talk event session.ready
+  2026-12-13T03:44:57.773Z transcript.done 8998ab89 talk event transcript.done
+  2026-12-13T03:44:58.123Z output.text.done 8998ab89 talk event output.text.done
+  2026-12-13T03:45:00.015Z turn.ended 8998ab89 talk event turn.ended
+  2026-12-13T03:45:00.028Z turn.started 8998ab89 talk event turn.started
+  2026-12-13T03:45:06.629Z session.closed 8998ab89 talk event session.closed
+  2026-12-13T03:46:00.636Z   ⇄ res ✓ tts.speak 23082ms bytes=4267764
+
+talk.ptt.stop response payload
+  transcript: "What is the capital of Canada answer in one short sentence"
+  status: queued
+
+Room levels (0.5 s windows; loud = above -63 dBFS; Listen speech about -55 to -61, silence about -70)
+  # r6/after: room levels by window (seconds from recording start; offset 1.0s)
+  before Listen                                                 2.0-  22.8s  median  -70.2  max  -68.5 dBFS  above -63: 0/42
+  t: Listen speaking, before Talk                              47.2-  60.0s  median  -59.3  max  -54.3 dBFS  above -63: 23/26
+  t: Talk on, before the question                              61.5-  72.1s  median  -70.0  max  -68.6 dBFS  above -63: 0/21
+  t: after the question (Talk reply), until Talk off           79.1-  88.0s  median  -69.5  max  -43.6 dBFS  above -63: 4/18
+  t: Talk off, Listen not resumed                              90.0- 119.2s  median  -69.5  max  -67.3 dBFS  above -63: 0/58
+  p: Listen speaking, before push-to-talk                     143.3- 155.5s  median  -58.8  max  -54.5 dBFS  above -63: 23/25
+  p: push-to-talk on, before the question                     159.5- 167.9s  median  -70.1  max  -69.2 dBFS  above -63: 0/16
+  p: push-to-talk on, after the question                      173.9- 178.2s  median  -70.2  max  -69.4 dBFS  above -63: 0/9
+  p: after push-to-talk stop                                  179.2- 216.7s  median  -69.9  max  -55.1 dBFS  above -63: 5/75
