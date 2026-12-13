@@ -298,3 +298,51 @@ Talk heard the control question / the second question (transcript.done between t
 13:53:03.371Z  Gateway talk session.closed
 13:53:05.395Z  step: tap end Talk
 
+
+## Final head a60df05a837, screen-and-audio recording run (17:21Z)
+17:21:30.045Z  step: start
+17:21:42.432Z  Gateway talk turn.started
+17:21:42.661Z  Gateway talk session.ready
+17:21:43.319Z  step: tap Talk (start)
+17:22:06.295Z  step: play control question
+17:22:12.303Z  Gateway talk transcript.done
+17:22:12.599Z  Gateway talk output.text.done
+17:22:14.655Z  Gateway talk turn.ended
+17:22:14.745Z  Gateway talk turn.started
+17:22:28.615Z  step: long-press a reply
+17:22:50.854Z  step: tap Listen in the menu (disabled)
+17:23:02.797Z  step: play second question
+17:23:08.769Z  step: second question ends
+17:23:08.864Z  Gateway talk transcript.done
+17:23:09.206Z  Gateway talk output.text.done
+17:23:10.908Z  Gateway talk turn.ended
+17:23:10.966Z  Gateway talk turn.started
+17:23:53.789Z  step: close the menu
+17:24:01.820Z  Gateway talk session.closed
+17:24:03.913Z  step: tap end Talk
+17:24:08.840Z  step: done
+
+
+## Final head e95d455ff5e, screen-and-audio recording run (18:36Z)
+18:36:14.888Z  step: start
+18:36:28.474Z  Gateway talk turn.started
+18:36:28.626Z  Gateway talk session.ready
+18:36:29.266Z  step: tap Talk (start)
+18:36:52.323Z  step: play control question
+18:36:58.467Z  Gateway talk transcript.done
+18:36:58.774Z  Gateway talk output.text.done
+18:37:00.548Z  Gateway talk turn.ended
+18:37:00.605Z  Gateway talk turn.started
+18:37:14.692Z  step: long-press a reply
+18:37:37.134Z  step: tap Listen in the menu (disabled)
+18:37:49.113Z  step: play second question
+18:37:55.242Z  step: second question ends
+18:37:55.409Z  Gateway talk transcript.done
+18:37:55.760Z  Gateway talk output.text.done
+18:37:57.843Z  Gateway talk turn.ended
+18:37:57.900Z  Gateway talk turn.started
+18:38:38.523Z  step: close the menu
+18:38:46.615Z  Gateway talk session.closed
+18:38:48.752Z  step: tap end Talk
+18:38:53.717Z  step: done
+No tts.speak was served during this run.
