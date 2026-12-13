@@ -1,0 +1,147 @@
+Listen and capture from the chat composer, same script on both sides. Steps from the driver; tts.speak from the Gateway log.
+The menu checks (a0 to a2) ran in the screen runs, before the recording starts; their screenshots are the capture-screens images.
+
+## Before (base f052c4df1f7), room microphone run
+16:56:53.491Z  step: start
+16:56:55.507Z  step: recording starts
+16:57:11.470Z  step: b0: tap Listen
+16:57:15.237Z  step: b0: start dictation while Listen prepares
+16:57:24.090Z  step: b0: discard dictation
+16:57:32.311Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+16:57:54.021Z  step: b0: tap Stop Listening if shown
+16:58:02.445Z  step: b1: tap Listen
+16:58:22.874Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+16:58:34.248Z  step: b1: start dictation while Listen speaks
+16:58:36.277Z  step: b1: play the question
+16:59:01.661Z  step: b1: tap Stop Listening if shown
+16:59:08.962Z  step: b2: tap Listen
+16:59:29.841Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+16:59:45.699Z  step: b2: start a voice note while Listen speaks
+16:59:47.731Z  step: b2: play a question
+17:00:10.848Z  step: b2: tap Stop Listening if shown
+17:00:18.216Z  step: c: tap Listen after capture ended
+17:00:39.584Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:01:00.424Z  step: c: tap Stop Listening
+17:01:15.095Z  step: end
+
+## Before (base f052c4df1f7), screen-and-audio recording run
+17:02:01.957Z  step: start
+17:02:17.468Z  step: a0: start push-to-talk from the Gateway (node command talk.ptt.start), then open the reply menu
+17:02:39.236Z  step: a0: cancel push-to-talk (talk.ptt.cancel)
+17:02:47.261Z  step: a1: start dictation, then open the reply menu
+17:03:11.054Z  step: a2: start a voice note, then open the reply menu
+17:03:32.746Z  step: recording starts
+17:03:48.335Z  step: b0: tap Listen
+17:03:52.347Z  step: b0: start dictation while Listen prepares
+17:04:01.065Z  step: b0: discard dictation
+17:04:09.849Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:04:31.105Z  step: b0: tap Stop Listening if shown
+17:04:39.699Z  step: b1: tap Listen
+17:05:00.233Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:05:11.460Z  step: b1: start dictation while Listen speaks
+17:05:13.494Z  step: b1: play the question
+17:05:38.940Z  step: b1: tap Stop Listening if shown
+17:05:46.588Z  step: b2: tap Listen
+17:06:07.541Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:06:23.226Z  step: b2: start a voice note while Listen speaks
+17:06:25.248Z  step: b2: play a question
+17:06:49.211Z  step: b2: tap Stop Listening if shown
+17:06:56.598Z  step: c: tap Listen after capture ended
+17:07:20.129Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:07:38.680Z  step: c: tap Stop Listening
+17:07:53.228Z  step: end
+
+## After (head a60df05a837), room microphone run
+17:09:41.748Z  step: start
+17:09:43.706Z  step: recording starts
+17:09:59.376Z  step: b0: tap Listen
+17:10:03.158Z  step: b0: start dictation while Listen prepares
+17:10:12.129Z  step: b0: discard dictation
+17:10:22.260Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:10:42.470Z  step: b0: tap Stop Listening if shown
+17:10:51.045Z  step: b1: tap Listen
+17:11:12.947Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:11:22.846Z  step: b1: start dictation while Listen speaks
+17:11:24.878Z  step: b1: play the question
+17:11:51.852Z  step: b1: tap Stop Listening if shown
+17:11:59.263Z  step: b2: tap Listen
+17:12:21.045Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:12:36.069Z  step: b2: start a voice note while Listen speaks
+17:12:38.100Z  step: b2: play a question
+17:13:00.600Z  step: b2: tap Stop Listening if shown
+17:13:07.951Z  step: c: tap Listen after capture ended
+17:13:30.205Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:13:49.884Z  step: c: tap Stop Listening
+17:14:04.096Z  step: end
+
+## After (head a60df05a837), screen-and-audio recording run
+17:14:50.156Z  step: start
+17:15:04.720Z  step: a0: start push-to-talk from the Gateway (node command talk.ptt.start), then open the reply menu
+17:15:25.657Z  step: a0: cancel push-to-talk (talk.ptt.cancel)
+17:15:33.615Z  step: a1: start dictation, then open the reply menu
+17:15:56.945Z  step: a2: start a voice note, then open the reply menu
+17:16:18.498Z  step: recording starts
+17:16:34.246Z  step: b0: tap Listen
+17:16:38.153Z  step: b0: start dictation while Listen prepares
+17:16:46.822Z  step: b0: discard dictation
+17:16:56.279Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:17:17.638Z  step: b0: tap Stop Listening if shown
+17:17:26.017Z  step: b1: tap Listen
+17:17:49.234Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:17:57.783Z  step: b1: start dictation while Listen speaks
+17:17:59.815Z  step: b1: play the question
+17:18:27.311Z  step: b1: tap Stop Listening if shown
+17:18:35.066Z  step: b2: tap Listen
+17:18:57.536Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:19:11.670Z  step: b2: start a voice note while Listen speaks
+17:19:13.695Z  step: b2: play a question
+17:19:37.212Z  step: b2: tap Stop Listening if shown
+17:19:44.554Z  step: c: tap Listen after capture ended
+17:20:07.458Z  Gateway tts.speak response (Listen synthesis, about 22 s after the request)
+17:20:27.217Z  step: c: tap Stop Listening
+17:20:41.865Z  step: end
+
+
+
+## Final head e95d455ff5e, room run (18:54Z)
+18:54:53.996Z  step: b0: tap Listen
+18:54:57.813Z  step: b0: start dictation while Listen prepares
+18:55:06.761Z  step: b0: discard the dictation
+18:55:17.100Z  Gateway tts.speak response (Listen synthesis)
+18:55:37.910Z  step: b0: tap Stop Listening if shown
+18:55:46.933Z  step: b1: tap Listen
+18:56:09.095Z  Gateway tts.speak response (Listen synthesis)
+18:56:18.735Z  step: b1: start dictation while Listen speaks
+18:56:20.764Z  step: b1: play a question
+18:56:48.970Z  step: b1: tap Stop Listening if shown
+18:56:57.213Z  step: b2: tap Listen
+18:57:20.299Z  Gateway tts.speak response (Listen synthesis)
+18:57:34.223Z  step: b2: start a voice note while Listen speaks
+18:57:36.255Z  step: b2: play a question
+18:58:01.009Z  step: b2: tap Stop Listening if shown
+18:58:09.102Z  step: c: tap Listen after capture ended
+18:58:32.212Z  Gateway tts.speak response (Listen synthesis)
+18:58:51.664Z  step: c: tap Stop Listening
+18:59:06.809Z  step: end
+
+
+## Final head e95d455ff5e, screen-and-audio recording run (19:00Z)
+19:01:48.579Z  step: b0: tap Listen
+19:01:52.516Z  step: b0: start dictation while Listen prepares
+19:02:00.941Z  step: b0: discard the dictation
+19:02:11.276Z  Gateway tts.speak response (Listen synthesis)
+19:02:32.727Z  step: b0: tap Stop Listening if shown
+19:02:41.992Z  step: b1: tap Listen
+19:03:04.699Z  Gateway tts.speak response (Listen synthesis)
+19:03:13.769Z  step: b1: start dictation while Listen speaks
+19:03:15.799Z  step: b1: play a question
+19:03:43.750Z  step: b1: tap Stop Listening if shown
+19:03:51.888Z  step: b2: tap Listen
+19:04:15.242Z  Gateway tts.speak response (Listen synthesis)
+19:04:28.806Z  step: b2: start a voice note while Listen speaks
+19:04:30.836Z  step: b2: play a question
+19:04:55.788Z  step: b2: tap Stop Listening if shown
+19:05:03.926Z  step: c: tap Listen after capture ended
+19:05:26.734Z  Gateway tts.speak response (Listen synthesis)
+19:05:46.201Z  step: c: tap Stop Listening
+19:06:01.199Z  step: end
