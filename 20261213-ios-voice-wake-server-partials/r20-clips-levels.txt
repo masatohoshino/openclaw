@@ -1,0 +1,20 @@
+clip, mean and peak level, duration (s), silences of 0.2 s or more inside the clip (-45 dB); played with afplay at -v 0.5 through the speakerphone beside the phone
+g0250 mean_volume: -17.4 dB max_volume: -2.5 dB 2.484263 silences: 0.267891 0.20381 
+g1000 mean_volume: -18.1 dB max_volume: -2.5 dB 3.308571 silences: 1.009569 0.207211 
+walone mean_volume: -20.7 dB max_volume: -2.5 dB 5.595737 silences: 3.204036 0.208299 
+b2000 mean_volume: -18.8 dB max_volume: -2.5 dB 7.036100 silences: 2.21737 1.00966 0.203946 
+claude mean_volume: -17.1 dB max_volume: -2.5 dB 1.333197 silences: 0.206803 
+tt mean_volume: -19.2 dB max_volume: -2.5 dB 2.577143 silences: 1.009615 0.203175 
+hc mean_volume: -18.8 dB max_volume: -2.5 dB 4.333787 silences: 0.225896 1.198458 0.200091 
+wonly mean_volume: -15.2 dB max_volume: -2.5 dB 0.742766 silences: none
+cmd mean_volume: -16.7 dB max_volume: -2.5 dB 1.674014 silences: 0.203946 
+w3500 mean_volume: -20.6 dB max_volume: -2.5 dB 6.199456 silences: 3.702902 0.20839 
+w4000 mean_volume: -21.3 dB max_volume: -2.5 dB 6.524535 silences: 4.201769 0.209615 
+w4500 mean_volume: -21.7 dB max_volume: -2.5 dB 7.035374 silences: 4.700635 0.206485 
+w5500 mean_volume: -21.6 dB max_volume: -2.5 dB 8.068662 silences: 5.698367 0.201587 
+w6500 mean_volume: -22.3 dB max_volume: -2.5 dB 9.043900 silences: 6.695964 
+g0000 mean_volume: -16.3 dB max_volume: -2.5 dB 2.286893 silences: 0.201406 
+m0000 mean_volume: -16.3 dB max_volume: -2.5 dB 2.109161 silences: 0.201179 
+mc2500 mean_volume: -19.9 dB max_volume: -2.5 dB 6.013696 silences: 1.198095 2.517188 0.207528 
+g0500 mean_volume: -17.3 dB max_volume: -2.5 dB 2.809342 silences: 0.510703 
+order: g0250 g1000 walone b2000 claude tt hc wonly cmd w3500 w4000 w4500 w5500 w6500 g0000 m0000 mc2500 g0500 (0.6 s gaps)
