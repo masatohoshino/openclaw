@@ -1,0 +1,6 @@
+clip, mean and peak level, duration (s); played with afplay at -v 0.5 through the speakerphone beside the phone
+n-co-nogap.wav mean_volume: -17.3 dB max_volume: -2.5 dB 2.402993
+n-co-gap250.wav mean_volume: -16.7 dB max_volume: -2.5 dB 2.623583
+n-cl-alone.wav mean_volume: -18.2 dB max_volume: -2.5 dB 0.610794
+n-cl-italy.wav mean_volume: -18.7 dB max_volume: -2.4 dB 3.287392
+co-gap250 silence after 'Computer' (-45 dB): 0.268 s; co-nogap: no silence inside the utterance
