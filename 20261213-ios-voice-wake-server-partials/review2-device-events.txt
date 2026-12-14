@@ -1,0 +1,307 @@
+Voice Wake on an iPhone SE (iOS 27.2.1), wake words openclaw / claude / computer, test Gateway on the LAN.
+Diagnostic builds (local only, not in the PR): the head plus metadata logging and a switch that forces on-device recognition.
+Clips: en-US synthetic speech through a speakerphone beside the phone. Times JST (UTC+9), 2026-12-14.
+Per clip: recognizer callbacks, whether the final result carried word timings, the measured gap after the wake word, the decision, delivery, Gateway rows.
+Gateway rows: the test Gateway session transcript, metadata only (time, length, provenance channel=voice tool=gateway.voice.transcript); no text.
+Decision "-": nothing logged for that clip (no timed send, and the untimed pause check is not scheduled once this recognition session has already sent a command).
+Fixed head 9d4f3b4763b: once a recognition session has given a timed result, its untimed results wait for the timed result ("left to the timed result").
+
+== previous head 2c29977916e + diagnostic logging, on-device recognition, fresh app launch (14:09:08-14:10:35)
+  14:09:10 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:09:27 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:09:34 chars=29
+  14:09:45 "Claude." alone
+      results 4, final with timings: yes, punctuation: none, gap after wake word: none (nothing after the wake word)
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:09:57 "Claude. What is the capital of Italy?"
+      results 9, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:10:05 chars=28
+
+== fixed head 9d4f3b4763b + diagnostic logging, on-device recognition, fresh app launch (14:11:58-14:13:27)
+  14:12:00 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:12:18 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 0.15 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); untimed results left to the timed result in this session: 7; deliveries started: 0; Gateway user rows: none
+  14:12:36 "Claude." alone
+      results 3, final with timings: yes, punctuation: none, gap after wake word: none (nothing after the wake word)
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); untimed results left to the timed result in this session: 2; deliveries started: 0; Gateway user rows: none
+  14:12:47 "Claude. What is the capital of Italy?"
+      results 10, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; untimed results left to the timed result in this session: 9; deliveries started: 1; Gateway user rows: 14:12:55 chars=28
+
+== fixed head 9d4f3b4763b + diagnostic logging, server recognition (the shipped default), fresh app launch (14:13:54-14:15:22)
+  14:13:56 "Computer what is the capital of Portugal?" (no gap)
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:14:02 chars=31
+  14:14:13 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 7, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:14:20 chars=29
+  14:14:31 "Claude." alone
+      results 3, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: not sent: untimed pause check, wake word only; deliveries started: 0; Gateway user rows: none
+  14:14:43 "Claude. What is the capital of Italy?"
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:14:50 chars=28
+
+== first-utterance trials, fixed head 9d4f3b4763b + diagnostic logging, on-device recognition: each trial is a fresh app launch, then three clips about 18 s apart
+
+-- trial 1 (14:15:44-14:16:42)
+  14:15:46 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:15:53 chars=29
+  14:16:04 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:16:22 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.08 s
+      decision: sent: timed result, gap >= 0.45 s; untimed results left to the timed result in this session: 8; deliveries started: 1; Gateway user rows: 14:16:31 chars=28
+
+-- trial 2 (14:17:00-14:17:58)
+  14:17:02 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.12 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:17:20 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); untimed results left to the timed result in this session: 8; deliveries started: 0; Gateway user rows: none
+  14:17:38 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; untimed results left to the timed result in this session: 8; deliveries started: 1; Gateway user rows: 14:17:46 chars=28
+
+-- trial 3 (14:18:16-14:19:14)
+  14:18:18 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:18:25 chars=29
+  14:18:36 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:18:54 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; untimed results left to the timed result in this session: 8; deliveries started: 1; Gateway user rows: 14:19:01 chars=28
+
+-- trial 4 (14:19:32-14:20:30)
+  14:19:34 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:19:41 chars=29
+  14:19:52 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:20:09 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; untimed results left to the timed result in this session: 8; deliveries started: 1; Gateway user rows: 14:20:16 chars=28
+
+-- trial 5 (14:20:48-14:21:46)
+  14:20:50 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:20:56 chars=29
+  14:21:08 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:21:25 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; untimed results left to the timed result in this session: 8; deliveries started: 1; Gateway user rows: 14:21:32 chars=28
+
+-- trial 6 (14:22:03-14:23:02)
+  14:22:05 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:22:12 chars=29
+  14:22:23 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:22:41 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; untimed results left to the timed result in this session: 8; deliveries started: 1; Gateway user rows: 14:22:48 chars=28
+
+-- trial 7 (14:23:20-14:24:18)
+  14:23:22 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 0.18 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:23:40 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); untimed results left to the timed result in this session: 8; deliveries started: 0; Gateway user rows: none
+  14:23:57 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; untimed results left to the timed result in this session: 8; deliveries started: 1; Gateway user rows: 14:24:06 chars=28
+
+-- trial 8 (14:24:36-14:25:34)
+  14:24:38 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 0.15 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:24:56 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); untimed results left to the timed result in this session: 8; deliveries started: 0; Gateway user rows: none
+  14:25:13 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; untimed results left to the timed result in this session: 8; deliveries started: 1; Gateway user rows: 14:25:22 chars=28
+
+-- trial 9 (14:25:52-14:26:50)
+  14:25:54 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 0.15 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:26:12 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); untimed results left to the timed result in this session: 8; deliveries started: 0; Gateway user rows: none
+  14:26:30 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; untimed results left to the timed result in this session: 8; deliveries started: 1; Gateway user rows: 14:26:38 chars=28
+
+-- trial 10 (14:27:08-14:28:06)
+  14:27:10 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.18 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:27:28 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); untimed results left to the timed result in this session: 8; deliveries started: 0; Gateway user rows: none
+  14:27:46 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; untimed results left to the timed result in this session: 8; deliveries started: 1; Gateway user rows: 14:27:54 chars=28
+
+== first-utterance trials, previous head 2c29977916e + diagnostic logging, on-device recognition: each trial is a fresh app launch, then three clips about 18 s apart
+
+-- trial 1 (14:29:11-14:30:09)
+  14:29:13 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 0.12 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:29:31 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:29:48 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.08 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 14:29:55 chars=28
+
+-- trial 2 (14:30:28-14:31:26)
+  14:30:30 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.18 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:30:48 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:31:06 "Claude. What is the capital of Italy?"
+      results 9, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:31:13 chars=28
+
+-- trial 3 (14:31:44-14:32:42)
+  14:31:46 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:31:53 chars=29
+  14:32:04 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:32:21 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.08 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 14:32:28 chars=28
+
+-- trial 4 (14:33:00-14:33:58)
+  14:33:02 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 0.15 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:33:20 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:33:37 "Claude. What is the capital of Italy?"
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:33:45 chars=28
+
+-- trial 5 (14:34:16-14:35:14)
+  14:34:18 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 0.15 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:34:35 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:34:53 "Claude. What is the capital of Italy?"
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:35:01 chars=28
+
+-- trial 6 (14:35:32-14:36:30)
+  14:35:34 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:35:41 chars=29
+  14:35:52 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:36:09 "Claude. What is the capital of Italy?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 14:36:17 chars=28
+
+-- trial 7 (14:36:48-14:37:46)
+  14:36:50 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 0.15 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:37:08 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:37:25 "Claude. What is the capital of Italy?"
+      results 10, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 14:37:32 chars=28
+
+-- trial 8 (14:38:04-14:39:01)
+  14:38:06 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 0.15 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:38:23 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:38:41 "Claude. What is the capital of Italy?"
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:38:49 chars=28
+
+-- trial 9 (14:39:19-14:40:17)
+  14:39:21 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.12 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:39:39 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:39:56 "Claude. What is the capital of Italy?"
+      results 10, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 14:40:03 chars=28
+
+-- trial 10 (14:40:35-14:41:33)
+  14:40:37 "Computer", 0.25 s gap, "what is the capital of Norway?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.18 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  14:40:55 "Computer what is the capital of Portugal?" (no gap)
+      results 8, final with timings: no, punctuation: none, gap after wake word: not measurable (no timings)
+      decision: sent: untimed pause check (2 s after the last partial, before any timed result); deliveries started: 1; Gateway user rows: 14:41:01 chars=31
+  14:41:12 "Claude. What is the capital of Italy?"
+      results 10, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 14:41:19 chars=28
+
+== delayed delivery, measured in round 17 on the previous head 2c29977916e (the fix does not change delivery)
+== previous head 2c29977916e + diagnostic logging, on-device recognition, full sequence (13:23:16-13:26:31)
+   test Gateway paused with SIGSTOP at 13:24:45, resumed with SIGCONT at 13:24:59
+  13:23:24 "Claude." alone
+      results 3, final with timings: yes, punctuation: none, gap after wake word: none (nothing after the wake word)
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  13:23:36 "Claude. What is the capital of Italy?"
+      results 10, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 13:23:44 chars=28
+  13:23:54 "Computer what is the capital of Portugal?" (no gap)
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 0.00 s
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  13:24:11 "Computer", 0.7 s gap, "what is the capital of Peru?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 0.81 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 13:24:18 chars=27
+  13:24:28 "Computer", 0.5 s gap, "what is the capital of Italy?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 0.60 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 13:24:35 chars=28
+  13:24:46 "Computer. What is the capital of Spain?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 1.14 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 13:24:59 chars=28
+  13:25:03 "Computer. What is the capital of Chile?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.11 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 13:25:10 chars=28
+  13:25:20 "Computer." alone
+      results 2, final with timings: yes, punctuation: none, gap after wake word: none (nothing after the wake word)
+      decision: not sent: timed result, no qualifying gap (gap < 0.45 s, no command, or no wake word); deliveries started: 0; Gateway user rows: none
+  13:25:25 "Computer. What is the capital of Kenya?"
+      results 9, final with timings: yes, punctuation: none, gap after wake word: 1.17 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 13:25:33 chars=28
+  13:25:43 "Computer. What is the capital of Spain?"
+      results 8, final with timings: yes, punctuation: none, gap after wake word: 1.23 s
+      decision: sent: timed result, gap >= 0.45 s; deliveries started: 1; Gateway user rows: 13:25:50 chars=28
