@@ -1,0 +1,182 @@
+Voice Wake on an iPhone SE (iOS 27.2.1), default wake words (openclaw, claude, computer); the hc runs set "hey computer", claude, openclaw by launch argument. Test Gateway on the LAN.
+Clips: en-US synthetic speech through a speakerphone beside the phone (the same files as r20; their texts are listed under "Clip names" below, their levels and measured silences in r20-clips-levels.txt). Times JST (UTC+9); main on 2026-12-14, this head (5433fa7ab7b) on 2026-12-15.
+Builds: "normal" = the commit as built; "diagnostic" = the commit plus metadata-only logging and a launch switch that forces on-device recognition (not part of the PR).
+Recognition: "default" = the app's default path (results without word timings); "on-device" = forced on-device recognition (timings in each utterance's final result).
+Per clip: start of playback, recognizer callbacks (diagnostic only), callbacks with timings, word-list shrinks, the arrival gap after the latest wake word at the last pause check (diagnostic only),
+the send decision (arrivalGap = pause check on arrival times, timedGap = timing gate), and the Gateway's voice transcript rows (time and length only, no text).
+"latency" = Gateway row time minus the end of the clip's playback (the row of a clip whose command is sent during the clip has none).
+Clip names: g0250/g0500/g1000 = "Computer", 0.25/0.5/1 s, a question; g0000 = no pause; walone = "Computer.", 3.2 s, a question; b2000 = other speech, 2 s, "Computer", 1 s, a question;
+claude = "Claude is great at this."; tt = "Computer", 1 s, "what time is it?"; hc = "Hey, computer.", 1.2 s, "Ask Claude to summarize my mail."; wonly = "Computer." alone;
+cmd = a question alone; w3500..w6500 = "Computer." then 3.7/4.2/4.7/5.7/6.7 s of silence, then a question; m0000 = "I think the computer is slow today.";
+mc2500 = "Computer.", 1.2 s, "Remind me to", 2.5 s, "buy milk."; rearm-begin = Voice Wake turned off and on.
+
+== main e5a257e3586, normal build, default recognition
+  g0250    19:02:58.8 gwRows=0 []
+  g1000    19:03:14.7 gwRows=0 []
+  walone   19:03:31.4 gwRows=0 []
+  b2000    19:03:50.4 gwRows=0 []
+  claude   19:04:10.9 gwRows=0 []
+
+== main e5a257e3586, normal build, default recognition
+  tt       19:05:15.7 gwRows=0 []
+  tt       19:05:31.1 gwRows=0 []
+  rearm-begin 19:05:47.0 gwRows=0 []
+  g0250    19:06:54.4 gwRows=0 []
+  g1000    19:07:10.3 gwRows=0 []
+
+== main e5a257e3586, normal build, default recognition
+  hc       19:08:11.5 gwRows=0 []
+  claude   19:08:29.2 gwRows=0 []
+  hc       19:08:43.9 gwRows=0 []
+
+== main e5a257e3586, normal build, default recognition
+  wonly    19:09:09.6 gwRows=0 []
+  claude   19:09:23.8 gwRows=0 []
+  wonly    19:09:38.4 gwRows=0 []
+  walone   19:09:52.6 gwRows=0 []
+
+== this head 5433fa7ab7b, normal build, default recognition, fresh launch
+  g0250    03:16:29.4 gwRows=1 ['03:16:38 chars=28']
+  g1000    03:16:45.2 gwRows=1 ['03:16:52 chars=28']
+  walone   03:17:01.9 gwRows=1 ['03:17:11 chars=29']
+  b2000    03:17:20.8 gwRows=1 ['03:17:31 chars=28']
+  claude   03:17:40.7 gwRows=0 []
+  latency head-a1 g0250 +4.37s
+  latency head-a1 g1000 +1.72s
+  latency head-a1 walone +1.63s
+  latency head-a1 b2000 +2.13s
+
+== this head 5433fa7ab7b, normal build, default recognition, fresh launch
+  tt       03:18:45.6 gwRows=1 ['03:18:54 chars=15']
+  tt       03:19:01.4 gwRows=1 ['03:19:07 chars=15']
+  rearm-begin 03:19:16.8 gwRows=0 []
+  g0250    03:20:25.1 gwRows=0 []
+  g1000    03:20:41.0 gwRows=1 ['03:20:48 chars=28']
+  latency head-a2 tt +3.84s
+  latency head-a2 tt +1.97s
+  latency head-a2 g1000 +1.72s
+
+== this head 5433fa7ab7b, normal build, default recognition, fresh launch
+  hc       03:21:39.4 gwRows=1 ['03:21:50 chars=31']
+  claude   03:21:57.0 gwRows=0 []
+  hc       03:22:11.6 gwRows=1 ['03:22:19 chars=31']
+  latency head-a3 hc +4.16s
+  latency head-a3 hc +1.56s
+
+== this head 5433fa7ab7b, normal build, default recognition, fresh launch
+  wonly    03:22:52.5 gwRows=0 []
+  cmd      03:22:58.7 gwRows=0 []
+  w3500    03:23:13.6 gwRows=1 ['03:23:23 chars=29']
+  w4000    03:23:32.9 gwRows=1 ['03:23:43 chars=29']
+  w4500    03:23:52.9 gwRows=0 []
+  w5500    03:24:12.8 gwRows=0 []
+  w6500    03:24:34.2 gwRows=0 []
+  latency head-a5 w3500 +1.82s
+  latency head-a5 w4000 +1.37s
+
+== this head 5433fa7ab7b, normal build, default recognition, fresh launch
+  mc2500   03:25:19.8 gwRows=1 ['03:25:32 chars=22']
+  mc2500   03:25:39.2 gwRows=1 ['03:25:46 chars=12']
+  latency head-mc mc2500 +3.92s
+
+== this head, normal build, default recognition, fresh launch
+  g0250    03:26:22.6 gwRows=0 []
+  g0250    03:26:36.5 gwRows=1 ['03:26:43 chars=28']
+  g0000    03:26:50.3 gwRows=0 []
+  m0000    03:27:03.9 gwRows=0 []
+  latency head-edge-1 g0250 +2.20s
+
+== this head, normal build, default recognition, fresh launch
+  g0250    03:27:40.4 gwRows=0 []
+  g0250    03:27:54.2 gwRows=1 ['03:28:01 chars=28']
+  g0000    03:28:08.1 gwRows=0 []
+  m0000    03:28:21.7 gwRows=0 []
+  latency head-edge-2 g0250 +2.04s
+
+== this head, normal build, default recognition, fresh launch
+  g0250    03:28:58.3 gwRows=0 []
+  g0250    03:29:12.2 gwRows=0 []
+  g0000    03:29:26.1 gwRows=0 []
+  m0000    03:29:39.7 gwRows=0 []
+
+== this head, normal build, default recognition, fresh launch (0.5 s clip after a first command)
+  g1000    03:30:16.4 gwRows=1 ['03:30:26 chars=28']
+  g0500    03:30:31.0 gwRows=1 ['03:30:37 chars=28']
+  g0500    03:30:45.1 gwRows=0 []
+  g0500    03:30:59.2 gwRows=1 ['03:31:06 chars=28']
+  g0500    03:31:13.4 gwRows=1 ['03:31:20 chars=28']
+  latency head-g05-1 g1000 +4.12s
+  latency head-g05-1 g0500 +1.88s
+  latency head-g05-1 g0500 +1.71s
+  latency head-g05-1 g0500 +1.76s
+
+== this head, normal build, default recognition, fresh launch (0.5 s clip after a first command)
+  g1000    03:31:50.7 gwRows=1 ['03:32:00 chars=28']
+  g0500    03:32:05.3 gwRows=1 ['03:32:12 chars=28']
+  g0500    03:32:19.4 gwRows=1 ['03:32:26 chars=28']
+  g0500    03:32:33.5 gwRows=1 ['03:32:40 chars=28']
+  g0500    03:32:47.5 gwRows=1 ['03:32:54 chars=28']
+  latency head-g05-2 g1000 +3.90s
+  latency head-g05-2 g0500 +1.96s
+  latency head-g05-2 g0500 +1.64s
+  latency head-g05-2 g0500 +1.86s
+  latency head-g05-2 g0500 +1.96s
+
+== this head, diagnostic build 72ca02f5fab, on-device recognition, fresh launch
+  g0500    03:34:45.1 cb=9 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  tt       03:35:00.8 cb=6 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=['timedGap'] gwRows=1 ['03:35:07 chars=15']
+  rearm-begin 03:35:16.6 cb=0 timed=0 shrink=0 final=1 err=1 restarts=1 pauseGaps=- sends=- gwRows=0 []
+  g0500    03:36:23.2 cb=9 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  tt       03:36:39.3 cb=6 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=['timedGap'] gwRows=1 ['03:36:45 chars=15']
+  latency race-1 tt +1.48s
+  latency race-1 tt +1.45s
+
+== this head, diagnostic build 72ca02f5fab, on-device recognition, fresh launch
+  g0500    03:37:19.8 cb=9 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  tt       03:37:36.0 cb=6 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=['timedGap'] gwRows=1 ['03:37:42 chars=15']
+  rearm-begin 03:37:51.9 cb=0 timed=0 shrink=0 final=1 err=1 restarts=1 pauseGaps=- sends=- gwRows=0 []
+  g0500    03:39:04.2 cb=9 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  tt       03:39:20.3 cb=6 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=['timedGap'] gwRows=1 ['03:39:26 chars=15']
+  latency race-2 tt +1.56s
+  latency race-2 tt +1.38s
+
+== this head, diagnostic build 72ca02f5fab, on-device recognition, fresh launch
+  g0500    03:40:00.3 cb=9 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  tt       03:40:16.5 cb=6 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=['timedGap'] gwRows=1 ['03:40:22 chars=15']
+  rearm-begin 03:40:32.4 cb=0 timed=0 shrink=0 final=1 err=1 restarts=1 pauseGaps=- sends=- gwRows=0 []
+  g0500    03:41:44.9 cb=9 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  tt       03:42:00.5 cb=6 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=['timedGap'] gwRows=1 ['03:42:06 chars=15']
+  latency race-3 tt +1.43s
+  latency race-3 tt +1.48s
+
+== this head, diagnostic build 72ca02f5fab, on-device recognition, fresh launch
+  g0500    03:42:41.0 cb=9 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=['timedGap'] gwRows=1 ['03:42:48 chars=28']
+  tt       03:42:57.1 cb=6 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=['timedGap'] gwRows=1 ['03:43:03 chars=15']
+  rearm-begin 03:43:13.0 cb=0 timed=0 shrink=0 final=1 err=1 restarts=1 pauseGaps=- sends=- gwRows=0 []
+  g0500    03:44:26.4 cb=9 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  tt       03:44:42.5 cb=6 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=['timedGap'] gwRows=1 ['03:44:48 chars=15']
+  latency race-4 g0500 +1.93s
+  latency race-4 tt +1.44s
+  latency race-4 tt +1.43s
+
+== this head, diagnostic build, on-device recognition, fresh launch
+  hc       03:45:23.1 cb=13 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=['timedGap'] gwRows=1 ['03:45:31 chars=31']
+  claude   03:45:40.7 cb=8 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  hc       03:45:55.4 cb=13 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  latency hc-1 hc +1.47s
+
+== this head, diagnostic build, on-device recognition, fresh launch
+  hc       03:46:34.8 cb=12 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=['timedGap'] gwRows=1 ['03:46:42 chars=31']
+  claude   03:46:52.5 cb=8 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  hc       03:47:07.1 cb=11 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  latency hc-2 hc +1.52s
+
+== this head, diagnostic build, on-device recognition, fresh launch
+  hc       03:47:48.2 cb=12 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=['timedGap'] gwRows=1 ['03:47:56 chars=31']
+  claude   03:48:05.4 cb=8 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  hc       03:48:20.1 cb=13 timed=1 shrink=0 final=0 err=0 restarts=0 pauseGaps=- sends=- gwRows=0 []
+  latency hc-3 hc +1.99s
+
+"shrink" on this head counts the pause check's resets (a result that changed words already sent); "sends" are the diagnostic build's send decisions (timedGap = timing gate on recognizer word timings, arrivalGap = pause check on arrival times).
+On-device, this head: no pause check ran in any utterance (no pauseCheck decision in the diagnostic log); every send was the timing gate's. In the hc runs the second identical "hey computer" command in the same recognition session was skipped by the last-sent guard ("skip reason=lastDispatched" in the diagnostic log, 3 of 3), as on main.
+Timed gap after "Computer" for the 0.5 s clip as the first utterance (diagnostic log, before and after Voice Wake off and on): race-1 0.36, 0.42; race-2 0.39, 0.39; race-3 0.39, 0.39; race-4 0.45 (sent by the timing gate), 0.36.
