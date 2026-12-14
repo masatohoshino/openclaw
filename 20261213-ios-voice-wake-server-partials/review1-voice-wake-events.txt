@@ -1,0 +1,73 @@
+Voice Wake on an iPhone SE (iOS 27.2.1), shipped build path (the system speech recognizer's server mode: partial results with zero word timings), wake words openclaw / claude / computer.
+Clips: en-US synthetic speech played through a speakerphone next to the phone. Times JST (UTC+9), 2026-12-14.
+Gateway rows: the test Gateway's session transcript, metadata only (role, length, provenance); no message text.
+
+== published head 6bc56eefdc0 (10:34:40-10:39:17)
+  10:34:47 clip start  "Computer." alone
+  10:34:51 clip end
+  10:35:06 clip start  "Computer." alone
+  10:35:10 clip end
+  10:35:11 clip start  "Computer. What is the capital of Spain?"
+  10:35:17 clip end
+  10:35:30 clip start  "Computer." 2.5 s pause "What is the capital of Spain?"
+  10:35:38 clip end
+  10:35:51 clip start  "Computer what is the capital of Portugal?" (no gap)
+  10:35:56 clip end
+  10:36:09 clip start  "Computer", 0.5 s gap, "what is the capital of Italy?"
+  10:36:13 clip end
+  10:36:27 clip start  "Computer", 0.7 s gap, "what is the capital of Peru?"
+  10:36:32 clip end
+  10:36:45 clip start  no wake word: "Good morning. The weather is nice today."
+  10:36:51 clip end
+  10:36:57 clip start  "Claude. What is the capital of Italy?"
+  10:37:03 clip end
+  10:37:16 clip start  "Computer." alone
+  10:37:19 clip end
+  10:35:18 user chars=37 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  10:35:19 assistant chars=31  (Gateway)
+  10:35:39 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  10:35:40 assistant chars=31  (Gateway)
+  10:35:57 user chars=31 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  10:35:58 assistant chars=34  (Gateway)
+  10:36:16 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  10:36:16 assistant chars=29  (Gateway)
+  10:36:34 user chars=27 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  10:36:44 assistant chars=28  (Gateway)
+  10:37:05 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  10:37:05 assistant chars=29  (Gateway)
+  microphone indicator in the 270 s screen recording: on except 9 dips of 0.45-0.50 s, one per clip
+
+== fixed head 2c29977916e (10:28:22-10:32:59)
+  10:28:29 clip start  "Computer." alone
+  10:28:33 clip end
+  10:28:48 clip start  "Computer." alone
+  10:28:51 clip end
+  10:28:52 clip start  "Computer. What is the capital of Spain?"
+  10:28:58 clip end
+  10:29:11 clip start  "Computer." 2.5 s pause "What is the capital of Spain?"
+  10:29:19 clip end
+  10:29:32 clip start  "Computer what is the capital of Portugal?" (no gap)
+  10:29:37 clip end
+  10:29:50 clip start  "Computer", 0.5 s gap, "what is the capital of Italy?"
+  10:29:55 clip end
+  10:30:08 clip start  "Computer", 0.7 s gap, "what is the capital of Peru?"
+  10:30:14 clip end
+  10:30:27 clip start  no wake word: "Good morning. The weather is nice today."
+  10:30:32 clip end
+  10:30:38 clip start  "Claude. What is the capital of Italy?"
+  10:30:44 clip end
+  10:30:57 clip start  "Computer." alone
+  10:31:01 clip end
+  10:29:00 user chars=37 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  10:29:02 assistant chars=31  (Gateway)
+  10:29:21 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  10:29:21 assistant chars=31  (Gateway)
+  10:29:39 user chars=31 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  10:29:40 assistant chars=34  (Gateway)
+  10:29:57 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  10:29:58 assistant chars=29  (Gateway)
+  10:30:15 user chars=27 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  10:30:16 assistant chars=28  (Gateway)
+  10:30:46 user chars=28 channel=voice tool=gateway.voice.transcript kind=external_user  (Gateway)
+  10:30:47 assistant chars=29  (Gateway)
+  microphone indicator in the 270 s screen recording: on except 9 dips of 0.45-0.50 s, one per clip
