@@ -1,0 +1,300 @@
+# Voice Wake on-device run, head e4953a5acf6 and main e5a257e3586 (BASE runs), 2026-12-15/16 JST
+# Metadata only: Mac play events (clip ids) and Gateway voice transcript rows (time and length). No message text.
+
+== BASE1 (phone clock minus Mac clock: -0.000 s)
+23:45:00.300 +  0.000 mac  stream-ready
+23:45:00.322 +  0.022 mac  play-start g1000
+23:45:04.071 +  3.771 mac  play-end g1000
+23:45:14.119 + 13.819 mac  done
+
+== BASE2 (phone clock minus Mac clock: -0.000 s)
+23:45:37.027 +  0.000 mac  stream-ready
+23:45:37.051 +  0.024 mac  play-start g1000
+23:45:41.275 +  4.248 mac  play-end g1000
+23:45:51.320 + 14.293 mac  done
+
+== BASE3 (phone clock minus Mac clock: -0.000 s)
+23:46:01.256 +  0.000 mac  stream-ready
+23:46:01.281 +  0.025 mac  play-start g1000
+23:46:05.503 +  4.247 mac  play-end g1000
+23:46:15.550 + 14.294 mac  done
+
+== BASE4 (phone clock minus Mac clock: -0.000 s)
+23:46:28.512 +  0.000 mac  stream-ready
+23:46:28.536 +  0.024 mac  play-start g1000
+23:46:32.748 +  4.236 mac  play-end g1000
+23:46:38.804 + 10.292 mac  play-start tt
+23:46:42.274 + 13.762 mac  play-end tt
+23:46:48.329 + 19.817 mac  play-start moon
+23:46:52.048 + 23.536 mac  play-end moon
+23:47:02.096 + 33.584 mac  done
+
+== G1F1 (phone clock minus Mac clock: -0.000 s)
+23:48:54.613 +  0.000 mac  stream-ready
+23:48:54.638 +  0.025 mac  play-start g1000
+23:48:58.841 +  4.228 mac  play-end g1000
+23:49:00.540 +  5.927 gw   voice transcript row len=28
+23:49:08.880 + 14.267 mac  done
+
+== G1F2 (phone clock minus Mac clock: -0.000 s)
+23:49:31.291 +  0.000 mac  stream-ready
+23:49:31.315 +  0.024 mac  play-start g1000
+23:49:35.533 +  4.242 mac  play-end g1000
+23:49:37.257 +  5.966 gw   voice transcript row len=28
+23:49:45.579 + 14.288 mac  done
+
+== G1F3 (phone clock minus Mac clock: -0.000 s)
+23:49:55.513 +  0.000 mac  stream-ready
+23:49:55.540 +  0.027 mac  play-start g1000
+23:49:59.756 +  4.243 mac  play-end g1000
+23:50:02.568 +  7.055 gw   voice transcript row len=28
+23:50:09.808 + 14.295 mac  done
+
+== G1F4 (phone clock minus Mac clock: -0.000 s)
+23:50:19.686 +  0.000 mac  stream-ready
+23:50:19.711 +  0.025 mac  play-start g1000
+23:50:23.931 +  4.245 mac  play-end g1000
+23:50:26.689 +  7.003 gw   voice transcript row len=28
+23:50:33.980 + 14.294 mac  done
+
+== G1F5 (phone clock minus Mac clock: -0.000 s)
+23:50:43.832 +  0.000 mac  stream-ready
+23:50:43.856 +  0.024 mac  play-start g1000
+23:50:48.072 +  4.240 mac  play-end g1000
+23:50:49.716 +  5.884 gw   voice transcript row len=28
+23:50:58.113 + 14.281 mac  done
+
+== G1F6 (phone clock minus Mac clock: -0.000 s)
+23:51:08.063 +  0.000 mac  stream-ready
+23:51:08.089 +  0.026 mac  play-start g1000
+23:51:12.300 +  4.237 mac  play-end g1000
+23:51:14.946 +  6.883 gw   voice transcript row len=28
+23:51:22.349 + 14.286 mac  done
+
+== G1F7 (phone clock minus Mac clock: -0.000 s)
+23:51:32.271 +  0.000 mac  stream-ready
+23:51:32.296 +  0.025 mac  play-start g1000
+23:51:36.516 +  4.245 mac  play-end g1000
+23:51:39.368 +  7.097 gw   voice transcript row len=28
+23:51:46.566 + 14.295 mac  done
+
+== G1F8 (phone clock minus Mac clock: -0.000 s)
+23:51:56.505 +  0.000 mac  stream-ready
+23:51:56.530 +  0.025 mac  play-start g1000
+23:52:00.749 +  4.244 mac  play-end g1000
+23:52:03.833 +  7.328 gw   voice transcript row len=28
+23:52:10.785 + 14.280 mac  done
+
+== G1R1 (phone clock minus Mac clock: -0.000 s)
+23:53:30.042 +  0.000 mac  stream-ready
+23:53:30.068 +  0.026 mac  play-start g1000
+23:53:34.283 +  4.241 mac  play-end g1000
+23:53:36.203 +  6.161 gw   voice transcript row len=28
+23:53:44.332 + 14.290 mac  done
+
+== G1R2 (phone clock minus Mac clock: -0.000 s)
+23:55:00.003 +  0.000 mac  stream-ready
+23:55:00.025 +  0.022 mac  play-start g1000
+23:55:03.700 +  3.697 mac  play-end g1000
+23:55:06.208 +  6.205 gw   voice transcript row len=28
+23:55:13.747 + 13.744 mac  done
+
+== G1R3 (phone clock minus Mac clock: -0.000 s)
+23:56:29.563 +  0.000 mac  stream-ready
+23:56:29.586 +  0.023 mac  play-start g1000
+23:56:33.798 +  4.235 mac  play-end g1000
+23:56:35.558 +  5.995 gw   voice transcript row len=28
+23:56:43.848 + 14.285 mac  done
+
+== G1R4 (phone clock minus Mac clock: -0.000 s)
+23:57:59.779 +  0.000 mac  stream-ready
+23:57:59.804 +  0.025 mac  play-start g1000
+23:58:04.027 +  4.248 mac  play-end g1000
+23:58:06.016 +  6.237 gw   voice transcript row len=28
+23:58:14.075 + 14.296 mac  done
+
+== G1R5 (phone clock minus Mac clock: -0.000 s)
+23:59:29.417 +  0.000 mac  stream-ready
+23:59:29.442 +  0.025 mac  play-start g1000
+23:59:33.661 +  4.244 mac  play-end g1000
+23:59:35.734 +  6.317 gw   voice transcript row len=28
+23:59:43.702 + 14.285 mac  done
+
+== G1R6 (phone clock minus Mac clock: -0.000 s)
+00:00:59.352 +  0.000 mac  stream-ready
+00:00:59.378 +  0.026 mac  play-start g1000
+00:01:03.592 +  4.240 mac  play-end g1000
+00:01:05.682 +  6.330 gw   voice transcript row len=28
+00:01:13.643 + 14.291 mac  done
+
+== G1R7 (phone clock minus Mac clock: -0.000 s)
+00:02:29.225 +  0.000 mac  stream-ready
+00:02:29.251 +  0.026 mac  play-start g1000
+00:02:33.480 +  4.255 mac  play-end g1000
+00:02:35.287 +  6.062 gw   voice transcript row len=28
+00:02:43.521 + 14.296 mac  done
+
+== G1R8 (phone clock minus Mac clock: -0.000 s)
+00:03:58.939 +  0.000 mac  stream-ready
+00:03:58.964 +  0.025 mac  play-start g1000
+00:04:03.187 +  4.248 mac  play-end g1000
+00:04:05.004 +  6.065 gw   voice transcript row len=28
+00:04:13.236 + 14.297 mac  done
+
+== G1R9 (phone clock minus Mac clock: -0.000 s)
+00:26:11.812 +  0.000 mac  stream-ready
+00:26:11.837 +  0.025 mac  play-start g1000
+00:26:16.054 +  4.242 mac  play-end g1000
+00:26:17.812 +  6.000 gw   voice transcript row len=28
+00:26:26.100 + 14.288 mac  done
+
+== G2a (phone clock minus Mac clock: -0.000 s)
+00:04:26.464 +  0.000 mac  stream-ready
+00:04:26.489 +  0.025 mac  play-start slow
+00:04:28.933 +  2.469 mac  play-end slow
+00:04:36.981 + 10.517 mac  play-start slow
+00:04:39.440 + 12.976 mac  play-end slow
+00:04:47.497 + 21.033 mac  play-start slow
+00:04:49.963 + 23.499 mac  play-end slow
+00:04:58.020 + 31.556 mac  play-start slow
+00:05:00.482 + 34.018 mac  play-end slow
+00:05:08.538 + 42.074 mac  play-start g1000
+00:05:12.764 + 46.300 mac  play-end g1000
+00:05:14.670 + 48.206 gw   voice transcript row len=28
+00:05:22.813 + 56.349 mac  done
+
+== G2b (phone clock minus Mac clock: -0.000 s)
+00:05:48.307 +  0.000 mac  stream-ready
+00:05:48.331 +  0.024 mac  play-start slow
+00:05:50.779 +  2.472 mac  play-end slow
+00:05:58.840 + 10.533 mac  play-start slow
+00:06:01.299 + 12.992 mac  play-end slow
+00:06:09.358 + 21.051 mac  play-start slow
+00:06:11.814 + 23.507 mac  play-end slow
+00:06:19.870 + 31.563 mac  play-start slow
+00:06:21.833 + 33.526 mac  play-end slow
+00:06:29.891 + 41.584 mac  play-start g1000
+00:06:34.117 + 45.810 mac  play-end g1000
+00:06:35.981 + 47.674 gw   voice transcript row len=28
+00:06:44.164 + 55.857 mac  done
+
+== G3a (phone clock minus Mac clock: -0.000 s)
+00:06:57.034 +  0.000 mac  stream-ready
+00:06:57.055 +  0.021 mac  play-start g1000
+00:07:01.270 +  4.236 mac  play-end g1000
+00:07:03.187 +  6.153 gw   voice transcript row len=28
+00:07:07.324 + 10.290 mac  play-start tt
+00:07:10.795 + 13.761 mac  play-end tt
+00:07:12.495 + 15.461 gw   voice transcript row len=15
+00:07:16.850 + 19.816 mac  play-start moon
+00:07:21.068 + 24.034 mac  play-end moon
+00:07:22.751 + 25.717 gw   voice transcript row len=24
+00:07:27.111 + 30.077 mac  play-start weather
+00:07:31.595 + 34.561 mac  play-end weather
+00:07:32.825 + 35.791 gw   voice transcript row len=33
+00:07:37.651 + 40.617 mac  play-start timer
+00:07:42.122 + 45.088 mac  play-end timer
+00:07:43.333 + 46.299 gw   voice transcript row len=26
+00:07:52.161 + 55.127 mac  done
+
+== G3b (phone clock minus Mac clock: -0.000 s)
+00:08:13.361 +  0.000 mac  stream-ready
+00:08:13.386 +  0.025 mac  play-start moon
+00:08:17.599 +  4.238 mac  play-end moon
+00:08:20.898 +  7.537 gw   voice transcript row len=24
+00:08:23.649 + 10.288 mac  play-start timer
+00:08:28.089 + 14.728 mac  play-end timer
+00:08:29.345 + 15.984 gw   voice transcript row len=26
+00:08:34.144 + 20.783 mac  play-start g1000
+00:08:37.861 + 24.500 mac  play-end g1000
+00:08:39.947 + 26.586 gw   voice transcript row len=28
+00:08:43.913 + 30.552 mac  play-start weather
+00:08:48.387 + 35.026 mac  play-end weather
+00:08:49.756 + 36.395 gw   voice transcript row len=33
+00:08:54.449 + 41.088 mac  play-start tt
+00:08:57.921 + 44.560 mac  play-end tt
+00:08:59.438 + 46.077 gw   voice transcript row len=15
+00:09:07.970 + 54.609 mac  done
+
+== G3c (phone clock minus Mac clock: -0.000 s)
+00:09:17.822 +  0.000 mac  stream-ready
+00:09:17.849 +  0.027 mac  play-start weather
+00:09:22.315 +  4.493 mac  play-end weather
+00:09:23.515 +  5.693 gw   voice transcript row len=33
+00:09:28.352 + 10.530 mac  play-start g1000
+00:09:32.570 + 14.748 mac  play-end g1000
+00:09:34.047 + 16.225 gw   voice transcript row len=28
+00:09:38.626 + 20.804 mac  play-start timer
+00:09:43.109 + 25.287 mac  play-end timer
+00:09:44.443 + 26.621 gw   voice transcript row len=26
+00:09:49.150 + 31.328 mac  play-start tt
+00:09:52.614 + 34.792 mac  play-end tt
+00:09:54.152 + 36.330 gw   voice transcript row len=15
+00:09:58.673 + 40.851 mac  play-start moon
+00:10:02.902 + 45.080 mac  play-end moon
+00:10:04.359 + 46.537 gw   voice transcript row len=24
+00:10:12.953 + 55.131 mac  done
+
+== I4a (phone clock minus Mac clock: -0.000 s)
+00:10:25.837 +  0.000 mac  stream-ready
+00:10:25.861 +  0.024 mac  play-start g1000
+00:10:30.078 +  4.241 mac  play-end g1000
+00:10:31.567 +  5.730 gw   voice transcript row len=28
+00:10:36.136 + 10.299 mac  play-start g1000
+00:10:40.356 + 14.519 mac  play-end g1000
+00:10:46.414 + 20.577 mac  play-start g1000
+00:10:50.643 + 24.806 mac  play-end g1000
+00:10:56.699 + 30.862 mac  play-start tt
+00:11:00.177 + 34.340 mac  play-end tt
+00:11:01.760 + 35.923 gw   voice transcript row len=15
+00:11:06.231 + 40.394 mac  play-start g1000
+00:11:10.441 + 44.604 mac  play-end g1000
+00:11:12.150 + 46.313 gw   voice transcript row len=28
+00:11:20.489 + 54.652 mac  done
+
+== I4b (phone clock minus Mac clock: -0.000 s)
+00:11:42.999 +  0.000 mac  stream-ready
+00:11:43.025 +  0.026 mac  play-start tt
+00:11:45.975 +  2.976 mac  play-end tt
+00:11:48.187 +  5.188 gw   voice transcript row len=15
+00:11:52.015 +  9.016 mac  play-start tt
+00:11:54.965 + 11.966 mac  play-end tt
+00:12:01.024 + 18.025 mac  play-start moon
+00:12:05.250 + 22.251 mac  play-end moon
+00:12:06.828 + 23.829 gw   voice transcript row len=24
+00:12:11.286 + 28.287 mac  play-start tt
+00:12:14.748 + 31.749 mac  play-end tt
+00:12:16.158 + 33.159 gw   voice transcript row len=15
+00:12:20.802 + 37.803 mac  play-start tt
+00:12:24.276 + 41.277 mac  play-end tt
+00:12:34.326 + 51.327 mac  done
+
+== I5a (phone clock minus Mac clock: -0.000 s)
+00:14:14.095 +  0.000 mac  stream-ready
+00:14:14.120 +  0.025 mac  play-start tt
+00:14:17.590 +  3.495 mac  play-end tt
+00:14:19.278 +  5.183 gw   voice transcript row len=15
+00:14:23.636 +  9.541 mac  done
+
+== I5b (phone clock minus Mac clock: -0.000 s)
+00:24:29.551 +  0.000 mac  stream-ready
+00:24:29.576 +  0.025 mac  play-start g1000
+00:24:33.789 +  4.238 mac  play-end g1000
+00:24:35.626 +  6.075 gw   voice transcript row len=28
+00:24:43.815 + 14.264 mac  done
+
+== I6a (phone clock minus Mac clock: -0.000 s)
+00:12:47.243 +  0.000 mac  stream-ready
+00:12:47.256 +  0.013 mac  play-start g0500
+00:12:50.953 +  3.710 mac  play-end g0500
+00:12:59.010 + 11.767 mac  play-start g0500
+00:13:02.732 + 15.489 mac  play-end g0500
+00:13:10.789 + 23.546 mac  play-start g0500
+00:13:14.497 + 27.254 mac  play-end g0500
+00:13:22.556 + 35.313 mac  play-start g0500
+00:13:26.270 + 39.027 mac  play-end g0500
+00:13:34.327 + 47.084 mac  play-start g1000
+00:13:38.559 + 51.316 mac  play-end g1000
+00:13:40.699 + 53.456 gw   voice transcript row len=28
+00:13:48.605 + 61.362 mac  done
+
