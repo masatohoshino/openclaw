@@ -1,0 +1,971 @@
+# Voice Wake step-1 check: main e5a257e3586 plus only the on-device request line, with metadata-only logging (not part of the PR). iPhone SE, iOS 27.2.1, en-US, 2026-12-15 JST.
+# Part 1: Mac play events, phone send decisions and Gateway voice transcript rows (time and length only). Part 2: the phone's logged recognizer metadata (start flags, per-result flags and segment counts). No message text.
+# err=true lines (8) each follow a start by about 35 s in the Voice Wake off/on runs, when Voice Wake was turned off.
+
+## Part 1
+== BASE1 (phone clock minus Mac clock: -0.000 s)
+23:31:14.103 +  0.000 mac  stream-ready
+23:31:14.128 +  0.025 mac  play-start g1000
+23:31:18.349 +  4.246 mac  play-end g1000
+23:31:28.400 + 14.297 mac  done
+
+== BASE2 (phone clock minus Mac clock: -0.000 s)
+23:31:38.367 +  0.000 mac  stream-ready
+23:31:38.392 +  0.025 mac  play-start g1000
+23:31:42.609 +  4.242 mac  play-end g1000
+23:31:52.659 + 14.292 mac  done
+
+== BASE3 (phone clock minus Mac clock: -0.000 s)
+23:32:02.627 +  0.000 mac  stream-ready
+23:32:02.652 +  0.025 mac  play-start g1000
+23:32:06.869 +  4.242 mac  play-end g1000
+23:32:16.919 + 14.292 mac  done
+
+== G1F1 (phone clock minus Mac clock: +0.018 s)
+22:54:40.875 +  0.000 mac  stream-ready
+22:54:40.900 +  0.025 mac  play-start g1000
+22:54:45.125 +  4.250 mac  play-end g1000
+22:54:47.834 +  6.959 ph   decision gen=2 send reason=timedGap len=28 t=1494675.242
+22:54:47.889 +  7.014 ph   delivery end gen=2 ok len=28
+22:54:48.271 +  7.396 gw   voice transcript row len=28
+22:54:55.172 + 14.297 mac  done
+
+== G1F2 (phone clock minus Mac clock: +0.018 s)
+22:55:05.117 +  0.000 mac  stream-ready
+22:55:05.143 +  0.026 mac  play-start g1000
+22:55:09.357 +  4.240 mac  play-end g1000
+22:55:11.959 +  6.843 ph   decision gen=2 send reason=timedGap len=28 t=1494699.368
+22:55:12.013 +  6.897 ph   delivery end gen=2 ok len=28
+22:55:12.236 +  7.119 gw   voice transcript row len=28
+22:55:19.407 + 14.290 mac  done
+
+== G1F3 (phone clock minus Mac clock: +0.018 s)
+22:55:29.262 +  0.000 mac  stream-ready
+22:55:29.286 +  0.024 mac  play-start g1000
+22:55:33.501 +  4.239 mac  play-end g1000
+22:55:36.338 +  7.077 ph   decision gen=2 send reason=timedGap len=28 t=1494723.748
+22:55:36.392 +  7.131 ph   delivery end gen=2 ok len=28
+22:55:36.559 +  7.297 gw   voice transcript row len=28
+22:55:43.551 + 14.289 mac  done
+
+== G1F4 (phone clock minus Mac clock: +0.018 s)
+22:55:53.490 +  0.000 mac  stream-ready
+22:55:53.514 +  0.024 mac  play-start g1000
+22:55:57.728 +  4.238 mac  play-end g1000
+22:56:00.142 +  6.652 ph   decision gen=2 send reason=timedGap len=28 t=1494747.552
+22:56:00.196 +  6.706 ph   delivery end gen=2 ok len=28
+22:56:00.394 +  6.904 gw   voice transcript row len=28
+22:56:07.777 + 14.287 mac  done
+
+== G1F5 (phone clock minus Mac clock: +0.018 s)
+22:56:17.684 +  0.000 mac  stream-ready
+22:56:17.709 +  0.025 mac  play-start g1000
+22:56:21.922 +  4.238 mac  play-end g1000
+22:56:24.765 +  7.081 ph   decision gen=2 send reason=timedGap len=28 t=1494772.176
+22:56:24.819 +  7.136 ph   delivery end gen=2 ok len=28
+22:56:24.996 +  7.312 gw   voice transcript row len=28
+22:56:31.969 + 14.285 mac  done
+
+== G1F6 (phone clock minus Mac clock: +0.019 s)
+22:56:41.885 +  0.000 mac  stream-ready
+22:56:41.909 +  0.024 mac  play-start g1000
+22:56:46.130 +  4.245 mac  play-end g1000
+22:56:48.904 +  7.020 ph   decision gen=2 send reason=timedGap len=28 t=1494796.316
+22:56:48.960 +  7.075 ph   delivery end gen=2 ok len=28
+22:56:49.229 +  7.344 gw   voice transcript row len=28
+22:56:56.178 + 14.293 mac  done
+
+== G1F7 (phone clock minus Mac clock: +0.019 s)
+22:57:06.122 +  0.000 mac  stream-ready
+22:57:06.146 +  0.024 mac  play-start g1000
+22:57:10.357 +  4.235 mac  play-end g1000
+22:57:11.750 +  5.629 ph   decision gen=2 send reason=timedGap len=28 t=1494819.163
+22:57:11.804 +  5.683 ph   delivery end gen=2 ok len=28
+22:57:12.024 +  5.902 gw   voice transcript row len=28
+22:57:20.406 + 14.284 mac  done
+
+== G1F8 (phone clock minus Mac clock: +0.019 s)
+22:57:30.288 +  0.000 mac  stream-ready
+22:57:30.311 +  0.023 mac  play-start g1000
+22:57:34.027 +  3.739 mac  play-end g1000
+22:57:37.245 +  6.957 ph   decision gen=2 send reason=timedGap len=28 t=1494844.658
+22:57:37.299 +  7.011 ph   delivery end gen=2 ok len=28
+22:57:37.467 +  7.179 gw   voice transcript row len=28
+22:57:44.075 + 13.787 mac  done
+
+== G1R1 (phone clock minus Mac clock: +0.020 s)
+22:59:00.706 +  0.000 mac  stream-ready
+22:59:00.730 +  0.024 mac  play-start g1000
+22:59:04.434 +  3.728 mac  play-end g1000
+22:59:06.404 +  5.699 ph   decision gen=4 send reason=timedGap len=28 t=1494933.820
+22:59:06.487 +  5.781 ph   delivery end gen=4 ok len=28
+22:59:06.907 +  6.201 gw   voice transcript row len=28
+22:59:14.484 + 13.778 mac  done
+
+== G1R2 (phone clock minus Mac clock: +0.018 s)
+23:00:30.578 +  0.000 mac  stream-ready
+23:00:30.618 +  0.040 mac  play-start g1000
+23:00:34.845 +  4.267 mac  play-end g1000
+23:00:36.220 +  5.642 ph   decision gen=4 send reason=timedGap len=28 t=1495023.636
+23:00:36.304 +  5.726 ph   delivery end gen=4 ok len=28
+23:00:36.668 +  6.090 gw   voice transcript row len=28
+23:00:44.894 + 14.316 mac  done
+
+== G1R3 (phone clock minus Mac clock: +0.003 s)
+23:02:00.445 +  0.000 mac  stream-ready
+23:02:00.471 +  0.026 mac  play-start g1000
+23:02:04.693 +  4.248 mac  play-end g1000
+23:02:05.950 +  5.506 ph   decision gen=4 send reason=timedGap len=28 t=1495113.354
+23:02:06.031 +  5.587 ph   delivery end gen=4 ok len=28
+23:02:06.377 +  5.932 gw   voice transcript row len=28
+23:02:14.742 + 14.297 mac  done
+
+== G1R4 (phone clock minus Mac clock: +0.002 s)
+23:03:29.804 +  0.000 mac  stream-ready
+23:03:29.830 +  0.026 mac  play-start g1000
+23:03:34.056 +  4.252 mac  play-end g1000
+23:03:35.431 +  5.628 ph   decision gen=4 send reason=timedGap len=28 t=1495202.836
+23:03:35.516 +  5.713 ph   delivery end gen=4 ok len=28
+23:03:35.895 +  6.091 gw   voice transcript row len=28
+23:03:44.104 + 14.300 mac  done
+
+== G1R5 (phone clock minus Mac clock: +0.005 s)
+23:04:59.024 +  0.000 mac  stream-ready
+23:04:59.049 +  0.025 mac  play-start g1000
+23:05:02.735 +  3.711 mac  play-end g1000
+23:05:04.660 +  5.636 ph   decision gen=4 send reason=timedGap len=28 t=1495292.066
+23:05:04.742 +  5.719 ph   delivery end gen=4 ok len=28
+23:05:05.079 +  6.055 gw   voice transcript row len=28
+23:05:12.783 + 13.759 mac  done
+
+== G1R6 (phone clock minus Mac clock: +0.004 s)
+23:06:27.476 +  0.000 mac  stream-ready
+23:06:27.493 +  0.017 mac  play-start g1000
+23:06:31.709 +  4.233 mac  play-end g1000
+23:06:33.080 +  5.605 ph   decision gen=4 send reason=timedGap len=28 t=1495380.488
+23:06:33.158 +  5.682 ph   delivery end gen=4 ok len=28
+23:06:33.498 +  6.022 gw   voice transcript row len=28
+23:06:41.760 + 14.284 mac  done
+
+== G1R7 (phone clock minus Mac clock: +0.004 s)
+23:07:56.537 +  0.000 mac  stream-ready
+23:07:56.562 +  0.025 mac  play-start g1000
+23:08:00.786 +  4.249 mac  play-end g1000
+23:08:02.064 +  5.528 ph   decision gen=4 send reason=timedGap len=28 t=1495469.473
+23:08:02.140 +  5.604 ph   delivery end gen=4 ok len=28
+23:08:02.466 +  5.929 gw   voice transcript row len=28
+23:08:10.835 + 14.298 mac  done
+
+== G1R8 (phone clock minus Mac clock: +0.003 s)
+23:09:25.865 +  0.000 mac  stream-ready
+23:09:25.890 +  0.025 mac  play-start g1000
+23:09:30.085 +  4.220 mac  play-end g1000
+23:09:31.539 +  5.674 ph   decision gen=4 send reason=timedGap len=28 t=1495558.949
+23:09:31.619 +  5.754 ph   delivery end gen=4 ok len=28
+23:09:32.006 +  6.141 gw   voice transcript row len=28
+23:09:40.118 + 14.253 mac  done
+
+== G2a (phone clock minus Mac clock: +0.003 s)
+23:09:50.015 +  0.000 mac  stream-ready
+23:09:50.041 +  0.026 mac  play-start slow
+23:09:52.487 +  2.472 mac  play-end slow
+23:10:00.546 + 10.531 mac  play-start slow
+23:10:03.003 + 12.988 mac  play-end slow
+23:10:11.065 + 21.050 mac  play-start slow
+23:10:13.528 + 23.513 mac  play-end slow
+23:10:21.585 + 31.570 mac  play-start slow
+23:10:24.047 + 34.032 mac  play-end slow
+23:10:32.107 + 42.092 mac  play-start g1000
+23:10:36.327 + 46.312 mac  play-end g1000
+23:10:37.667 + 47.653 ph   decision gen=2 send reason=timedGap len=28 t=1495625.079
+23:10:37.719 + 47.705 ph   delivery end gen=2 ok len=28
+23:10:38.085 + 48.070 gw   voice transcript row len=28
+23:10:46.376 + 56.361 mac  done
+
+== G2b (phone clock minus Mac clock: +0.003 s)
+23:10:56.322 +  0.000 mac  stream-ready
+23:10:56.348 +  0.026 mac  play-start slow
+23:10:58.799 +  2.477 mac  play-end slow
+23:11:06.857 + 10.535 mac  play-start slow
+23:11:09.319 + 12.997 mac  play-end slow
+23:11:17.365 + 21.043 mac  play-start slow
+23:11:19.824 + 23.502 mac  play-end slow
+23:11:27.882 + 31.560 mac  play-start slow
+23:11:30.345 + 34.023 mac  play-end slow
+23:11:38.405 + 42.083 mac  play-start g1000
+23:11:42.631 + 46.309 mac  play-end g1000
+23:11:43.909 + 47.587 ph   decision gen=2 send reason=timedGap len=28 t=1495691.321
+23:11:43.961 + 47.639 ph   delivery end gen=2 ok len=28
+23:11:44.300 + 47.978 gw   voice transcript row len=28
+23:11:52.665 + 56.343 mac  done
+
+== G3a (phone clock minus Mac clock: +0.003 s)
+23:12:02.495 +  0.000 mac  stream-ready
+23:12:02.520 +  0.025 mac  play-start g1000
+23:12:06.740 +  4.245 mac  play-end g1000
+23:12:09.472 +  6.977 ph   decision gen=2 send reason=timedGap len=28 t=1495716.885
+23:12:09.523 +  7.028 mac  send-seen
+23:12:09.524 +  7.029 ph   delivery end gen=2 ok len=28
+23:12:09.537 +  7.042 mac  delay 2.0
+23:12:09.794 +  7.299 gw   voice transcript row len=28
+23:12:11.589 +  9.094 mac  play-start tt
+23:12:15.052 + 12.557 mac  play-end tt
+23:12:17.867 + 15.373 ph   decision gen=2 send reason=timedGap len=15 t=1495725.280
+23:12:17.886 + 15.391 mac  send-seen
+23:12:17.899 + 15.404 mac  delay 2.0
+23:12:17.933 + 15.439 ph   delivery end gen=2 ok len=15
+23:12:19.936 + 17.441 mac  play-start moon
+23:12:20.222 + 17.727 gw   voice transcript row len=15
+23:12:24.162 + 21.667 mac  play-end moon
+23:12:25.948 + 23.454 ph   decision gen=2 send reason=timedGap len=24 t=1495733.362
+23:12:26.000 + 23.505 ph   delivery end gen=2 ok len=24
+23:12:26.006 + 23.511 mac  send-seen
+23:12:26.015 + 23.520 mac  delay 2.0
+23:12:27.187 + 24.692 gw   voice transcript row len=24
+23:12:28.058 + 25.563 mac  play-start weather
+23:12:32.014 + 29.519 mac  play-end weather
+23:12:33.665 + 31.171 ph   decision gen=2 send reason=timedGap len=33 t=1495741.079
+23:12:33.684 + 31.189 mac  send-seen
+23:12:33.697 + 31.202 mac  delay 2.0
+23:12:33.733 + 31.238 ph   delivery end gen=2 ok len=33
+23:12:33.885 + 31.390 gw   voice transcript row len=33
+23:12:35.719 + 33.224 mac  play-start timer
+23:12:40.193 + 37.698 mac  play-end timer
+23:12:42.066 + 39.572 ph   decision gen=2 send reason=timedGap len=26 t=1495749.480
+23:12:42.139 + 39.644 ph   delivery end gen=2 ok len=26
+23:12:42.305 + 39.810 gw   voice transcript row len=26
+23:12:50.244 + 47.749 mac  done
+
+== G3b (phone clock minus Mac clock: +0.003 s)
+23:13:00.170 +  0.000 mac  stream-ready
+23:13:00.195 +  0.025 mac  play-start moon
+23:13:04.412 +  4.242 mac  play-end moon
+23:13:06.823 +  6.654 ph   decision gen=2 send reason=timedGap len=24 t=1495774.238
+23:13:06.851 +  6.681 mac  send-seen
+23:13:06.865 +  6.695 mac  delay 2.0
+23:13:06.874 +  6.705 ph   delivery end gen=2 ok len=24
+23:13:07.077 +  6.907 gw   voice transcript row len=24
+23:13:08.887 +  8.717 mac  play-start timer
+23:13:13.359 + 13.189 mac  play-end timer
+23:13:15.222 + 15.052 ph   decision gen=2 send reason=timedGap len=26 t=1495782.636
+23:13:15.267 + 15.097 mac  send-seen
+23:13:15.280 + 15.110 mac  delay 2.0
+23:13:15.284 + 15.115 ph   delivery end gen=2 ok len=26
+23:13:15.464 + 15.294 gw   voice transcript row len=26
+23:13:17.329 + 17.159 mac  play-start g1000
+23:13:21.554 + 21.384 mac  play-end g1000
+23:13:23.318 + 23.148 ph   decision gen=2 send reason=timedGap len=28 t=1495790.732
+23:13:23.360 + 23.190 mac  send-seen
+23:13:23.374 + 23.204 mac  delay 2.0
+23:13:23.384 + 23.214 ph   delivery end gen=2 ok len=28
+23:13:23.560 + 23.390 gw   voice transcript row len=28
+23:13:25.409 + 25.239 mac  play-start weather
+23:13:29.867 + 29.697 mac  play-end weather
+23:13:31.018 + 30.849 ph   decision gen=2 send reason=timedGap len=33 t=1495798.433
+23:13:31.070 + 30.900 mac  send-seen
+23:13:31.080 + 30.911 ph   delivery end gen=2 ok len=33
+23:13:31.083 + 30.913 mac  delay 2.0
+23:13:31.258 + 31.088 gw   voice transcript row len=33
+23:13:33.101 + 32.931 mac  play-start tt
+23:13:36.566 + 36.396 mac  play-end tt
+23:13:39.416 + 39.247 ph   decision gen=2 send reason=timedGap len=15 t=1495806.831
+23:13:39.482 + 39.312 ph   delivery end gen=2 ok len=15
+23:13:39.664 + 39.494 gw   voice transcript row len=15
+23:13:46.617 + 46.447 mac  done
+
+== G3c (phone clock minus Mac clock: +0.002 s)
+23:13:56.593 +  0.000 mac  stream-ready
+23:13:56.619 +  0.026 mac  play-start weather
+23:14:01.079 +  4.486 mac  play-end weather
+23:14:02.046 +  5.454 ph   decision gen=2 send reason=timedGap len=33 t=1495829.461
+23:14:02.096 +  5.503 mac  send-seen
+23:14:02.097 +  5.505 ph   delivery end gen=2 ok len=33
+23:14:02.109 +  5.516 mac  delay 2.0
+23:14:02.293 +  5.700 gw   voice transcript row len=33
+23:14:04.133 +  7.540 mac  play-start g1000
+23:14:07.831 + 11.238 mac  play-end g1000
+23:14:10.142 + 13.550 ph   decision gen=2 send reason=timedGap len=28 t=1495837.557
+23:14:10.168 + 13.575 mac  send-seen
+23:14:10.181 + 13.588 mac  delay 2.0
+23:14:10.206 + 13.614 ph   delivery end gen=2 ok len=28
+23:14:10.374 + 13.781 gw   voice transcript row len=28
+23:14:12.221 + 15.628 mac  play-start timer
+23:14:16.697 + 20.104 mac  play-end timer
+23:14:18.541 + 21.949 ph   decision gen=2 send reason=timedGap len=26 t=1495845.957
+23:14:18.583 + 21.990 mac  send-seen
+23:14:18.595 + 22.002 mac  delay 2.0
+23:14:18.607 + 22.015 ph   delivery end gen=2 ok len=26
+23:14:18.838 + 22.245 gw   voice transcript row len=26
+23:14:20.624 + 24.031 mac  play-start tt
+23:14:24.072 + 27.479 mac  play-end tt
+23:14:26.940 + 30.347 ph   decision gen=2 send reason=timedGap len=15 t=1495854.355
+23:14:26.973 + 30.380 mac  send-seen
+23:14:26.986 + 30.393 mac  delay 2.0
+23:14:27.004 + 30.412 ph   delivery end gen=2 ok len=15
+23:14:27.161 + 30.568 gw   voice transcript row len=15
+23:14:29.030 + 32.437 mac  play-start moon
+23:14:33.254 + 36.661 mac  play-end moon
+23:14:35.154 + 38.562 ph   decision gen=2 send reason=timedGap len=24 t=1495862.570
+23:14:35.219 + 38.627 ph   delivery end gen=2 ok len=24
+23:14:35.407 + 38.814 gw   voice transcript row len=24
+23:14:43.299 + 46.706 mac  done
+
+== I4a (phone clock minus Mac clock: +0.002 s)
+23:14:53.250 +  0.000 mac  stream-ready
+23:14:53.276 +  0.026 mac  play-start g1000
+23:14:57.493 +  4.243 mac  play-end g1000
+23:14:59.880 +  6.630 ph   decision gen=2 send reason=timedGap len=28 t=1495887.296
+23:14:59.911 +  6.661 mac  send-seen
+23:14:59.925 +  6.675 mac  delay 2.0
+23:14:59.932 +  6.683 ph   delivery end gen=2 ok len=28
+23:15:00.160 +  6.910 gw   voice transcript row len=28
+23:15:01.965 +  8.715 mac  play-start g1000
+23:15:06.185 + 12.935 mac  play-end g1000
+23:15:07.974 + 14.724 ph   decision gen=2 skip reason=lastDispatched len=28 t=1495895.390
+23:15:21.061 + 27.811 mac  send-timeout
+23:15:21.074 + 27.824 mac  delay 2.0
+23:15:23.102 + 29.852 mac  play-start g1000
+23:15:26.811 + 33.561 mac  play-end g1000
+23:15:28.671 + 35.422 ph   decision gen=2 skip reason=lastDispatched len=28 t=1495916.088
+23:15:41.065 + 47.815 mac  send-timeout
+23:15:41.078 + 47.828 mac  delay 2.0
+23:15:43.134 + 49.884 mac  play-start tt
+23:15:46.608 + 53.358 mac  play-end tt
+23:15:49.057 + 55.807 ph   decision gen=2 send reason=timedGap len=15 t=1495936.474
+23:15:49.098 + 55.848 ph   delivery end gen=2 ok len=15
+23:15:49.107 + 55.857 mac  send-seen
+23:15:49.118 + 55.868 mac  delay 2.0
+23:15:49.451 + 56.201 gw   voice transcript row len=15
+23:15:51.142 + 57.892 mac  play-start g1000
+23:15:54.856 + 61.606 mac  play-end g1000
+23:15:57.161 + 63.911 ph   decision gen=2 send reason=timedGap len=28 t=1495944.578
+23:15:57.226 + 63.977 ph   delivery end gen=2 ok len=28
+23:15:57.472 + 64.222 gw   voice transcript row len=28
+23:16:04.899 + 71.649 mac  done
+
+== I4b (phone clock minus Mac clock: +0.002 s)
+23:16:14.848 +  0.000 mac  stream-ready
+23:16:14.876 +  0.028 mac  play-start tt
+23:16:18.338 +  3.490 mac  play-end tt
+23:16:19.677 +  4.829 ph   decision gen=2 send reason=timedGap len=15 t=1495967.094
+23:16:19.729 +  4.882 ph   delivery end gen=2 ok len=15
+23:16:19.741 +  4.893 mac  send-seen
+23:16:19.755 +  4.907 mac  delay 2.0
+23:16:19.936 +  5.088 gw   voice transcript row len=15
+23:16:21.797 +  6.949 mac  play-start tt
+23:16:25.269 + 10.421 mac  play-end tt
+23:16:28.075 + 13.228 ph   decision gen=2 skip reason=lastDispatched len=15 t=1495975.493
+23:16:40.030 + 25.182 mac  send-timeout
+23:16:40.043 + 25.195 mac  delay 2.0
+23:16:42.097 + 27.249 mac  play-start moon
+23:16:46.311 + 31.463 mac  play-end moon
+23:16:48.289 + 33.441 ph   decision gen=2 send reason=timedGap len=24 t=1495995.705
+23:16:48.348 + 33.500 mac  send-seen
+23:16:48.354 + 33.506 ph   delivery end gen=2 ok len=24
+23:16:48.361 + 33.513 mac  delay 2.0
+23:16:48.511 + 33.663 gw   voice transcript row len=24
+23:16:50.402 + 35.554 mac  play-start tt
+23:16:53.851 + 39.003 mac  play-end tt
+23:16:56.683 + 41.835 ph   decision gen=2 send reason=timedGap len=15 t=1496004.102
+23:16:56.736 + 41.888 mac  send-seen
+23:16:56.749 + 41.901 mac  delay 2.0
+23:16:56.749 + 41.901 ph   delivery end gen=2 ok len=15
+23:16:56.908 + 42.060 gw   voice transcript row len=15
+23:16:58.784 + 43.936 mac  play-start tt
+23:17:02.239 + 47.391 mac  play-end tt
+23:17:05.083 + 50.235 ph   decision gen=2 skip reason=lastDispatched len=15 t=1496012.501
+23:17:12.290 + 57.442 mac  done
+
+== I5a (phone clock minus Mac clock: +0.002 s)
+23:18:33.604 +  0.000 mac  stream-ready
+23:18:33.628 +  0.024 mac  play-start tt
+23:18:37.099 +  3.495 mac  play-end tt
+23:18:38.285 +  4.682 ph   decision gen=2 send reason=timedGap len=15 t=1496105.705
+23:18:38.337 +  4.734 ph   delivery end gen=2 ok len=15
+23:18:38.530 +  4.926 gw   voice transcript row len=15
+23:18:43.126 +  9.522 mac  done
+
+== I5b (phone clock minus Mac clock: -0.002 s)
+23:28:49.021 +  0.000 mac  stream-ready
+23:28:49.046 +  0.025 mac  play-start g1000
+23:28:53.257 +  4.236 mac  play-end g1000
+23:28:54.588 +  5.567 ph   decision gen=2 send reason=timedGap len=28 t=1496722.018
+23:28:54.632 +  5.612 ph   delivery end gen=2 ok len=28
+23:28:55.046 +  6.025 gw   voice transcript row len=28
+23:29:03.289 + 14.268 mac  done
+
+== I6a (phone clock minus Mac clock: +0.002 s)
+23:17:22.204 +  0.000 mac  stream-ready
+23:17:22.229 +  0.025 mac  play-start g0500
+23:17:25.946 +  3.742 mac  play-end g0500
+23:17:34.005 + 11.801 mac  play-start g0500
+23:17:37.729 + 15.525 mac  play-end g0500
+23:17:45.786 + 23.582 mac  play-start g0500
+23:17:49.508 + 27.304 mac  play-end g0500
+23:17:57.567 + 35.363 mac  play-start g0500
+23:18:01.293 + 39.089 mac  play-end g0500
+23:18:09.349 + 47.145 mac  play-start g1000
+23:18:13.579 + 51.375 mac  play-end g1000
+23:18:15.013 + 52.809 ph   decision gen=2 send reason=timedGap len=28 t=1496082.433
+23:18:15.064 + 52.861 ph   delivery end gen=2 ok len=28
+23:18:15.406 + 53.202 gw   voice transcript row len=28
+23:18:23.616 + 61.412 mac  done
+
+
+## Part 2
+2026-12-15 22:54:13.261 VWDIAG startRecognition gen=3 onDevice=true supports=true t=1494640.639
+2026-12-15 22:54:33.324 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1494660.701
+2026-12-15 22:54:41.867 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1494669.245
+2026-12-15 22:54:43.456 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1494670.834
+2026-12-15 22:54:43.674 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1494671.052
+2026-12-15 22:54:43.682 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1494671.060
+2026-12-15 22:54:44.271 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1494671.649
+2026-12-15 22:54:44.471 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1494671.849
+2026-12-15 22:54:44.649 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1494672.027
+2026-12-15 22:54:47.864 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1494675.242
+2026-12-15 22:54:47.865 VWDIAG decision gen=2 send reason=timedGap len=28 t=1494675.242
+2026-12-15 22:54:47.919 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 22:54:57.290 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1494684.668
+2026-12-15 22:55:06.200 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1494693.578
+2026-12-15 22:55:07.603 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1494694.980
+2026-12-15 22:55:07.894 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1494695.272
+2026-12-15 22:55:07.900 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1494695.278
+2026-12-15 22:55:08.416 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1494695.794
+2026-12-15 22:55:08.581 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1494695.959
+2026-12-15 22:55:08.793 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1494696.170
+2026-12-15 22:55:11.990 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1494699.368
+2026-12-15 22:55:11.991 VWDIAG decision gen=2 send reason=timedGap len=28 t=1494699.368
+2026-12-15 22:55:12.045 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 22:55:21.671 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1494709.049
+2026-12-15 22:55:30.369 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1494717.747
+2026-12-15 22:55:31.770 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1494719.148
+2026-12-15 22:55:31.995 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1494719.373
+2026-12-15 22:55:31.999 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1494719.377
+2026-12-15 22:55:32.578 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1494719.955
+2026-12-15 22:55:32.787 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1494720.164
+2026-12-15 22:55:32.964 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1494720.341
+2026-12-15 22:55:36.370 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1494723.748
+2026-12-15 22:55:36.371 VWDIAG decision gen=2 send reason=timedGap len=28 t=1494723.748
+2026-12-15 22:55:36.424 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 22:55:45.660 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1494733.038
+2026-12-15 22:55:54.566 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1494741.943
+2026-12-15 22:55:55.965 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1494743.342
+2026-12-15 22:55:56.256 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1494743.634
+2026-12-15 22:55:56.260 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1494743.638
+2026-12-15 22:55:56.781 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1494744.159
+2026-12-15 22:55:56.961 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1494744.339
+2026-12-15 22:55:57.159 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1494744.537
+2026-12-15 22:56:00.174 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1494747.552
+2026-12-15 22:56:00.175 VWDIAG decision gen=2 send reason=timedGap len=28 t=1494747.552
+2026-12-15 22:56:00.229 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 22:56:10.284 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1494757.662
+2026-12-15 22:56:18.768 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1494766.146
+2026-12-15 22:56:20.175 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1494767.553
+2026-12-15 22:56:20.395 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1494767.773
+2026-12-15 22:56:20.601 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1494767.979
+2026-12-15 22:56:20.893 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1494768.271
+2026-12-15 22:56:21.184 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1494768.562
+2026-12-15 22:56:21.393 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1494768.771
+2026-12-15 22:56:24.798 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1494772.175
+2026-12-15 22:56:24.798 VWDIAG decision gen=2 send reason=timedGap len=28 t=1494772.176
+2026-12-15 22:56:24.853 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 22:56:34.424 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1494781.802
+2026-12-15 22:56:42.914 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1494790.292
+2026-12-15 22:56:44.523 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1494791.901
+2026-12-15 22:56:44.538 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1494791.915
+2026-12-15 22:56:44.736 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1494792.114
+2026-12-15 22:56:45.032 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1494792.410
+2026-12-15 22:56:45.331 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1494792.709
+2026-12-15 22:56:45.715 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1494793.093
+2026-12-15 22:56:48.938 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1494796.316
+2026-12-15 22:56:48.939 VWDIAG decision gen=2 send reason=timedGap len=28 t=1494796.316
+2026-12-15 22:56:48.994 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 22:56:58.274 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1494805.652
+2026-12-15 22:57:07.182 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1494814.560
+2026-12-15 22:57:08.586 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1494815.964
+2026-12-15 22:57:08.871 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1494816.248
+2026-12-15 22:57:08.875 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1494816.253
+2026-12-15 22:57:09.405 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1494816.783
+2026-12-15 22:57:09.579 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1494816.957
+2026-12-15 22:57:09.778 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1494817.155
+2026-12-15 22:57:11.784 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1494819.162
+2026-12-15 22:57:11.785 VWDIAG decision gen=2 send reason=timedGap len=28 t=1494819.163
+2026-12-15 22:57:11.839 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 22:57:22.723 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1494830.100
+2026-12-15 22:57:31.463 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1494838.841
+2026-12-15 22:57:32.866 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1494840.243
+2026-12-15 22:57:33.080 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1494840.458
+2026-12-15 22:57:33.086 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1494840.464
+2026-12-15 22:57:33.684 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1494841.062
+2026-12-15 22:57:33.883 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1494841.261
+2026-12-15 22:57:34.059 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1494841.437
+2026-12-15 22:57:37.280 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1494844.658
+2026-12-15 22:57:37.281 VWDIAG decision gen=2 send reason=timedGap len=28 t=1494844.658
+2026-12-15 22:57:37.334 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 22:57:46.195 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1494853.573
+2026-12-15 22:58:22.703 VWDIAG raw gen=2 final=false err=true segs=0 timed=false t=1494890.076
+2026-12-15 22:58:47.486 VWDIAG startRecognition gen=4 onDevice=true supports=true t=1494914.864
+2026-12-15 22:59:01.660 VWDIAG raw gen=4 final=false err=false segs=1 timed=false t=1494929.037
+2026-12-15 22:59:03.244 VWDIAG raw gen=4 final=false err=false segs=2 timed=false t=1494930.622
+2026-12-15 22:59:03.548 VWDIAG raw gen=4 final=false err=false segs=3 timed=false t=1494930.925
+2026-12-15 22:59:03.555 VWDIAG raw gen=4 final=false err=false segs=4 timed=false t=1494930.933
+2026-12-15 22:59:04.080 VWDIAG raw gen=4 final=false err=false segs=5 timed=false t=1494931.458
+2026-12-15 22:59:04.239 VWDIAG raw gen=4 final=false err=false segs=6 timed=false t=1494931.617
+2026-12-15 22:59:04.455 VWDIAG raw gen=4 final=false err=false segs=7 timed=false t=1494931.833
+2026-12-15 22:59:06.442 VWDIAG raw gen=4 final=false err=false segs=7 timed=true t=1494933.820
+2026-12-15 22:59:06.443 VWDIAG decision gen=4 send reason=timedGap len=28 t=1494933.820
+2026-12-15 22:59:06.525 VWDIAG delivery end gen=4 ok len=28
+2026-12-15 22:59:16.770 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1494944.148
+2026-12-15 22:59:52.645 VWDIAG raw gen=2 final=false err=true segs=0 timed=false t=1494979.928
+2026-12-15 23:00:17.324 VWDIAG startRecognition gen=4 onDevice=true supports=true t=1495004.702
+2026-12-15 23:00:31.660 VWDIAG raw gen=4 final=false err=false segs=1 timed=false t=1495019.038
+2026-12-15 23:00:33.056 VWDIAG raw gen=4 final=false err=false segs=2 timed=false t=1495020.434
+2026-12-15 23:00:33.369 VWDIAG raw gen=4 final=false err=false segs=3 timed=false t=1495020.747
+2026-12-15 23:00:33.663 VWDIAG raw gen=4 final=false err=false segs=4 timed=false t=1495021.040
+2026-12-15 23:00:33.900 VWDIAG raw gen=4 final=false err=false segs=5 timed=false t=1495021.278
+2026-12-15 23:00:34.074 VWDIAG raw gen=4 final=false err=false segs=6 timed=false t=1495021.451
+2026-12-15 23:00:34.260 VWDIAG raw gen=4 final=false err=false segs=7 timed=false t=1495021.637
+2026-12-15 23:00:36.258 VWDIAG raw gen=4 final=false err=false segs=7 timed=true t=1495023.636
+2026-12-15 23:00:36.259 VWDIAG decision gen=4 send reason=timedGap len=28 t=1495023.636
+2026-12-15 23:00:36.343 VWDIAG delivery end gen=4 ok len=28
+2026-12-15 23:00:47.335 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495034.713
+2026-12-15 23:01:22.248 VWDIAG raw gen=2 final=false err=true segs=0 timed=false t=1495069.617
+2026-12-15 23:01:47.232 VWDIAG startRecognition gen=4 onDevice=true supports=true t=1495094.610
+2026-12-15 23:02:01.376 VWDIAG raw gen=4 final=false err=false segs=1 timed=false t=1495108.754
+2026-12-15 23:02:02.961 VWDIAG raw gen=4 final=false err=false segs=2 timed=false t=1495110.339
+2026-12-15 23:02:03.272 VWDIAG raw gen=4 final=false err=false segs=3 timed=false t=1495110.649
+2026-12-15 23:02:03.280 VWDIAG raw gen=4 final=false err=false segs=4 timed=false t=1495110.657
+2026-12-15 23:02:03.803 VWDIAG raw gen=4 final=false err=false segs=5 timed=false t=1495111.181
+2026-12-15 23:02:03.975 VWDIAG raw gen=4 final=false err=false segs=6 timed=false t=1495111.353
+2026-12-15 23:02:04.172 VWDIAG raw gen=4 final=false err=false segs=7 timed=false t=1495111.550
+2026-12-15 23:02:05.975 VWDIAG raw gen=4 final=false err=false segs=7 timed=true t=1495113.353
+2026-12-15 23:02:05.976 VWDIAG decision gen=4 send reason=timedGap len=28 t=1495113.354
+2026-12-15 23:02:06.057 VWDIAG delivery end gen=4 ok len=28
+2026-12-15 23:02:17.363 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495124.740
+2026-12-15 23:02:51.966 VWDIAG raw gen=2 final=false err=true segs=0 timed=false t=1495159.335
+2026-12-15 23:03:16.506 VWDIAG startRecognition gen=4 onDevice=true supports=true t=1495183.884
+2026-12-15 23:03:30.856 VWDIAG raw gen=4 final=false err=false segs=1 timed=false t=1495198.234
+2026-12-15 23:03:32.258 VWDIAG raw gen=4 final=false err=false segs=2 timed=false t=1495199.636
+2026-12-15 23:03:32.570 VWDIAG raw gen=4 final=false err=false segs=3 timed=false t=1495199.947
+2026-12-15 23:03:32.865 VWDIAG raw gen=4 final=false err=false segs=4 timed=false t=1495200.242
+2026-12-15 23:03:33.102 VWDIAG raw gen=4 final=false err=false segs=5 timed=false t=1495200.480
+2026-12-15 23:03:33.277 VWDIAG raw gen=4 final=false err=false segs=6 timed=false t=1495200.654
+2026-12-15 23:03:33.467 VWDIAG raw gen=4 final=false err=false segs=7 timed=false t=1495200.844
+2026-12-15 23:03:35.458 VWDIAG raw gen=4 final=false err=false segs=7 timed=true t=1495202.836
+2026-12-15 23:03:35.459 VWDIAG decision gen=4 send reason=timedGap len=28 t=1495202.836
+2026-12-15 23:03:35.544 VWDIAG delivery end gen=4 ok len=28
+2026-12-15 23:03:46.327 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495213.705
+2026-12-15 23:04:21.321 VWDIAG raw gen=2 final=false err=true segs=0 timed=false t=1495248.689
+2026-12-15 23:04:45.756 VWDIAG startRecognition gen=4 onDevice=true supports=true t=1495273.133
+2026-12-15 23:04:59.900 VWDIAG raw gen=4 final=false err=false segs=1 timed=false t=1495287.278
+2026-12-15 23:05:01.488 VWDIAG raw gen=4 final=false err=false segs=2 timed=false t=1495288.865
+2026-12-15 23:05:01.803 VWDIAG raw gen=4 final=false err=false segs=3 timed=false t=1495289.181
+2026-12-15 23:05:01.808 VWDIAG raw gen=4 final=false err=false segs=4 timed=false t=1495289.186
+2026-12-15 23:05:02.325 VWDIAG raw gen=4 final=false err=false segs=5 timed=false t=1495289.703
+2026-12-15 23:05:02.492 VWDIAG raw gen=4 final=false err=false segs=6 timed=false t=1495289.869
+2026-12-15 23:05:02.698 VWDIAG raw gen=4 final=false err=false segs=7 timed=false t=1495290.075
+2026-12-15 23:05:04.688 VWDIAG raw gen=4 final=false err=false segs=7 timed=true t=1495292.065
+2026-12-15 23:05:04.688 VWDIAG decision gen=4 send reason=timedGap len=28 t=1495292.066
+2026-12-15 23:05:04.771 VWDIAG delivery end gen=4 ok len=28
+2026-12-15 23:05:14.871 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495302.249
+2026-12-15 23:05:49.913 VWDIAG raw gen=2 final=false err=true segs=0 timed=false t=1495337.281
+2026-12-15 23:06:14.341 VWDIAG startRecognition gen=4 onDevice=true supports=true t=1495361.719
+2026-12-15 23:06:28.508 VWDIAG raw gen=4 final=false err=false segs=1 timed=false t=1495375.886
+2026-12-15 23:06:30.096 VWDIAG raw gen=4 final=false err=false segs=2 timed=false t=1495377.474
+2026-12-15 23:06:30.110 VWDIAG raw gen=4 final=false err=false segs=3 timed=false t=1495377.488
+2026-12-15 23:06:30.403 VWDIAG raw gen=4 final=false err=false segs=4 timed=false t=1495377.781
+2026-12-15 23:06:30.724 VWDIAG raw gen=4 final=false err=false segs=5 timed=false t=1495378.101
+2026-12-15 23:06:30.916 VWDIAG raw gen=4 final=false err=false segs=6 timed=false t=1495378.293
+2026-12-15 23:06:31.100 VWDIAG raw gen=4 final=false err=false segs=7 timed=false t=1495378.478
+2026-12-15 23:06:33.109 VWDIAG raw gen=4 final=false err=false segs=7 timed=true t=1495380.487
+2026-12-15 23:06:33.110 VWDIAG decision gen=4 send reason=timedGap len=28 t=1495380.488
+2026-12-15 23:06:33.188 VWDIAG delivery end gen=4 ok len=28
+2026-12-15 23:06:44.191 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495391.569
+2026-12-15 23:07:18.732 VWDIAG raw gen=2 final=false err=true segs=0 timed=false t=1495426.101
+2026-12-15 23:07:43.325 VWDIAG startRecognition gen=4 onDevice=true supports=true t=1495450.703
+2026-12-15 23:07:57.497 VWDIAG raw gen=4 final=false err=false segs=1 timed=false t=1495464.875
+2026-12-15 23:07:59.080 VWDIAG raw gen=4 final=false err=false segs=2 timed=false t=1495466.458
+2026-12-15 23:07:59.392 VWDIAG raw gen=4 final=false err=false segs=3 timed=false t=1495466.769
+2026-12-15 23:07:59.397 VWDIAG raw gen=4 final=false err=false segs=4 timed=false t=1495466.775
+2026-12-15 23:07:59.922 VWDIAG raw gen=4 final=false err=false segs=5 timed=false t=1495467.300
+2026-12-15 23:08:00.098 VWDIAG raw gen=4 final=false err=false segs=6 timed=false t=1495467.475
+2026-12-15 23:08:00.286 VWDIAG raw gen=4 final=false err=false segs=7 timed=false t=1495467.664
+2026-12-15 23:08:02.095 VWDIAG raw gen=4 final=false err=false segs=7 timed=true t=1495469.472
+2026-12-15 23:08:02.095 VWDIAG decision gen=4 send reason=timedGap len=28 t=1495469.473
+2026-12-15 23:08:02.171 VWDIAG delivery end gen=4 ok len=28
+2026-12-15 23:08:13.210 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495480.587
+2026-12-15 23:08:48.015 VWDIAG raw gen=2 final=false err=true segs=0 timed=false t=1495515.384
+2026-12-15 23:09:12.621 VWDIAG startRecognition gen=4 onDevice=true supports=true t=1495539.998
+2026-12-15 23:09:26.785 VWDIAG raw gen=4 final=false err=false segs=1 timed=false t=1495554.163
+2026-12-15 23:09:28.375 VWDIAG raw gen=4 final=false err=false segs=2 timed=false t=1495555.752
+2026-12-15 23:09:28.680 VWDIAG raw gen=4 final=false err=false segs=3 timed=false t=1495556.058
+2026-12-15 23:09:28.688 VWDIAG raw gen=4 final=false err=false segs=4 timed=false t=1495556.066
+2026-12-15 23:09:29.214 VWDIAG raw gen=4 final=false err=false segs=5 timed=false t=1495556.591
+2026-12-15 23:09:29.384 VWDIAG raw gen=4 final=false err=false segs=6 timed=false t=1495556.762
+2026-12-15 23:09:29.578 VWDIAG raw gen=4 final=false err=false segs=7 timed=false t=1495556.956
+2026-12-15 23:09:31.571 VWDIAG raw gen=4 final=false err=false segs=7 timed=true t=1495558.948
+2026-12-15 23:09:31.571 VWDIAG decision gen=4 send reason=timedGap len=28 t=1495558.949
+2026-12-15 23:09:31.651 VWDIAG delivery end gen=4 ok len=28
+2026-12-15 23:09:42.191 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495569.569
+2026-12-15 23:09:51.100 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495578.478
+2026-12-15 23:09:51.596 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495578.974
+2026-12-15 23:09:51.624 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495579.002
+2026-12-15 23:09:52.086 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495579.464
+2026-12-15 23:09:53.694 VWDIAG raw gen=2 final=false err=false segs=3 timed=true t=1495581.071
+2026-12-15 23:10:01.691 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495589.068
+2026-12-15 23:10:02.092 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495589.470
+2026-12-15 23:10:02.401 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495589.779
+2026-12-15 23:10:02.700 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495590.078
+2026-12-15 23:10:04.283 VWDIAG raw gen=2 final=false err=false segs=4 timed=true t=1495591.660
+2026-12-15 23:10:12.284 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495599.662
+2026-12-15 23:10:12.491 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495599.869
+2026-12-15 23:10:12.690 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495600.068
+2026-12-15 23:10:13.198 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495600.575
+2026-12-15 23:10:14.901 VWDIAG raw gen=2 final=false err=false segs=4 timed=true t=1495602.278
+2026-12-15 23:10:22.481 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495609.859
+2026-12-15 23:10:23.096 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495610.473
+2026-12-15 23:10:23.312 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495610.690
+2026-12-15 23:10:23.493 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495610.871
+2026-12-15 23:10:25.494 VWDIAG raw gen=2 final=false err=false segs=4 timed=true t=1495612.872
+2026-12-15 23:10:33.096 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495620.474
+2026-12-15 23:10:34.779 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495622.156
+2026-12-15 23:10:34.792 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495622.170
+2026-12-15 23:10:35.085 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495622.463
+2026-12-15 23:10:35.317 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495622.695
+2026-12-15 23:10:35.485 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495622.863
+2026-12-15 23:10:35.695 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495623.073
+2026-12-15 23:10:37.700 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495625.078
+2026-12-15 23:10:37.701 VWDIAG decision gen=2 send reason=timedGap len=28 t=1495625.079
+2026-12-15 23:10:37.753 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 23:10:48.431 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495635.809
+2026-12-15 23:10:57.344 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495644.722
+2026-12-15 23:10:57.836 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495645.214
+2026-12-15 23:10:58.151 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495645.529
+2026-12-15 23:10:58.332 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495645.709
+2026-12-15 23:11:00.241 VWDIAG raw gen=2 final=false err=false segs=3 timed=true t=1495647.618
+2026-12-15 23:11:07.932 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495655.310
+2026-12-15 23:11:08.336 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495655.714
+2026-12-15 23:11:08.641 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495656.018
+2026-12-15 23:11:08.943 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495656.321
+2026-12-15 23:11:10.525 VWDIAG raw gen=2 final=false err=false segs=4 timed=true t=1495657.903
+2026-12-15 23:11:18.526 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495665.903
+2026-12-15 23:11:18.924 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495666.302
+2026-12-15 23:11:19.146 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495666.524
+2026-12-15 23:11:19.441 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495666.819
+2026-12-15 23:11:21.142 VWDIAG raw gen=2 final=false err=false segs=4 timed=true t=1495668.519
+2026-12-15 23:11:29.024 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495676.402
+2026-12-15 23:11:29.543 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495676.921
+2026-12-15 23:11:29.557 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495676.934
+2026-12-15 23:11:29.731 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495677.109
+2026-12-15 23:11:31.736 VWDIAG raw gen=2 final=false err=false segs=4 timed=true t=1495679.114
+2026-12-15 23:11:39.340 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495686.717
+2026-12-15 23:11:41.021 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495688.398
+2026-12-15 23:11:41.035 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495688.413
+2026-12-15 23:11:41.329 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495688.707
+2026-12-15 23:11:41.559 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495688.937
+2026-12-15 23:11:41.735 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495689.113
+2026-12-15 23:11:42.239 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495689.617
+2026-12-15 23:11:43.943 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495691.320
+2026-12-15 23:11:43.943 VWDIAG decision gen=2 send reason=timedGap len=28 t=1495691.321
+2026-12-15 23:11:43.996 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 23:11:54.945 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495702.323
+2026-12-15 23:12:03.482 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495710.859
+2026-12-15 23:12:05.091 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495712.469
+2026-12-15 23:12:05.305 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495712.682
+2026-12-15 23:12:05.309 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495712.687
+2026-12-15 23:12:05.911 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495713.288
+2026-12-15 23:12:06.109 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495713.487
+2026-12-15 23:12:06.285 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495713.663
+2026-12-15 23:12:09.506 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495716.884
+2026-12-15 23:12:09.507 VWDIAG decision gen=2 send reason=timedGap len=28 t=1495716.885
+2026-12-15 23:12:09.559 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 23:12:12.487 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495719.864
+2026-12-15 23:12:14.281 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495721.658
+2026-12-15 23:12:14.295 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495721.673
+2026-12-15 23:12:14.498 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495721.875
+2026-12-15 23:12:14.520 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495721.898
+2026-12-15 23:12:17.902 VWDIAG raw gen=2 final=false err=false segs=5 timed=true t=1495725.280
+2026-12-15 23:12:17.903 VWDIAG decision gen=2 send reason=timedGap len=15 t=1495725.280
+2026-12-15 23:12:17.969 VWDIAG delivery end gen=2 ok len=15
+2026-12-15 23:12:20.895 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495728.272
+2026-12-15 23:12:22.696 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495730.073
+2026-12-15 23:12:22.884 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495730.261
+2026-12-15 23:12:23.089 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495730.467
+2026-12-15 23:12:23.302 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495730.679
+2026-12-15 23:12:23.309 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495730.687
+2026-12-15 23:12:23.610 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495730.987
+2026-12-15 23:12:25.984 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495733.362
+2026-12-15 23:12:25.984 VWDIAG decision gen=2 send reason=timedGap len=24 t=1495733.362
+2026-12-15 23:12:26.035 VWDIAG delivery end gen=2 ok len=24
+2026-12-15 23:12:29.091 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495736.468
+2026-12-15 23:12:30.783 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495738.160
+2026-12-15 23:12:30.789 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495738.166
+2026-12-15 23:12:31.098 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495738.475
+2026-12-15 23:12:31.299 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495738.677
+2026-12-15 23:12:31.488 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495738.866
+2026-12-15 23:12:31.710 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495739.088
+2026-12-15 23:12:33.701 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495741.078
+2026-12-15 23:12:33.701 VWDIAG decision gen=2 send reason=timedGap len=33 t=1495741.079
+2026-12-15 23:12:33.769 VWDIAG delivery end gen=2 ok len=33
+2026-12-15 23:12:36.800 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495744.177
+2026-12-15 23:12:38.491 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495745.869
+2026-12-15 23:12:38.703 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495746.081
+2026-12-15 23:12:38.711 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495746.089
+2026-12-15 23:12:39.191 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495746.568
+2026-12-15 23:12:39.201 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495746.579
+2026-12-15 23:12:39.490 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495746.867
+2026-12-15 23:12:42.102 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495749.479
+2026-12-15 23:12:42.102 VWDIAG decision gen=2 send reason=timedGap len=26 t=1495749.480
+2026-12-15 23:12:42.175 VWDIAG delivery end gen=2 ok len=26
+2026-12-15 23:12:52.344 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495759.722
+2026-12-15 23:13:01.255 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495768.633
+2026-12-15 23:13:02.939 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495770.316
+2026-12-15 23:13:03.240 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495770.617
+2026-12-15 23:13:03.450 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495770.828
+2026-12-15 23:13:03.638 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495771.016
+2026-12-15 23:13:03.644 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495771.022
+2026-12-15 23:13:03.851 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495771.228
+2026-12-15 23:13:06.859 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495774.237
+2026-12-15 23:13:06.860 VWDIAG decision gen=2 send reason=timedGap len=24 t=1495774.238
+2026-12-15 23:13:06.911 VWDIAG delivery end gen=2 ok len=24
+2026-12-15 23:13:09.839 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495777.217
+2026-12-15 23:13:11.844 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495779.222
+2026-12-15 23:13:11.857 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495779.235
+2026-12-15 23:13:12.041 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495779.419
+2026-12-15 23:13:12.250 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495779.628
+2026-12-15 23:13:12.261 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495779.639
+2026-12-15 23:13:12.561 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495779.939
+2026-12-15 23:13:15.258 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495782.636
+2026-12-15 23:13:15.258 VWDIAG decision gen=2 send reason=timedGap len=26 t=1495782.636
+2026-12-15 23:13:15.321 VWDIAG delivery end gen=2 ok len=26
+2026-12-15 23:13:18.240 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495785.618
+2026-12-15 23:13:20.028 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495787.406
+2026-12-15 23:13:20.036 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495787.414
+2026-12-15 23:13:20.250 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495787.628
+2026-12-15 23:13:20.454 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495787.831
+2026-12-15 23:13:20.658 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495788.035
+2026-12-15 23:13:21.254 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495788.632
+2026-12-15 23:13:23.354 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495790.732
+2026-12-15 23:13:23.354 VWDIAG decision gen=2 send reason=timedGap len=28 t=1495790.732
+2026-12-15 23:13:23.421 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 23:13:26.453 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495793.830
+2026-12-15 23:13:28.135 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495795.513
+2026-12-15 23:13:28.444 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495795.822
+2026-12-15 23:13:28.451 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495795.829
+2026-12-15 23:13:28.648 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495796.026
+2026-12-15 23:13:28.837 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495796.215
+2026-12-15 23:13:29.051 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495796.429
+2026-12-15 23:13:31.055 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495798.432
+2026-12-15 23:13:31.055 VWDIAG decision gen=2 send reason=timedGap len=33 t=1495798.433
+2026-12-15 23:13:31.117 VWDIAG delivery end gen=2 ok len=33
+2026-12-15 23:13:34.153 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495801.531
+2026-12-15 23:13:35.651 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495803.029
+2026-12-15 23:13:35.660 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495803.038
+2026-12-15 23:13:35.848 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495803.225
+2026-12-15 23:13:35.854 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495803.232
+2026-12-15 23:13:39.453 VWDIAG raw gen=2 final=false err=false segs=5 timed=true t=1495806.831
+2026-12-15 23:13:39.453 VWDIAG decision gen=2 send reason=timedGap len=15 t=1495806.831
+2026-12-15 23:13:39.519 VWDIAG delivery end gen=2 ok len=15
+2026-12-15 23:13:49.084 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495816.462
+2026-12-15 23:13:57.576 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495824.954
+2026-12-15 23:13:59.395 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495826.773
+2026-12-15 23:13:59.407 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495826.785
+2026-12-15 23:13:59.675 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495827.052
+2026-12-15 23:13:59.685 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495827.062
+2026-12-15 23:14:00.190 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495827.567
+2026-12-15 23:14:00.380 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495827.758
+2026-12-15 23:14:02.083 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495829.461
+2026-12-15 23:14:02.084 VWDIAG decision gen=2 send reason=timedGap len=33 t=1495829.461
+2026-12-15 23:14:02.135 VWDIAG delivery end gen=2 ok len=33
+2026-12-15 23:14:05.175 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495832.553
+2026-12-15 23:14:06.584 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495833.962
+2026-12-15 23:14:06.885 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495834.262
+2026-12-15 23:14:07.190 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495834.568
+2026-12-15 23:14:07.396 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495834.774
+2026-12-15 23:14:07.598 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495834.976
+2026-12-15 23:14:07.799 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495835.176
+2026-12-15 23:14:10.179 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495837.557
+2026-12-15 23:14:10.180 VWDIAG decision gen=2 send reason=timedGap len=28 t=1495837.557
+2026-12-15 23:14:10.244 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 23:14:13.186 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495840.564
+2026-12-15 23:14:14.983 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495842.361
+2026-12-15 23:14:15.286 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495842.664
+2026-12-15 23:14:15.296 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495842.673
+2026-12-15 23:14:15.596 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495842.974
+2026-12-15 23:14:15.777 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495843.155
+2026-12-15 23:14:15.988 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495843.366
+2026-12-15 23:14:18.579 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495845.956
+2026-12-15 23:14:18.579 VWDIAG decision gen=2 send reason=timedGap len=26 t=1495845.957
+2026-12-15 23:14:18.645 VWDIAG delivery end gen=2 ok len=26
+2026-12-15 23:14:21.585 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495848.963
+2026-12-15 23:14:23.196 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495850.574
+2026-12-15 23:14:23.206 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495850.584
+2026-12-15 23:14:23.399 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495850.776
+2026-12-15 23:14:23.405 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495850.783
+2026-12-15 23:14:26.977 VWDIAG raw gen=2 final=false err=false segs=5 timed=true t=1495854.355
+2026-12-15 23:14:26.977 VWDIAG decision gen=2 send reason=timedGap len=15 t=1495854.355
+2026-12-15 23:14:27.042 VWDIAG delivery end gen=2 ok len=15
+2026-12-15 23:14:29.985 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495857.363
+2026-12-15 23:14:31.784 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495859.161
+2026-12-15 23:14:31.790 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495859.168
+2026-12-15 23:14:32.392 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495859.770
+2026-12-15 23:14:32.407 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495859.784
+2026-12-15 23:14:32.577 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495859.955
+2026-12-15 23:14:32.794 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495860.172
+2026-12-15 23:14:35.192 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495862.569
+2026-12-15 23:14:35.192 VWDIAG decision gen=2 send reason=timedGap len=24 t=1495862.570
+2026-12-15 23:14:35.257 VWDIAG delivery end gen=2 ok len=24
+2026-12-15 23:14:45.402 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495872.780
+2026-12-15 23:14:54.313 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495881.690
+2026-12-15 23:14:55.714 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495883.092
+2026-12-15 23:14:56.000 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495883.378
+2026-12-15 23:14:56.296 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495883.674
+2026-12-15 23:14:56.533 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495883.911
+2026-12-15 23:14:56.707 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495884.085
+2026-12-15 23:14:56.906 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495884.284
+2026-12-15 23:14:59.918 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495887.296
+2026-12-15 23:14:59.918 VWDIAG decision gen=2 send reason=timedGap len=28 t=1495887.296
+2026-12-15 23:14:59.971 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 23:15:02.899 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495890.277
+2026-12-15 23:15:04.695 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495892.073
+2026-12-15 23:15:04.707 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495892.084
+2026-12-15 23:15:04.908 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495892.286
+2026-12-15 23:15:05.118 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495892.495
+2026-12-15 23:15:05.311 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495892.689
+2026-12-15 23:15:05.609 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495892.987
+2026-12-15 23:15:08.012 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495895.390
+2026-12-15 23:15:08.013 VWDIAG decision gen=2 skip reason=lastDispatched len=28 t=1495895.390
+2026-12-15 23:15:24.106 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495911.483
+2026-12-15 23:15:25.695 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495913.073
+2026-12-15 23:15:25.707 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495913.085
+2026-12-15 23:15:25.999 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495913.377
+2026-12-15 23:15:26.323 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495913.700
+2026-12-15 23:15:26.525 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495913.902
+2026-12-15 23:15:26.913 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495914.290
+2026-12-15 23:15:28.710 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495916.088
+2026-12-15 23:15:28.710 VWDIAG decision gen=2 skip reason=lastDispatched len=28 t=1495916.088
+2026-12-15 23:15:44.011 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495931.389
+2026-12-15 23:15:45.694 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495933.072
+2026-12-15 23:15:45.702 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495933.080
+2026-12-15 23:15:45.916 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495933.294
+2026-12-15 23:15:45.920 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495933.298
+2026-12-15 23:15:49.096 VWDIAG raw gen=2 final=false err=false segs=5 timed=true t=1495936.474
+2026-12-15 23:15:49.096 VWDIAG decision gen=2 send reason=timedGap len=15 t=1495936.474
+2026-12-15 23:15:49.137 VWDIAG delivery end gen=2 ok len=15
+2026-12-15 23:15:52.110 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495939.487
+2026-12-15 23:15:53.603 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495940.980
+2026-12-15 23:15:53.915 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495941.293
+2026-12-15 23:15:54.091 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495941.469
+2026-12-15 23:15:54.321 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495941.699
+2026-12-15 23:15:54.521 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495941.899
+2026-12-15 23:15:54.798 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495942.176
+2026-12-15 23:15:57.200 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495944.578
+2026-12-15 23:15:57.201 VWDIAG decision gen=2 send reason=timedGap len=28 t=1495944.578
+2026-12-15 23:15:57.266 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 23:16:07.420 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1495954.797
+2026-12-15 23:16:15.912 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495963.289
+2026-12-15 23:16:17.518 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495964.896
+2026-12-15 23:16:17.526 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495964.903
+2026-12-15 23:16:17.739 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495965.116
+2026-12-15 23:16:17.745 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495965.123
+2026-12-15 23:16:19.716 VWDIAG raw gen=2 final=false err=false segs=5 timed=true t=1495967.094
+2026-12-15 23:16:19.716 VWDIAG decision gen=2 send reason=timedGap len=15 t=1495967.094
+2026-12-15 23:16:19.770 VWDIAG delivery end gen=2 ok len=15
+2026-12-15 23:16:22.818 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495970.195
+2026-12-15 23:16:24.316 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495971.694
+2026-12-15 23:16:24.528 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495971.906
+2026-12-15 23:16:24.544 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495971.922
+2026-12-15 23:16:24.737 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495972.114
+2026-12-15 23:16:28.115 VWDIAG raw gen=2 final=false err=false segs=5 timed=true t=1495975.493
+2026-12-15 23:16:28.115 VWDIAG decision gen=2 skip reason=lastDispatched len=15 t=1495975.493
+2026-12-15 23:16:42.931 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495990.308
+2026-12-15 23:16:44.917 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1495992.295
+2026-12-15 23:16:45.125 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1495992.503
+2026-12-15 23:16:45.317 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1495992.695
+2026-12-15 23:16:45.621 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1495992.999
+2026-12-15 23:16:45.628 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1495993.005
+2026-12-15 23:16:45.926 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1495993.304
+2026-12-15 23:16:48.327 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1495995.705
+2026-12-15 23:16:48.327 VWDIAG decision gen=2 send reason=timedGap len=24 t=1495995.705
+2026-12-15 23:16:48.395 VWDIAG delivery end gen=2 ok len=24
+2026-12-15 23:16:51.325 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1495998.703
+2026-12-15 23:16:53.116 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1496000.494
+2026-12-15 23:16:53.123 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1496000.501
+2026-12-15 23:16:53.325 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1496000.703
+2026-12-15 23:16:53.340 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1496000.718
+2026-12-15 23:16:56.723 VWDIAG raw gen=2 final=false err=false segs=5 timed=true t=1496004.101
+2026-12-15 23:16:56.724 VWDIAG decision gen=2 send reason=timedGap len=15 t=1496004.102
+2026-12-15 23:16:56.790 VWDIAG delivery end gen=2 ok len=15
+2026-12-15 23:16:59.732 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1496007.109
+2026-12-15 23:17:01.226 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1496008.604
+2026-12-15 23:17:01.533 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1496008.910
+2026-12-15 23:17:01.723 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1496009.101
+2026-12-15 23:17:01.733 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1496009.111
+2026-12-15 23:17:05.123 VWDIAG raw gen=2 final=false err=false segs=5 timed=true t=1496012.501
+2026-12-15 23:17:05.124 VWDIAG decision gen=2 skip reason=lastDispatched len=15 t=1496012.501
+2026-12-15 23:17:14.758 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1496022.136
+2026-12-15 23:17:23.251 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1496030.629
+2026-12-15 23:17:24.169 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1496031.546
+2026-12-15 23:17:24.481 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1496031.858
+2026-12-15 23:17:24.655 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1496032.032
+2026-12-15 23:17:24.882 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1496032.260
+2026-12-15 23:17:25.084 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1496032.462
+2026-12-15 23:17:25.356 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1496032.734
+2026-12-15 23:17:25.666 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1496033.044
+2026-12-15 23:17:29.276 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1496036.654
+2026-12-15 23:17:34.964 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1496042.342
+2026-12-15 23:17:36.152 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1496043.530
+2026-12-15 23:17:36.165 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1496043.543
+2026-12-15 23:17:36.460 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1496043.838
+2026-12-15 23:17:36.686 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1496044.064
+2026-12-15 23:17:36.863 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1496044.240
+2026-12-15 23:17:37.066 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1496044.444
+2026-12-15 23:17:37.668 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1496045.045
+2026-12-15 23:17:39.261 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1496046.639
+2026-12-15 23:17:46.654 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1496054.032
+2026-12-15 23:17:47.868 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1496055.246
+2026-12-15 23:17:47.879 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1496055.257
+2026-12-15 23:17:48.173 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1496055.550
+2026-12-15 23:17:48.475 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1496055.853
+2026-12-15 23:17:48.673 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1496056.050
+2026-12-15 23:17:48.873 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1496056.250
+2026-12-15 23:17:49.354 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1496056.732
+2026-12-15 23:17:51.067 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1496058.445
+2026-12-15 23:17:58.459 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1496065.837
+2026-12-15 23:17:59.651 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1496067.028
+2026-12-15 23:17:59.656 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1496067.033
+2026-12-15 23:17:59.874 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1496067.251
+2026-12-15 23:18:00.179 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1496067.557
+2026-12-15 23:18:00.479 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1496067.857
+2026-12-15 23:18:00.657 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1496068.035
+2026-12-15 23:18:01.047 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1496068.425
+2026-12-15 23:18:02.875 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1496070.253
+2026-12-15 23:18:10.267 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1496077.644
+2026-12-15 23:18:11.857 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1496079.235
+2026-12-15 23:18:12.162 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1496079.540
+2026-12-15 23:18:12.169 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1496079.547
+2026-12-15 23:18:12.694 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1496080.072
+2026-12-15 23:18:12.868 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1496080.245
+2026-12-15 23:18:13.071 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1496080.449
+2026-12-15 23:18:15.054 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1496082.432
+2026-12-15 23:18:15.055 VWDIAG decision gen=2 send reason=timedGap len=28 t=1496082.433
+2026-12-15 23:18:15.107 VWDIAG delivery end gen=2 ok len=28
+2026-12-15 23:18:25.956 VWDIAG startRecognition gen=2 onDevice=true supports=true t=1496093.334
+2026-12-15 23:18:34.731 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1496102.108
+2026-12-15 23:18:36.132 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1496103.510
+2026-12-15 23:18:36.343 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1496103.721
+2026-12-15 23:18:36.354 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1496103.732
+2026-12-15 23:18:36.625 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1496104.003
+2026-12-15 23:18:38.326 VWDIAG raw gen=2 final=false err=false segs=5 timed=true t=1496105.704
+2026-12-15 23:18:38.327 VWDIAG decision gen=2 send reason=timedGap len=15 t=1496105.705
+2026-12-15 23:18:38.380 VWDIAG delivery end gen=2 ok len=15
+2026-12-15 23:28:50.127 VWDIAG raw gen=2 final=false err=false segs=1 timed=false t=1496717.505
+2026-12-15 23:28:51.530 VWDIAG raw gen=2 final=false err=false segs=2 timed=false t=1496718.907
+2026-12-15 23:28:51.749 VWDIAG raw gen=2 final=false err=false segs=3 timed=false t=1496719.127
+2026-12-15 23:28:51.930 VWDIAG raw gen=2 final=false err=false segs=4 timed=false t=1496719.308
+2026-12-15 23:28:52.258 VWDIAG raw gen=2 final=false err=false segs=5 timed=false t=1496719.636
+2026-12-15 23:28:52.553 VWDIAG raw gen=2 final=false err=false segs=6 timed=false t=1496719.931
+2026-12-15 23:28:52.746 VWDIAG raw gen=2 final=false err=false segs=7 timed=false t=1496720.124
+2026-12-15 23:28:54.640 VWDIAG raw gen=2 final=false err=false segs=7 timed=true t=1496722.018
+2026-12-15 23:28:54.640 VWDIAG decision gen=2 send reason=timedGap len=28 t=1496722.018
+2026-12-15 23:28:54.685 VWDIAG delivery end gen=2 ok len=28
