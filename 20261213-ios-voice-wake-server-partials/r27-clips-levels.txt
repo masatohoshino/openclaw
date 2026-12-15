@@ -1,0 +1,45 @@
+== n-g1000.wav duration 3.308571 s
+silence_start: 0.542948
+silence_end: 1.555873 | silence_duration: 1.012925
+silence_start: 3.09551
+mean_volume: -18.1 dB
+max_volume: -2.5 dB
+silence_end: 3.308571 | silence_duration: 0.213061
+== n-g0500.wav duration 2.809342 s
+silence_start: 0.542948
+silence_end: 1.057007 | silence_duration: 0.514059
+mean_volume: -17.3 dB
+max_volume: -2.5 dB
+== n-tt.wav duration 2.577143 s
+silence_start: 0.542948
+silence_end: 1.555873 | silence_duration: 1.012925
+silence_start: 2.363991
+mean_volume: -19.2 dB
+max_volume: -2.5 dB
+silence_end: 2.577143 | silence_duration: 0.213152
+== n-moon.wav duration 3.273741 s
+silence_start: 0.543447
+silence_end: 1.767166 | silence_duration: 1.223719
+silence_start: 3.067528
+mean_volume: -18.0 dB
+max_volume: -2.5 dB
+silence_end: 3.273741 | silence_duration: 0.206213
+== n-weather.wav duration 3.505941 s
+silence_start: 0.543039
+silence_end: 1.755465 | silence_duration: 1.212426
+silence_start: 3.297596
+mean_volume: -18.5 dB
+max_volume: -2.5 dB
+silence_end: 3.505941 | silence_duration: 0.208345
+== n-timer.wav duration 3.575601 s
+silence_start: 0.543583
+silence_end: 1.752744 | silence_duration: 1.209161
+silence_start: 3.361315
+mean_volume: -16.9 dB
+max_volume: -2.5 dB
+silence_end: 3.575601 | silence_duration: 0.214286
+== n-slow.wav duration 1.578685 s
+silence_start: 1.376054
+mean_volume: -16.2 dB
+max_volume: -2.5 dB
+silence_end: 1.578685 | silence_duration: 0.20263
