@@ -1,0 +1,27 @@
+Binding scenario on the previous PR head 0d3e9c43096 (default per-user scope), same local tuwunel setup.
+Config adds a configured ACP binding of the group room: bindings: [{ type: "acp", agentId: "main", match: { channel: "matrix", accountId: "default", peer: { kind: "channel", id: <group room id> } } }]. No ACP backend is installed, so inbound turns fail at the ACP spawn; the log still shows which route inbound chose.
+
+== 0d3e9c43096 fix(matrix): deliver explicit agent runs to grou | dm.sessionScope=default (per-user)
+
+# explicit delivery to the group room (3 joined members)
+$ openclaw agent --agent main --channel matrix --to !lvBryDRaBzDeXEqVCwTKahMdPUrPr2y-DNZyD8JSYuU --deliver --message PROBE-GROUP-1 explicit delivery
+MOCK-ANSWER-1
+(exit 0)
+
+# alice replies in the group room
+{"room":"group","from":"alice","sent":"PROBE-GROUP-2 reply from alice","ok":true}
+(no bot reply after 60s)
+
+room group (2 messages)
+  14:19:09  bot  "MOCK-ANSWER-1"
+  14:19:10  alice  "PROBE-GROUP-2 reply from alice"
+
+$ openclaw sessions --json  (key, chat type)
+  agent:main:matrix:channel:!lvBryDRaBzDeXEqVCwTKahMdPUrPr2y-DNZyD8JSYuU  group
+
+# model requests (PROBE markers in each request's history)
+14:19:09 model request 1 -> MOCK-ANSWER-1 user turns in history: ["(other)","PROBE-GROUP-1"]
+
+# Gateway log for alice's reply (inbound routes the room to the configured ACP binding, not to the room session the explicit delivery used)
+2026-12-16T23:19:11.127+09:00 [matrix] handler failed: Error: Matrix configured ACP binding is unavailable: Failed to spawn agent command: main. No runnable executable named "main" was found on the ch
+2026-12-16T23:19:12.153+09:00 [matrix] handler failed: Error: Matrix configured ACP binding is unavailable: Failed to spawn agent command: main. No runnable executable named "main" was found on the ch
