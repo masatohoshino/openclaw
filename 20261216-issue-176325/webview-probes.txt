@@ -1,0 +1,28 @@
+Embedded Dashboard WebView, Android 16 emulator (WebView 133), app built from base 92f4be74f00 and from the branch.
+Probes run in the WebView page over DevTools. getUserMedia({audio:true}) unless noted.
+
+== Before (base), microphone permission granted ==
+Gateway page:
+{"origin":"http://127.0.0.1:18960","secure":true,"ua":"Mozilla/5.0 (...) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36","permState":"prompt","before":[{"hasId":false,"hasLabel":false}],"gum":"NotAllowedError: Permission denied","gumMs":2,"after":[{"hasId":false,"hasLabel":false}]}
+Gateway page and a cross-origin iframe (allow=microphone):
+{"iframe":{"origin":"http://127.0.0.1:18963","gum":"NotAllowedError: Permission denied","ms":4},"top":{"origin":"http://127.0.0.1:18960","gum":"NotAllowedError: Permission denied","ms":2}}
+Transcription stream at the Gateway after tapping the composer mic:
+OPEN /listen
+CLOSE frames=0 bytes=0
+
+== After (branch), microphone permission granted ==
+Gateway page:
+{"origin":"http://127.0.0.1:18960","secure":true,"ua":"Mozilla/5.0 (...) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36","permState":"prompt","before":[{"hasId":true,"hasLabel":false},{"hasId":true,"hasLabel":true}],"gum":"ok tracks=1","gumMs":12,"after":[{"hasId":true,"hasLabel":false},{"hasId":true,"hasLabel":true}]}
+Gateway page and a cross-origin iframe (allow=microphone):
+{"iframe":{"origin":"http://127.0.0.1:18963","gum":"NotAllowedError: Permission denied","ms":8},"top":{"origin":"http://127.0.0.1:18960","gum":"ok","ms":15}}
+Transcription stream at the Gateway: dictation started, then Home pressed:
+OPEN /listen
+AUDIO frames=1 bytes=256
+CLOSE frames=24 bytes=92672
+Android audio recording events (dumpsys audio) for the same run:
+12-16 14:34:39:827 rec update src:CAMCORDER not silenced pack:ai.openclaw.app.debug
+12-16 14:34:51:505 rec stop src:CAMCORDER not silenced pack:ai.openclaw.app.debug
+
+== After (branch), microphone permission revoked ==
+Gateway page:
+{"origin":"http://127.0.0.1:18960","secure":true,"ua":"Mozilla/5.0 (...) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36","permState":"prompt","before":[{"hasId":false,"hasLabel":false}],"gum":"NotAllowedError: Permission denied","gumMs":4,"after":[{"hasId":false,"hasLabel":false}]}
