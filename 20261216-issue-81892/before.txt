@@ -1,0 +1,28 @@
+Base openclaw/openclaw 32348c653cf0 (built from source). Matrix room messages as returned by the homeserver's /messages API, oldest first.
+
+== channels.matrix.streaming.mode: off (default) ==
+05:30:50  user  "Which option should I pick?"
+05:30:51  bot   "MOCK-ANSWER-11"
+05:31:02  user  "/reasoning on"
+05:31:02  bot   "⚙️ Reasoning visibility enabled."
+05:31:08  user  "Which option should I pick now?"
+05:31:08  bot   "MOCK-ANSWER-12"
+05:31:20  user  "/reasoning off"
+05:31:20  bot   "⚙️ Reasoning visibility disabled."
+05:31:26  user  "And with reasoning off?"
+05:31:26  bot   "MOCK-ANSWER-13"
+
+== channels.matrix.streaming.mode: partial ==
+05:31:54  user  "Which option should I pick?"
+05:31:56  bot   "MOCK-ANSWER-14"
+05:31:56  bot   (edit) "* MOCK-ANSWER-14"
+05:32:06  user  "/reasoning on"
+05:32:06  bot   "⚙️ Reasoning visibility enabled."
+05:32:12  user  "Which option should I pick now?"
+05:32:12  bot   "MOCK-ANSWER-15"
+05:32:12  bot   (edit) "* MOCK-ANSWER-15"
+05:32:24  user  "/reasoning off"
+05:32:24  bot   "⚙️ Reasoning visibility disabled."
+05:32:30  user  "And with reasoning off?"
+05:32:31  bot   "MOCK-ANSWER-16"
+05:32:31  bot   (edit) "* MOCK-ANSWER-16"
