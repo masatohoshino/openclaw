@@ -1,0 +1,131 @@
+Before: openclaw/openclaw main 64ed4580f04, built from source, isolated Gateway, local tuwunel 1.9.3 homeserver behind a request-logging proxy, mock model.
+Group room: alice, bob, bot joined. DM room: alice and bot (is_direct, m.direct set for both).
+'homeserver requests by the bot during: <step>' lists every non-/sync request the bot's token made while that step ran.
+
+== 64ed4580f04 refactor(test): share the native progress-card G | dm.sessionScope=default (per-user)
+
+# explicit delivery to the group room (3 joined members)
+$ openclaw agent --agent main --channel matrix --to !qk4erBWwVDY1TprKm4I5r3fh8kRMnPDJLlDePNBJZic --deliver --message PROBE-GROUP-1 explicit delivery
+Unable to resolve a session route for channel "matrix"
+(exit 1)
+homeserver requests by the bot during: group-deliver  (joined_members: 0)
+
+# alice replies in the group room
+{"room":"group","from":"alice","sent":"PROBE-GROUP-2 reply from alice","ok":true}
+homeserver requests by the bot during: group-reply  (joined_members: 0)
+  1x GET /_matrix/client/v3/account/whoami
+  2x GET /_matrix/client/v3/rooms/<group>/state/m.room.encryption/
+  1x GET /_matrix/client/v3/rooms/<group>/state/m.room.member/@alice:matrix.test
+  2x GET /_matrix/client/v3/rooms/<group>/state/m.room.name/
+  1x POST /_matrix/client/v3/rooms/<group>/receipt/m.read/<event>
+  1x PUT /_matrix/client/v3/rooms/<group>/send/m.room.message/<txn>
+  2x PUT /_matrix/client/v3/rooms/<group>/typing/@bot:matrix.test
+
+room group (2 messages)
+  12:24:08  alice  "PROBE-GROUP-2 reply from alice"
+  12:24:11  bot  "MOCK-ANSWER-1"
+
+# ordinary outbound send to the group room
+$ openclaw message send --channel matrix --target !qk4erBWwVDY1TprKm4I5r3fh8kRMnPDJLlDePNBJZic --message PROBE-SEND-1 plain send
+✅ Sent via Matrix. Message ID: $Xh7S-hFmOUKyEuSW1eudJiGTzRtt2_Nbj7CWen3eEBk (room !qk4erBWwVDY1TprKm4I5r3fh8kRMnPDJLlDePNBJZic)
+(exit 0)
+homeserver requests by the bot during: msg-send  (joined_members: 0)
+  2x GET /_matrix/client/v3/rooms/<group>/state/m.room.encryption/
+  1x PUT /_matrix/client/v3/rooms/<group>/send/m.room.message/<txn>
+
+# explicit delivery to the DM room id (2 joined members)
+$ openclaw agent --agent main --channel matrix --to !wGBUH-Lt6TZ8hL1XcoHgoWgFqdjrGDy0hqUmYfNEo84 --deliver --message PROBE-DMROOM-1 explicit delivery
+Unable to resolve a session route for channel "matrix"
+(exit 1)
+homeserver requests by the bot during: dmroom-deliver  (joined_members: 0)
+
+# explicit delivery to alice's user id
+$ openclaw agent --agent main --channel matrix --to @alice:matrix.test --deliver --message PROBE-DM-1 explicit delivery
+MOCK-ANSWER-2
+(exit 0)
+homeserver requests by the bot during: dmuser-deliver  (joined_members: 3)
+  1x GET /_matrix/client/v3/joined_rooms
+  1x GET /_matrix/client/v3/rooms/!TczhSfiLEkDKmg2Cz7:matrix.test/joined_members
+  1x GET /_matrix/client/v3/rooms/<dm>/joined_members
+  2x GET /_matrix/client/v3/rooms/<dm>/state/m.room.encryption/
+  1x GET /_matrix/client/v3/rooms/<dm>/state/m.room.member/@bot:matrix.test
+  1x GET /_matrix/client/v3/rooms/<group>/joined_members
+  1x PUT /_matrix/client/v3/rooms/<dm>/send/m.room.message/<txn>
+
+# alice replies in the DM room
+{"room":"dm","from":"alice","sent":"PROBE-DM-2 reply from alice","ok":true}
+homeserver requests by the bot during: dm-reply  (joined_members: 1)
+  1x GET /_matrix/client/v3/rooms/<dm>/joined_members
+  2x GET /_matrix/client/v3/rooms/<dm>/state/m.room.encryption/
+  1x GET /_matrix/client/v3/rooms/<dm>/state/m.room.member/@alice:matrix.test
+  1x POST /_matrix/client/v3/rooms/<dm>/receipt/m.read/<event>
+  1x PUT /_matrix/client/v3/rooms/<dm>/send/m.room.message/<txn>
+  2x PUT /_matrix/client/v3/rooms/<dm>/typing/@bot:matrix.test
+
+room dm (3 messages)
+  12:24:32  bot  "MOCK-ANSWER-2"
+  12:24:35  alice  "PROBE-DM-2 reply from alice"
+  12:24:36  bot  "MOCK-ANSWER-3"
+
+$ openclaw sessions --json  (key, chat type)
+  agent:main:main  direct
+  agent:main:matrix:channel:@alice:matrix.test  group
+  agent:main:matrix:channel:!qk4erBWwVDY1TprKm4I5r3fh8kRMnPDJLlDePNBJZic  group
+
+# model requests (PROBE markers in each request's history)
+12:24:11 model request 1 -> MOCK-ANSWER-1 user turns in history: ["(other)","PROBE-GROUP-2"]
+12:24:31 model request 2 -> MOCK-ANSWER-2 user turns in history: ["(other)","PROBE-DM-1"]
+12:24:36 model request 3 -> MOCK-ANSWER-3 user turns in history: ["(other)","PROBE-DM-1","(other)","PROBE-DM-2"]
+
+
+== 64ed4580f04 refactor(test): share the native progress-card G | dm.sessionScope=default (per-user)
+
+# embedded run without a Gateway (--local) to the group room
+$ openclaw agent --local --agent main --channel matrix --to !qk4erBWwVDY1TprKm4I5r3fh8kRMnPDJLlDePNBJZic --deliver --message PROBE-LOCAL-1 local run
+(node:890746) Warning: Plugin source capture startup cleanup deferred: DoctorSqliteMaintenanceLockUnavailableError: Cannot run plugin source cleanup: failed to acquire gateway state ownership | Directory "<state dir>" is writable by group or others and has no sticky bit. Have its owner run chmod go-w '<state dir>' for a private directory or chmod +t '<state dir>' for a shared temp directory.. Resolve the lock failure and retry.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Unable to resolve a session route for channel "matrix"
+(exit 1)
+homeserver requests by the bot during: local-deliver  (joined_members: 0)
+
+room group (3 messages)
+  12:24:08  alice  "PROBE-GROUP-2 reply from alice"
+  12:24:11  bot  "MOCK-ANSWER-1"
+  12:24:19  bot  "PROBE-SEND-1 plain send"
+
+
+== 64ed4580f04 refactor(test): share the native progress-card G | dm.sessionScope=per-room
+
+# explicit delivery to the DM room id (2 joined members)
+$ openclaw agent --agent main --channel matrix --to !wGBUH-Lt6TZ8hL1XcoHgoWgFqdjrGDy0hqUmYfNEo84 --deliver --message PROBE-DMROOM-1 explicit delivery
+MOCK-ANSWER-4
+(exit 0)
+
+# alice replies in the DM room
+{"room":"dm","from":"alice","sent":"PROBE-DM-2 reply from alice","ok":true}
+
+room dm (6 messages)
+  12:24:32  bot  "MOCK-ANSWER-2"
+  12:24:35  alice  "PROBE-DM-2 reply from alice"
+  12:24:36  bot  "MOCK-ANSWER-3"
+  12:25:36  bot  "MOCK-ANSWER-4"
+  12:25:37  alice  "PROBE-DM-2 reply from alice"
+  12:25:37  bot  "MOCK-ANSWER-5"
+
+# explicit delivery to the group room (3 joined members)
+$ openclaw agent --agent main --channel matrix --to !qk4erBWwVDY1TprKm4I5r3fh8kRMnPDJLlDePNBJZic --deliver --message PROBE-GROUP-1 explicit delivery
+MOCK-ANSWER-6
+(exit 0)
+
+$ openclaw sessions --json  (key, chat type)
+  agent:main:matrix:channel:!qk4erBWwVDY1TprKm4I5r3fh8kRMnPDJLlDePNBJZic  group
+  agent:main:matrix:channel:!wGBUH-Lt6TZ8hL1XcoHgoWgFqdjrGDy0hqUmYfNEo84  group
+
+# model requests (PROBE markers in each request's history)
+12:25:36 model request 4 -> MOCK-ANSWER-4 user turns in history: ["(other)","PROBE-DMROOM-1"]
+12:25:37 model request 5 -> MOCK-ANSWER-5 user turns in history: ["(other)","PROBE-DMROOM-1","(other)","PROBE-DM-2"]
+12:25:40 model request 6 -> MOCK-ANSWER-6 user turns in history: ["(other)","PROBE-GROUP-1"]
+
+# base Gateway log for the agent RPCs above (default config)
+2026-12-16T21:24:05.058+09:00 [ws] ⇄ res ✗ agent 39ms errorCode=INVALID_REQUEST errorMessage=Unable to resolve a session route for channel "matrix" bytes=175 conn=6bcd7bbb…38e3 id=2:2bc72faf-2…6f5f
+2026-12-16T21:24:24.987+09:00 [ws] ⇄ res ✗ agent 6ms errorCode=INVALID_REQUEST errorMessage=Unable to resolve a session route for channel "matrix" bytes=175 conn=051ab37d…aac8 id=2:30a41ff6-7…74da
