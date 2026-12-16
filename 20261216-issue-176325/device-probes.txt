@@ -1,0 +1,35 @@
+Physical phone: Redmi Note 11 (2201117TL), Android 13 (MIUI), Android System WebView 159.0.8154.58.
+App: Play debug build of head 341285b5efd, installed under a temporary application ID suffix (.proof) so the phone's existing OpenClaw build was not touched; uninstalled afterwards. Base build not installed on the phone.
+Gateway: isolated local Gateway built from the branch, reached through adb reverse (origin http://127.0.0.1:18970), paired by setup code. Transcription: Deepgram selected, pointed at a local WebSocket stand-in that decodes the mu-law 8 kHz stream and logs per-frame RMS/peak (linear 16-bit scale). The stand-in does not transcribe.
+No shim: the page has Uint8Array.prototype.toBase64 natively (typeof -> "function" before anything was injected).
+Audio: macOS `say` speech played through the lab USB speakerphone at the capped volume; the room is otherwise quiet. The phone captures as VOICE_COMMUNICATION with echo cancel and noise suppression, so quiet stretches arrive as RMS 0.
+Page probe (DevTools Runtime.evaluate): performance.now() age of the document and the composer text; a reload resets the age.
+
+1. Ordinary session, Microphone granted: tap mic, 5 s quiet, then speech.
+   frames 1-20 RMS 0 (quiet), frames 30-50 RMS 1340-3759 (speech)
+   CLOSE frames=66 bytes=266240 peak=10876 frameRms[min/median/p90/max]=0/839/3305/4002 framesRmsOver300=34
+   AudioService: rec update VOICE_COMMUNICATION pack:ai.openclaw.app.proof; stop -> rec stop, Finalize, CLOSE
+
+2. RECORD_AUDIO revoked (pm revoke, app relaunched): page shows "Microphone access is blocked…"; stream OPEN then CLOSE frames=0 bytes=0.
+
+3. Incognito session (New Incognito session), granted: dictate with speech, stop
+   CLOSE frames=83 bytes=335360 peak=10364 frameRms p90 3294 max 3936 framesRmsOver300=33; rec stop
+   type unsentIncognitoDraft:   {"pageAgeSec":143,"draft":["unsentIncognitoDraft"]}
+   Home, 10 s, reopen:          {"pageAgeSec":181,"draft":["unsentIncognitoDraft"]}   (no reload)
+
+4. Home during live dictation with speech (same Incognito page):
+   speech frames before Home: frameRms 1558, 4034
+   rec stop 15:40:21.096 (phone clock) right after Home; stand-in Finalize 15:40:20.630Z (Gateway host clock; the two clocks are not aligned), CLOSE frames=43 framesRmsOver300=29
+   reopen: "Microphone input stopped…" notice, mic idle, {"pageAgeSec":275,"draft":["unsentIncognitoDraft"]}
+
+5. Microphone again without reload: rec update 15:41:12.968, speech frames RMS 3938; {"pageAgeSec":311,...}
+
+6. Screen off during that live dictation (KEYCODE_SLEEP at 15:42:04.38 phone time, speech playing):
+   rec stop 15:42:04.695; Finalize 15:42:04.247Z; CLOSE frames=103 framesRmsOver300=57
+   screen on again: "Microphone input stopped…", draft kept, {"pageAgeSec":375,...}
+
+7. Native Talk: "Configure a Realtime Talk provider on the Gateway" (no provider): not testable.
+   Voice Wake (app Settings > Voice > Listen for wake words, on-device): Listening; AudioService rec update VOICE_RECOGNITION 16 kHz.
+   Dashboard mic tapped while Voice Wake listens: a second capture VOICE_COMMUNICATION 48 kHz starts; both active, both "silenced:false";
+   Dashboard frames carried speech (CLOSE frames=66 framesRmsOver300=33 max RMS 3903); Voice Wake capture continued (no rec stop).
+   Stopping the Dashboard dictation: rec stop for the Dashboard session only.
