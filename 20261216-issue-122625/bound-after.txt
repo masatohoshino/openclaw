@@ -1,0 +1,59 @@
+After: branch fix/matrix-room-deliver-route e675a9b7478 (upstream main cdf95cd9fff plus this PR), built from source, same local tuwunel setup behind the request-logging proxy, freshly reset homeserver.
+'homeserver requests by the bot during: <step>' lists every non-/sync request the bot's token made while that step ran.
+
+== e675a9b7478 fix(matrix): keep bound Matrix rooms on their bo | dm.sessionScope=default (per-user)
+
+# explicit delivery to the group room (3 joined members)
+$ openclaw agent --agent main --channel matrix --to !TKaMo-MrTQ1NaYWPYbg7OvqH0p2wED_WZ_NwvZsrPXo --deliver --message PROBE-GROUP-1 explicit delivery
+MOCK-ANSWER-6
+(exit 0)
+homeserver requests by the bot during: group-deliver  (joined_members: 0)
+  1x GET /_matrix/client/v3/account/whoami
+  2x GET /_matrix/client/v3/rooms/<group>/state/m.room.encryption/
+  1x PUT /_matrix/client/v3/rooms/<group>/send/m.room.message/<txn>
+
+# alice replies in the group room
+{"room":"group","from":"alice","sent":"PROBE-GROUP-2 reply from alice","ok":true}
+homeserver requests by the bot during: group-reply  (joined_members: 0)
+  2x GET /_matrix/client/v3/rooms/<group>/state/m.room.encryption/
+  1x GET /_matrix/client/v3/rooms/<group>/state/m.room.member/@alice:matrix.test
+  2x GET /_matrix/client/v3/rooms/<group>/state/m.room.name/
+  1x POST /_matrix/client/v3/rooms/<group>/receipt/m.read/<event>
+  1x PUT /_matrix/client/v3/rooms/<group>/send/m.room.message/<txn>
+  2x PUT /_matrix/client/v3/rooms/<group>/typing/@bot:matrix.test
+
+# ordinary outbound send to the group room
+$ openclaw message send --channel matrix --target !TKaMo-MrTQ1NaYWPYbg7OvqH0p2wED_WZ_NwvZsrPXo --message PROBE-SEND-1 plain send
+✅ Sent via Matrix. Message ID: $RUHNxnhIUFSMAhBDbosSzf04nzMDuyj7KsZpYG1FnkI (room !TKaMo-MrTQ1NaYWPYbg7OvqH0p2wED_WZ_NwvZsrPXo)
+(exit 0)
+homeserver requests by the bot during: msg-send  (joined_members: 0)
+  2x GET /_matrix/client/v3/rooms/<group>/state/m.room.encryption/
+  1x PUT /_matrix/client/v3/rooms/<group>/send/m.room.message/<txn>
+
+# explicit delivery to the DM room id (2 joined members)
+$ openclaw agent --agent main --channel matrix --to !UwXWZoUicyVPd_QmBp00q8Os6Acz4-11EbyW96MQBUU --deliver --message PROBE-DMROOM-1 explicit delivery
+Unable to resolve a session route for channel "matrix"
+(exit 1)
+homeserver requests by the bot during: dmroom-deliver  (joined_members: 0)
+
+room group (4 messages)
+  14:39:36  bot  "MOCK-ANSWER-6"
+  14:39:39  alice  "PROBE-GROUP-2 reply from alice"
+  14:39:40  bot  "MOCK-ANSWER-7"
+  14:39:46  bot  "PROBE-SEND-1 plain send"
+
+# model requests (PROBE markers in each request's history)
+14:39:36 model request 6 -> MOCK-ANSWER-6 user turns in history: ["(other)","PROBE-GROUP-1"]
+14:39:40 model request 7 -> MOCK-ANSWER-7 user turns in history: ["(other)","PROBE-GROUP-1","(other)","PROBE-GROUP-2"]
+
+
+# same homeserver, config with the configured ACP binding of the group room (as in bound-before.txt)
+== e675a9b7478 fix(matrix): keep bound Matrix rooms on their bo | dm.sessionScope=default (per-user)
+
+# explicit delivery to the group room (3 joined members)
+$ openclaw agent --agent main --channel matrix --to !TKaMo-MrTQ1NaYWPYbg7OvqH0p2wED_WZ_NwvZsrPXo --deliver --message PROBE-GROUP-1 explicit delivery
+Unable to resolve a session route for channel "matrix"
+(exit 1)
+homeserver requests by the bot during: group-deliver  (joined_members: 0)
+# head Gateway log for that call
+2026-12-16T23:40:32.873+09:00 [ws] ⇄ res ✗ agent 37ms errorCode=INVALID_REQUEST errorMessage=Unable to resolve a session route for channel "matrix" bytes=175 conn=e7833f39…
