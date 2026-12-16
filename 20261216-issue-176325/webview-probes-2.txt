@@ -1,0 +1,17 @@
+Head d1696d815b7 debug APK, emulator phone36 (Android 16, WebView 133), isolated Gateway on loopback, Deepgram stand-in.
+Probe = page script: typeof Uint8Array.prototype.toBase64 (shim injected once over DevTools; survives only if the document is kept), performance.now() age, composer text.
+
+A. Incognito session (bot scenario): grant, dictate, stop, type draft, Home, reopen
+  after typing draft:  {"shimPresent":"function","pageAgeSec":144,"draft":["unsentIncognitoDraft"]}
+  after Home + reopen: {"shimPresent":"function","pageAgeSec":162,"draft":["unsentIncognitoDraft"]}
+  manual stop: audio rec stop 21:34:20.733, stand-in Finalize 12:34:21.225Z, CLOSE 12:34:26.125Z
+
+B. Home during live dictation (Incognito page)
+  dictation start: OPEN 12:35:11.843Z, AudioService rec update 21:35:11.596
+  Home at ~21:35:17: AudioService 'rec stop riid:151' 21:35:17.942; stand-in Finalize 12:35:18.478Z, CLOSE 12:35:23.378Z frames=14
+  after reopen: {"shimPresent":"function","pageAgeSec":200,"draft":["unsentIncognitoDraft"]}  UI: dictation ended, banner 'Microphone input stopped...', mic button idle
+  mic again without reload: OPEN 12:35:41.816Z, rec update 21:35:41.572; page {"shimPresent":"function","pageAgeSec":218,"draft":["unsentIncognitoDraft"]}; stop -> rec stop 21:35:47.998, CLOSE 12:35:53.384Z
+
+C. Ordinary session (Dashboard from chat actions)
+  page: {"shimPresent":"function","pageAgeSec":21,"draft":[]}
+  dictate: rec start 21:37:48.654, OPEN 12:37:48.288Z; stop: rec stop 21:37:59.241, Finalize, CLOSE 12:38:04.618Z frames=22
