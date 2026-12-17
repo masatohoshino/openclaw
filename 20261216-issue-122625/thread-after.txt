@@ -1,0 +1,33 @@
+head: d430cb50e9c
+started: 2026-12-17T01:01:29Z
+config: channels.matrix.threadReplies=off, dm.sessionScope unset (per-user)
+
+### joined members
+joined 3
+
+### alice posts the thread root
+root event: $qGtkJg6liuhCpYedwU6Ud4HrMxafnL4XRoJIYC3Yiz4
+
+### Gateway agent request: channel matrix, to the room id, threadId = root, deliver, no session key
+status: None | sessionKey: None
+{"error": {"type": "gateway_request_error", "code": "INVALID_REQUEST", "message": "Unable to resolve a session route for channel \"matrix\"", "retryable": false}}
+exit: 1
+
+### alice replies inside the thread
+
+### room messages (oldest first)
+msg sender=@alice:matrix.test event=<root> thread=None body=Thread root for the incident (no probe)
+msg sender=@bot:matrix.test event=$xikSfT-9Dao7stDIWf6l_Rj4qV8GqSdiVrp4JMUdrto thread=None body=MOCK-ANSWER-1
+msg sender=@alice:matrix.test event=$2n-gcQjMQRfAf7Hp6LtfvIhJqpb6rB0_f0A-HxnxYKk thread=<root> body=PROBE-REPLY-2: what was the codeword?
+msg sender=@bot:matrix.test event=$hR2S0l6L41t_ZwPYP2UwG2flyexcvtwcwGTGvE9bZIc thread=None body=MOCK-ANSWER-2
+
+### model requests (which probes each request's history holds)
+10:04:40 model request 1 path=/v1/chat/completions probes=- answer=MOCK-ANSWER-1
+10:04:52 model request 2 path=/v1/chat/completions probes=PROBE-REPLY-2 answer=MOCK-ANSWER-2
+
+### Gateway log: agent RPC and Matrix inbound routing lines
+2026-12-17T10:04:46.611+09:00 [ws] ⇄ res ✗ agent 21ms errorCode=INVALID_REQUEST errorMessage=Unable to resolve a session route for channel "matrix" bytes=175 conn=33cf5c10…2824 id=2:58bef998-9…ca92
+
+### sessions
+agent:main:matrix:channel:!e-7w7NxMN2UUOsarrayDbw3CVACQLiL2IjxYWL596fg
+finished: 2026-12-17T01:05:09Z
