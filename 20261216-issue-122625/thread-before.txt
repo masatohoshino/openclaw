@@ -1,0 +1,36 @@
+head: 4f5b8468e54
+started: 2026-12-17T00:57:46Z
+config: channels.matrix.threadReplies=off, dm.sessionScope unset (per-user)
+
+### joined members
+joined 3
+
+### alice posts the thread root
+root event: $fBrcZPDjGT5AaigPRWmKA2P9zh9cDGTfD1XXxGxRjsk
+
+### Gateway agent request: channel matrix, to the room id, threadId = root, deliver, no session key
+status: ok | sessionKey: None
+{"status": "ok", "summary": "completed"}
+exit: 0
+
+### alice replies inside the thread
+
+### room messages (oldest first)
+msg sender=@alice:matrix.test event=<root> thread=None body=Thread root for the incident (no probe)
+msg sender=@bot:matrix.test event=$vE73RMvhZ0pBiQUKhEc8gCYcrEteJhRGGIoRmMeO0Ug thread=None body=MOCK-ANSWER-1
+msg sender=@bot:matrix.test event=$AbX42oYyDDSyGoLRfnchHVtik5Qd3HtjQr52Zbnz86U thread=<root> body=MOCK-ANSWER-2
+msg sender=@alice:matrix.test event=$e6bFZAtJCsfZAstEUDP9gFbO5bvszYCtnQsj7Xv4MjI thread=<root> body=PROBE-REPLY-2: what was the codeword?
+msg sender=@bot:matrix.test event=$vDGsRdPBvxcUWN1KQN2rrO7JACG198Vv26QQO8HrIhs thread=None body=MOCK-ANSWER-3
+
+### model requests (which probes each request's history holds)
+10:00:56 model request 1 path=/v1/chat/completions probes=- answer=MOCK-ANSWER-1
+10:01:03 model request 2 path=/v1/chat/completions probes=PROBE-DELIVER-1 answer=MOCK-ANSWER-2
+10:01:10 model request 3 path=/v1/chat/completions probes=PROBE-REPLY-2 answer=MOCK-ANSWER-3
+
+### Gateway log: agent RPC and Matrix inbound routing lines
+2026-12-17T10:01:04.004+09:00 [agents/agent-command] [agent] run rig876-before ended with stopReason=stop
+
+### sessions
+agent:main:matrix:channel:!iFdIFOrX6opAeC8e9M0Wm_nzdTSU54aOiCtMEk2Eq5c
+agent:main:matrix:channel:!iFdIFOrX6opAeC8e9M0Wm_nzdTSU54aOiCtMEk2Eq5c:thread:$fBrcZPDjGT5AaigPRWmKA2P9zh9cDGTfD1XXxGxRjsk
+finished: 2026-12-17T01:01:26Z
