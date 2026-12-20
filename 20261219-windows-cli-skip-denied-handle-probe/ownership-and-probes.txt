@@ -1,0 +1,32 @@
+Ownership checks: the built inspectStaleLockOwner of each build, called with the S4U Gateway's PID (recorded start = observed, and 60 s earlier), a SYSTEM service's PID (spoolsv) and an absent PID. For the SYSTEM service and the absent PID the recorded start time is a made-up value (1700000000000), so the SYSTEM case shows that the observed start time of another account's process was read (through CIM from the non-elevated token, by the native reader from the elevated one), not a separate refusal path.
+
+elevated=False session=3
+build base (stale-lock-file-CZXrum-N.mjs, pid-alive-DsOMBo9W.mjs); gateway pid 12248 start 1797703088714; other-account pid 3320 start 1797349087893
+live owner (recorded = observed): null (1197 ms)
+same PID, different start time (reuse): {"reason":"owner-starttime-changed","pid":12248,"recordedStarttime":1797703028714,"observedStarttime":1797703088714} (1211 ms)
+PID of another account (SYSTEM): {"reason":"owner-starttime-changed","pid":3320,"recordedStarttime":1700000000000,"observedStarttime":1797349087893} (1206 ms)
+PID that does not exist: {"reason":"owner-process-exited","pid":999996,"recordedStarttime":1700000000000,"observedStarttime":null} (0 ms)
+build branch (stale-lock-file-DY4yaHzx.mjs, pid-alive-F8k6gyDq.mjs); gateway pid 12248 start 1797703088714; other-account pid 3320 start 1797349087893
+live owner (recorded = observed): null (779 ms)
+same PID, different start time (reuse): {"reason":"owner-starttime-changed","pid":12248,"recordedStarttime":1797703028714,"observedStarttime":1797703088714} (801 ms)
+PID of another account (SYSTEM): {"reason":"owner-starttime-changed","pid":3320,"recordedStarttime":1700000000000,"observedStarttime":1797349087893} (805 ms)
+PID that does not exist: {"reason":"owner-process-exited","pid":999996,"recordedStarttime":1700000000000,"observedStarttime":null} (0 ms)
+
+elevated=True session=0
+build base (stale-lock-file-CZXrum-N.mjs, pid-alive-DsOMBo9W.mjs); gateway pid 12248 start 1797703088714; other-account pid 3320 start 1797349087893
+live owner (recorded = observed): null (1 ms)
+same PID, different start time (reuse): {"reason":"owner-starttime-changed","pid":12248,"recordedStarttime":1797703028714,"observedStarttime":1797703088714} (0 ms)
+PID of another account (SYSTEM): {"reason":"owner-starttime-changed","pid":3320,"recordedStarttime":1700000000000,"observedStarttime":1797349087893} (0 ms)
+PID that does not exist: {"reason":"owner-process-exited","pid":999996,"recordedStarttime":1700000000000,"observedStarttime":null} (0 ms)
+build branch (stale-lock-file-DY4yaHzx.mjs, pid-alive-F8k6gyDq.mjs); gateway pid 12248 start 1797703088714; other-account pid 3320 start 1797349087893
+live owner (recorded = observed): null (0 ms)
+same PID, different start time (reuse): {"reason":"owner-starttime-changed","pid":12248,"recordedStarttime":1797703028714,"observedStarttime":1797703088714} (0 ms)
+PID of another account (SYSTEM): {"reason":"owner-starttime-changed","pid":3320,"recordedStarttime":1700000000000,"observedStarttime":1797349087893} (0 ms)
+PID that does not exist: {"reason":"owner-process-exited","pid":999996,"recordedStarttime":1700000000000,"observedStarttime":null} (0 ms)
+
+Process scan: for every PID, the native identity reader of @openclaw/proc-safe; for each PID it refused with access-denied, [System.Diagnostics.Process]::GetProcessById(pid).StartTime in Windows PowerShell. PIDs 0 and 4 (System Idle Process and System) are skipped, so processes= counts two more than the four result counts.
+
+elevated=False session=3
+processes=202 native-ok=42 native-gone=0 native-other=0 native-access-denied=158 of-which-.NET-handle-ok=0
+elevated=True session=0
+processes=198 native-ok=196 native-gone=0 native-other=0 native-access-denied=0 of-which-.NET-handle-ok=0
