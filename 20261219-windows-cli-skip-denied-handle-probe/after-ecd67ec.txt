@@ -1,0 +1,15 @@
+After: this branch at ecd67ec (the handle probe runs last after a native access-denied), built and installed with npm
+Windows 11 build 26300, Node 26.14.0, wmic.exe not present. Gateway: openclaw --profile proof gateway install (Scheduled Task, S4U, RunLevel Limited, session 0, port 18899), same build as the CLI.
+Each command was run once to warm up, then 3 timed runs; one more run with a recording preload (child processes and native calls, no behavior change) gave the counts.
+
+== OpenClaw 2026.12.15 (ecd67ec), non-elevated token (Interactive task, RunLevel Limited, the user's signed-in session)
+$ openclaw --profile proof status   x3, exit 0: 92.2 s, 95.1 s, 95.2 s   median 95.1 s
+$ openclaw --profile proof config get gateway.port   x3, exit 0: 17.3 s, 15.6 s, 15.7 s   median 15.7 s
+  counted run of status (97.2 s): Gateway start-time reads that fell back to subprocesses=79; GetProcessById PowerShell=0; wmic.exe=79; CIM PowerShell=79 (exit 0: 78, timed out or failed: 1); their durations summed 65.7 s (main thread, worker threads and child processes; they run partly in parallel, so the sum is more than the wall time they cover); native identity calls=231 (access-denied 231)
+  counted run of config (15.7 s): Gateway start-time reads that fell back to subprocesses=8; GetProcessById PowerShell=0; wmic.exe=8; CIM PowerShell=8 (exit 0: 8, timed out or failed: 0); their durations summed 6.6 s (main thread, worker threads and child processes; they run partly in parallel, so the sum is more than the wall time they cover); native identity calls=22 (access-denied 22)
+
+== OpenClaw 2026.12.15 (ecd67ec), elevated token (session 0)
+$ openclaw --profile proof status   x3, exit 0: 31.4 s, 30.3 s, 31.5 s   median 31.4 s
+$ openclaw --profile proof config get gateway.port   x3, exit 0: 7.6 s, 8.6 s, 8.2 s   median 8.2 s
+  counted run of status (31.6 s): Gateway start-time reads that fell back to subprocesses=0; GetProcessById PowerShell=0; wmic.exe=0; CIM PowerShell=0; their durations summed 0.0 s; native identity calls=231 (access-denied 0)
+  counted run of config (8.7 s): Gateway start-time reads that fell back to subprocesses=0; GetProcessById PowerShell=0; wmic.exe=0; CIM PowerShell=0; their durations summed 0.0 s; native identity calls=22 (access-denied 0)
