@@ -1,0 +1,30 @@
+Privileged handle fallback after a native access-denied, on the same machine.
+Target: a PowerShell process started for this check that replaced its own DACL with one ACE (Everyone may only terminate and synchronize), so a caller needs SeDebugPrivilege enabled to query it.
+First block: an Interactive, RunLevel Highest task of the same user in the user's signed-in session. Its token held SeDebugPrivilege enabled at start; the script disabled it in its own token (held but disabled, the state the review describes) before starting the target and the readers, which inherit that state (the script's own line below says "as in an elevated terminal"; that is the review's premise, not checked here beyond this token). The native reader of @openclaw/proc-safe is then refused, while the handle probe in Windows PowerShell reads the target because .NET enables the privilege.
+Each build's getFileLockProcessStartTime (default 10 s deadline) was called twice: with the probes as they are (WMI works on this machine, WMIC is absent), and with the CIM probe's result replaced by a failure (a wrapper around child_process.spawnSync in the calling script returns exit 1 with no output and does not start that PowerShell), to show the order when CIM gives nothing. Nothing else is changed.
+Second block, for comparison: the elevated ssh session, where SeDebugPrivilege is enabled, so the native reader is not refused.
+
+token: elevated=True session=3 SeDebugPrivilege=held, enabled
+SeDebugPrivilege disabled in this process's own token before starting the processes below (AdjustTokenPrivileges ok=True): now held, disabled; child processes inherit this state, as in an elevated terminal
+locked target: a PowerShell process started here that replaced its own DACL with one ACE (Everyone: terminate and synchronize only); pid 15988, SetSecurityInfo result 0, CIM CreationDate 2026-12-20T02:46:29.1003540Z
+S4U proof Gateway pid 10976
+  build base, probes as they are, locked target: native refused (access-denied); start time read 2026-12-20T02:46:29.100Z in 539 ms; probes: handle PowerShell exit 0 532 ms
+  build base, probes as they are, S4U proof Gateway: native ok 2026-12-20T02:30:37.334Z; start time read 2026-12-20T02:30:37.334Z in 0 ms; probes: none
+  build base, CIM result replaced with a failure, locked target: native refused (access-denied); start time read 2026-12-20T02:46:29.100Z in 555 ms; probes: handle PowerShell exit 0 540 ms
+  build base, CIM result replaced with a failure, S4U proof Gateway: native ok 2026-12-20T02:30:37.334Z; start time read 2026-12-20T02:30:37.334Z in 0 ms; probes: none
+  build branch, probes as they are, locked target: native refused (access-denied); start time read 2026-12-20T02:46:29.100Z in 854 ms; probes: wmic.exe ENOENT 2 ms, CIM PowerShell exit 0 846 ms
+  build branch, probes as they are, S4U proof Gateway: native ok 2026-12-20T02:30:37.334Z; start time read 2026-12-20T02:30:37.334Z in 0 ms; probes: none
+  build branch, CIM result replaced with a failure, locked target: native refused (access-denied); start time read 2026-12-20T02:46:29.100Z in 688 ms; probes: wmic.exe ENOENT 4 ms, CIM PowerShell (not run: result replaced with exit 1, no output), handle PowerShell exit 0 672 ms
+  build branch, CIM result replaced with a failure, S4U proof Gateway: native ok 2026-12-20T02:30:37.334Z; start time read 2026-12-20T02:30:37.334Z in 0 ms; probes: none
+
+token: elevated=True session=0 SeDebugPrivilege=held, enabled
+locked target: a PowerShell process started here that replaced its own DACL with one ACE (Everyone: terminate and synchronize only); pid 10172, SetSecurityInfo result 0, CIM CreationDate 2026-12-20T02:47:07.7741410Z
+S4U proof Gateway pid 10976
+  build base, probes as they are, locked target: native ok 2026-12-20T02:47:07.774Z; start time read 2026-12-20T02:47:07.774Z in 5 ms; probes: none
+  build base, probes as they are, S4U proof Gateway: native ok 2026-12-20T02:30:37.334Z; start time read 2026-12-20T02:30:37.334Z in 0 ms; probes: none
+  build base, CIM result replaced with a failure, locked target: native ok 2026-12-20T02:47:07.774Z; start time read 2026-12-20T02:47:07.774Z in 5 ms; probes: none
+  build base, CIM result replaced with a failure, S4U proof Gateway: native ok 2026-12-20T02:30:37.334Z; start time read 2026-12-20T02:30:37.334Z in 0 ms; probes: none
+  build branch, probes as they are, locked target: native ok 2026-12-20T02:47:07.774Z; start time read 2026-12-20T02:47:07.774Z in 3 ms; probes: none
+  build branch, probes as they are, S4U proof Gateway: native ok 2026-12-20T02:30:37.334Z; start time read 2026-12-20T02:30:37.334Z in 0 ms; probes: none
+  build branch, CIM result replaced with a failure, locked target: native ok 2026-12-20T02:47:07.774Z; start time read 2026-12-20T02:47:07.774Z in 3 ms; probes: none
+  build branch, CIM result replaced with a failure, S4U proof Gateway: native ok 2026-12-20T02:30:37.334Z; start time read 2026-12-20T02:30:37.334Z in 0 ms; probes: none
