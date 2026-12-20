@@ -1,0 +1,25 @@
+Ownership checks at 11e4394: the built inspectStaleLockOwner of the base (4b5b88f) and of this branch (11e4394), called with the S4U Gateway's PID (recorded start = observed, and 60 s earlier), a SYSTEM service's PID (spoolsv) and an absent PID. For the SYSTEM service and the absent PID the recorded start time is a made-up value (1700000000000), so the SYSTEM case shows that the observed start time of another account's process was read, not a separate refusal path.
+
+elevated=False session=3
+build base (stale-lock-file-CZXrum-N.mjs, pid-alive-DsOMBo9W.mjs); gateway pid 816 start 1797740153444; other-account pid 3320 start 1797349087893
+live owner (recorded = observed): null (1264 ms)
+same PID, different start time (reuse): {"reason":"owner-starttime-changed","pid":816,"recordedStarttime":1797740093444,"observedStarttime":1797740153444} (1439 ms)
+PID of another account (SYSTEM): {"reason":"owner-starttime-changed","pid":3320,"recordedStarttime":1700000000000,"observedStarttime":1797349087893} (1411 ms)
+PID that does not exist: {"reason":"owner-process-exited","pid":999996,"recordedStarttime":1700000000000,"observedStarttime":null} (0 ms)
+build branch (stale-lock-file-DNkOLlQl.mjs, pid-alive-CCajTqW6.mjs); gateway pid 816 start 1797740153444; other-account pid 3320 start 1797349087893
+live owner (recorded = observed): null (777 ms)
+same PID, different start time (reuse): {"reason":"owner-starttime-changed","pid":816,"recordedStarttime":1797740093444,"observedStarttime":1797740153444} (765 ms)
+PID of another account (SYSTEM): {"reason":"owner-starttime-changed","pid":3320,"recordedStarttime":1700000000000,"observedStarttime":1797349087893} (769 ms)
+PID that does not exist: {"reason":"owner-process-exited","pid":999996,"recordedStarttime":1700000000000,"observedStarttime":null} (0 ms)
+
+elevated=True session=0
+build base (stale-lock-file-CZXrum-N.mjs, pid-alive-DsOMBo9W.mjs); gateway pid 816 start 1797740153444; other-account pid 3320 start 1797349087893
+live owner (recorded = observed): null (0 ms)
+same PID, different start time (reuse): {"reason":"owner-starttime-changed","pid":816,"recordedStarttime":1797740093444,"observedStarttime":1797740153444} (0 ms)
+PID of another account (SYSTEM): {"reason":"owner-starttime-changed","pid":3320,"recordedStarttime":1700000000000,"observedStarttime":1797349087893} (0 ms)
+PID that does not exist: {"reason":"owner-process-exited","pid":999996,"recordedStarttime":1700000000000,"observedStarttime":null} (0 ms)
+build branch (stale-lock-file-DNkOLlQl.mjs, pid-alive-CCajTqW6.mjs); gateway pid 816 start 1797740153444; other-account pid 3320 start 1797349087893
+live owner (recorded = observed): null (0 ms)
+same PID, different start time (reuse): {"reason":"owner-starttime-changed","pid":816,"recordedStarttime":1797740093444,"observedStarttime":1797740153444} (0 ms)
+PID of another account (SYSTEM): {"reason":"owner-starttime-changed","pid":3320,"recordedStarttime":1700000000000,"observedStarttime":1797349087893} (0 ms)
+PID that does not exist: {"reason":"owner-process-exited","pid":999996,"recordedStarttime":1700000000000,"observedStarttime":null} (0 ms)
