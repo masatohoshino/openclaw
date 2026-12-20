@@ -1,0 +1,17 @@
+After: this branch at 11e4394 (after a native access-denied the handle probe runs last only when the caller's deadline leaves it its full 5 s), built and installed with npm
+Windows 11 build 26300, Node 26.14.0, wmic.exe not present. Gateway: openclaw --profile proof gateway install (Scheduled Task, S4U, RunLevel Limited, session 0, port 18899), same build as the CLI.
+Each command was run once to warm up, then 3 timed runs; one more run with a recording preload (child processes, native calls and the timeout passed to each child, no behavior change) gave the counts.
+
+== OpenClaw 2026.12.15 (11e4394), non-elevated token (Interactive task, RunLevel Limited, the user's signed-in session)
+$ openclaw --profile proof status   x3, exit 0: 91.8 s, 92.0 s, 91.7 s   median 91.8 s
+$ openclaw --profile proof config get gateway.port   x3, exit 0: 18.4 s, 14.0 s, 14.9 s   median 14.9 s
+  counted run of status (95.2 s): Gateway start-time reads that fell back to subprocesses=79; GetProcessById PowerShell=1; wmic.exe=79; CIM PowerShell=79 (exit 0: 78, timed out or failed: 1); their durations summed 63.7 s (main thread, worker threads and child processes; they run partly in parallel, so the sum is more than the wall time they cover); native identity calls=231 (access-denied 231)
+  order of those reads: 78 asked WMIC, then CIM, with the handle probe last (default 10 s deadline; WMIC timeout 4995-5000 ms, CIM timeout 4987-4998 ms, both inside the 5 s before the reserve; answered by CIM: 78; handle probe run after CIM: 0); 1 kept the base order, handle probe first (shorter deadline, handle timeout 999 ms; caller: resolveGatewayOwnerStatusSync x1; probes: handle exit 1 647 ms, wmic ENOENT 1 ms, CIM ETIMEDOUT 374 ms)
+  counted run of config (15.4 s): Gateway start-time reads that fell back to subprocesses=8; GetProcessById PowerShell=0; wmic.exe=8; CIM PowerShell=8 (exit 0: 8, timed out or failed: 0); their durations summed 6.3 s (main thread, worker threads and child processes; they run partly in parallel, so the sum is more than the wall time they cover); native identity calls=22 (access-denied 22)
+  order of those reads: 8 asked WMIC, then CIM, with the handle probe last (default 10 s deadline; WMIC timeout 4997-5000 ms, CIM timeout 4973-4998 ms, both inside the 5 s before the reserve; answered by CIM: 8; handle probe run after CIM: 0)
+
+== OpenClaw 2026.12.15 (11e4394), elevated token (session 0)
+$ openclaw --profile proof status   x3, exit 0: 31.1 s, 31.0 s, 30.4 s   median 31.0 s
+$ openclaw --profile proof config get gateway.port   x3, exit 0: 8.5 s, 7.8 s, 8.5 s   median 8.5 s
+  counted run of status (31.1 s): Gateway start-time reads that fell back to subprocesses=0; GetProcessById PowerShell=0; wmic.exe=0; CIM PowerShell=0; their durations summed 0.0 s; native identity calls=231 (access-denied 0)
+  counted run of config (8.4 s): Gateway start-time reads that fell back to subprocesses=0; GetProcessById PowerShell=0; wmic.exe=0; CIM PowerShell=0; their durations summed 0.0 s; native identity calls=22 (access-denied 0)
