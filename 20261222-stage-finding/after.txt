@@ -1,0 +1,70 @@
+After: OpenClaw built from this branch cfff10f9f2e3
+Debian 12.15 container with systemd, Node v24.24.0, plugins acpx, codex and discord.
+
+== 1. The leftover: openclaw update (2026.12.16 to 2026.12.17), then openclaw gateway restart while the new Gateway updates the plugins
+
+10:33:09 update exit=0 OpenClaw 2026.12.17 (db01929)
+10:33:13 gateway restart
+Restarted systemd service: openclaw-gateway.service
+Dec 22 10:33:15 systemd[58]: openclaw-gateway.service: Killing process 4070 (npm install) with signal SIGKILL.
+10:33:30 left:
+309M	~/.openclaw/extensions/.openclaw-install-stage-k46eKE
+
+== 2. openclaw update --tag <package built from this branch cfff10f9f2e3>, leftover dated back two days, Gateway restarted
+
+$ openclaw --version
+OpenClaw 2026.12.17 (cfff10f)
+node v24.24.0, Debian 12.15
+
+Before the Gateway starts:
+  309M  2026-12-20 10:35  .openclaw-install-stage-k46eKE
+  852M  2026-12-22 10:28  acpx
+  446M  2026-12-22 10:30  codex
+   48M  2026-12-22 10:29  discord
+extensions total: 1654 MB
+
+Gateway started and ready 10:35:54
+looked again 10:38:55
+2026-12-22T10:35:58.053+00:00 [state/lease] Waiting for plugin lifecycle lease core:plugin-lifecycle/global held by plugins.lifecycle.lease:4d1f8404-2c57-4127-b3ea-5b7dc71256c9; current lease expires at 2026-12-22T10:38:09.506Z.
+2026-12-22T10:38:54.576+00:00 [gateway] cleaned 1 unfinished plugin install(s)
+
+After:
+  4.0K  2026-12-22 10:38  .openclaw-install-backups
+  852M  2026-12-22 10:38  acpx
+  446M  2026-12-22 10:38  codex
+   48M  2026-12-22 10:29  discord
+extensions total: 1345 MB
+
+acpx 2026.12.17 enabled=true status=loaded
+codex 2026.12.17 enabled=true status=loaded
+discord 2026.12.16 enabled=true status=loaded
+GET /readyz: {"ready":true, ...}
+
+== 3. Same container: two plugin installs killed during npm install, the first one dated back two days, Gateway started
+
+10:39:05 killed install of whatsapp during npm install
+10:44:07 killed install of matrix during npm install
+
+Before the Gateway starts:
+   29M  2026-12-22 10:44  .openclaw-install-stage-6ruu8u
+   29M  2026-12-20 10:44  .openclaw-install-stage-FE6Rgv
+  852M  2026-12-22 10:38  acpx
+  446M  2026-12-22 10:38  codex
+   48M  2026-12-22 10:29  discord
+
+Gateway ready 10:44:18
+looked again 10:48:59
+2026-12-22T10:44:47.933+00:00 [state/lease] Waiting for plugin lifecycle lease core:plugin-lifecycle/global held by plugins.lifecycle.lease:943a776a-1bed-429e-8e27-4ff1c2131456; current lease expires at 2026-12-22T10:48:58.860Z.
+2026-12-22T10:48:58.961+00:00 [gateway] cleaned 1 unfinished plugin install(s)
+
+After:
+   29M  2026-12-22 10:44  .openclaw-install-stage-6ruu8u
+  852M  2026-12-22 10:38  acpx
+  446M  2026-12-22 10:38  codex
+   48M  2026-12-22 10:29  discord
+acpx 2026.12.17 status=loaded
+codex 2026.12.17 status=loaded
+discord 2026.12.16 status=loaded
+
+discord is still 2026.12.16: it has had no install record since the setup with 2026.12.16, before this build was installed.
+Left out of this capture: one log line about other plugin work.
