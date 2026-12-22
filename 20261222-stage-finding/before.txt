@@ -1,0 +1,44 @@
+Before: OpenClaw built from upstream main 6116e7f22b39
+Debian 12.15 container with systemd, Node v24.24.0, plugins acpx, codex and discord.
+
+== 1. The leftover: openclaw update (2026.12.16 to 2026.12.17), then openclaw gateway restart while the new Gateway updates the plugins
+
+10:33:06 update exit=0 OpenClaw 2026.12.17 (db01929)
+10:33:10 gateway restart
+Restarted systemd service: openclaw-gateway.service
+Dec 22 10:33:12 systemd[58]: openclaw-gateway.service: Killing process 3433 (npm install) with signal SIGKILL.
+10:33:26 left:
+348M	~/.openclaw/extensions/.openclaw-install-stage-9v3NaZ
+
+== 2. openclaw update --tag <package built from upstream main 6116e7f22b39>, leftover dated back two days, Gateway restarted
+
+$ openclaw --version
+OpenClaw 2026.12.17 (6116e7f)
+node v24.24.0, Debian 12.15
+
+Before the Gateway starts:
+  348M  2026-12-20 10:35  .openclaw-install-stage-9v3NaZ
+  852M  2026-12-22 10:30  acpx
+  446M  2026-12-22 10:28  codex
+   48M  2026-12-22 10:29  discord
+extensions total: 1693 MB
+
+Gateway started and ready 10:35:50
+looked again 10:42:51
+2026-12-22T10:35:53.522+00:00 [state/lease] Waiting for plugin lifecycle lease core:plugin-lifecycle/global held by plugins.lifecycle.lease:bc1a2203-4745-49cb-a7c4-cab04e493cfa; current lease expires at 2026-12-22T10:38:06.239Z.
+
+After:
+  4.0K  2026-12-22 10:38  .openclaw-install-backups
+  348M  2026-12-20 10:35  .openclaw-install-stage-9v3NaZ
+  852M  2026-12-22 10:38  acpx
+  446M  2026-12-22 10:28  codex
+   48M  2026-12-22 10:38  discord
+extensions total: 1693 MB
+
+acpx 2026.12.17 enabled=true status=loaded
+discord 2026.12.17 enabled=true status=loaded
+codex 2026.12.16 enabled=true status=loaded
+GET /readyz: {"ready":true, ...}
+
+codex is still 2026.12.16: it has had no install record since the setup with 2026.12.16, before this build was installed.
+Left out of this capture: one log line about other plugin work.
