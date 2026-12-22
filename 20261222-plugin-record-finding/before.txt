@@ -1,0 +1,72 @@
+BEFORE: main at 2a59a4991c0
+Debian 12 container with systemd, Node 24.24.0, OpenClaw 2026.12.17 built and packed from commit 2a59a4991c0.
+Same script in every run: onboard, install the Discord plugin at once, restart the Gateway, update to the published 2026.12.18.
+"install record" is what `openclaw plugins inspect discord --json` reports. Times are UTC. Three separate containers.
+
+--- run 1 of 3
+23:17:04 $ openclaw --version
+OpenClaw 2026.12.17 (2a59a49)
+23:17:04 $ openclaw onboard --non-interactive ... --install-daemon
+23:17:31 onboarding finished, exit 0
+23:17:31 $ openclaw plugins install @openclaw/discord
+Installed plugin: discord
+Applied in Gateway generation 3.
+23:18:11 after install: plugin on disk 2026.12.17, install record null
+23:18:12 $ openclaw gateway restart
+23:18:46 after restart: plugin on disk 2026.12.17, install record null
+23:18:46 $ openclaw update
+✅ OpenClaw updated to 2026.12.18.
+lines of the update output that name the plugin: 0
+OpenClaw 2026.12.18 (1cb8445)
+23:20:31 after update: plugin on disk 2026.12.17, install record null
+Gateway log lines: 2 [plugins] OpenClaw can't verify where this plugin came from
+
+--- run 2 of 3
+23:17:03 $ openclaw --version
+OpenClaw 2026.12.17 (2a59a49)
+23:17:03 $ openclaw onboard --non-interactive ... --install-daemon
+23:17:24 onboarding finished, exit 0
+23:17:24 $ openclaw plugins install @openclaw/discord
+Installed plugin: discord
+Applied in Gateway generation 3.
+23:18:07 after install: plugin on disk 2026.12.17, install record null
+23:18:07 $ openclaw gateway restart
+23:18:41 after restart: plugin on disk 2026.12.17, install record null
+23:18:41 $ openclaw update
+✅ OpenClaw updated to 2026.12.18.
+lines of the update output that name the plugin: 0
+OpenClaw 2026.12.18 (1cb8445)
+23:20:38 after update: plugin on disk 2026.12.17, install record null
+Gateway log lines: 2 [plugins] OpenClaw can't verify where this plugin came from
+
+--- run 3 of 3
+23:17:00 $ openclaw --version
+OpenClaw 2026.12.17 (2a59a49)
+23:17:00 $ openclaw onboard --non-interactive ... --install-daemon
+23:17:24 onboarding finished, exit 0
+23:17:24 $ openclaw plugins install @openclaw/discord
+Installed plugin: discord
+Applied in Gateway generation 3.
+23:18:07 after install: plugin on disk 2026.12.17, install record null
+23:18:07 $ openclaw gateway restart
+23:18:40 after restart: plugin on disk 2026.12.17, install record null
+23:18:40 $ openclaw update
+✅ OpenClaw updated to 2026.12.18.
+lines of the update output that name the plugin: 0
+OpenClaw 2026.12.18 (1cb8445)
+23:20:30 after update: plugin on disk 2026.12.17, install record null
+Gateway log lines: 2 [plugins] OpenClaw can't verify where this plugin came from
+
+--- after an ordinary restart: wait until the Gateway logs ready, install a small local plugin at once (12 runs in 4 containers)
+  install started right after ready, took 5.4 s, record: none
+  install started right after ready, took 9.0 s, record: archive@1.0.0
+  install started right after ready, took 4.7 s, record: none
+  install started right after ready, took 6.8 s, record: archive@1.0.0
+  install started right after ready, took 6.3 s, record: none
+  install started right after ready, took 5.7 s, record: archive@1.0.0
+  install started right after ready, took 5.5 s, record: archive@1.0.0
+  install started right after ready, took 5.4 s, record: archive@1.0.0
+  install started right after ready, took 3.8 s, record: none
+  install started right after ready, took 3.9 s, record: none
+  install started right after ready, took 4.2 s, record: none
+  install started right after ready, took 4.1 s, record: none
