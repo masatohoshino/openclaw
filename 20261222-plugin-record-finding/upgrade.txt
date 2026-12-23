@@ -1,0 +1,90 @@
+UPGRADE: published 2026.12.18 to this PR at 9004cc4482e (run with this PR only; before.txt and after.txt compare it with the base)
+
+Package under test
+Tested commit: 9004cc4482e75acb05381ab444009aa7c468b223, with only its version number changed.
+The branch is 2026.12.17, so a package built from it as it is would be a downgrade from 2026.12.18. On top of the tested commit I ran
+  pnpm release:version --version 2026.12.19 --write
+  pnpm plugins:sync
+and committed the result locally, because the lane refuses uncommitted changes. That commit, 89bd81dc84a, is not pushed. Its parent is 9004cc4482e. It changes version numbers in 191 files and adds one generated changelog entry ("Version alignment with core OpenClaw release numbers."). No source logic differs.
+Build: 2026.12.19-89bd81dc84a3-2026-12-23T01-48-14.272Z
+sha256 of the package: 9d673cb6c735ccde713bb4fe45e92ced677ca0a10bd9d17b9d3cb70002ed2b1b
+Both parts below use this one package. Times are UTC, 2026-12-23. Home folders are shown as ~.
+
+=== Part 1: pnpm test:docker:update-restart-auth, exit 0
+Upgrade survivor Docker E2E passed baseline=openclaw@2026.12.18 scenario=base candidate=2026.12.19 updateRestartMode=auto-auth
+Service manager in this lane: the lane's own systemctl stand-in. Part 2 uses real systemd. Model provider: the lane's mock.
+published baseline: openclaw@2026.12.18
+candidate build commit, in the package and as installed: 89bd81dc84a35ffc2ee0c509e6ed6cd15d7c7e86
+update run: 2026.12.18 -> 2026.12.19, succeeded
+update steps: requested completed, staging completed, prepare:pack completed, prepare:install completed, validating completed, candidate-release-check completed, service-definition completed, activating completed, notice:activating skipped, restarting completed
+service definition (sha256 of the unit) at the lane's service start: before ae892379ee0e, after ae892379ee0e
+Gateway after the update: responding, 2026.12.19, build 2026.12.19-89bd81dc84a3-2026-12-23T01-48-14.272Z
+checked by the updater: versionMatch true, coreReady true
+trial: committed, attempts 1, outcome succeeded
+plugin maintenance after ready: completed, 01:53:20 to 01:54:08
+second update, from the candidate to the lane's next-version fixture: 2026.12.19 -> 2026.12.20-first-hop.0, succeeded; plugin maintenance completed, 01:56:16 to 01:57:10
+lane checks on seeded state: assert-baseline passed, assert-survival passed, assert-automatic-migration passed, await-recovery-plugin-maintenance passed
+
+=== Part 2: Debian 12 with a real systemd user service, three fresh containers
+Published 2026.12.18 from npm, onboard, the Discord plugin from ClawHub 15 s after onboarding (to stay clear of this bug in the published version), then `openclaw update --tag <package>`.
+As soon as the updated Gateway logs ready, a second plugin (upprobe, a small local package) is installed.
+The Discord plugin stays on 2026.12.18 because ClawHub has no newer release of it.
+The source of both versions declares state schema 42 and agent schema 48. The state schema was read from the database before and after each update.
+
+--- run 1 of 3
+01:51:27 OpenClaw 2026.12.18 (1cb8445)
+01:51:39 onboarding finished, exit 0
+Installed plugin: discord
+Applied in Gateway generation 3.
+-- before the update
+state schema 42; plugin records: discord=clawhub@2026.12.18, upprobe=none
+seeded config session.dmScope=per-channel-peer; workspace note 98303bf2867d
+ActiveState=active FragmentPath=~/.config/systemd/user/openclaw-gateway.service
+ExecStart=/usr/local/bin/node --max-old-space-size=11978 ~/.npm-global/lib/node_modules/openclaw/dist/index.js gateway --port 18789
+Restart=always
+RestartPreventExitStatus=78
+SuccessExitStatus=0 143
+KillMode=mixed
+01:52:18 $ openclaw update --tag <package> --yes
+01:52:54 updated Gateway ready
+01:52:54 $ openclaw plugins install upprobe-1.0.0.tgz --force --accept-capabilities
+Installed plugin: upprobe
+Applied in Gateway generation 3.
+01:53:02 install returned
+✅ OpenClaw updated to 2026.12.19.
+exit 0
+-- after the update
+01:53:03 OpenClaw 2026.12.19 (89bd81d)
+state schema 42; plugin records: discord=clawhub@2026.12.18, upprobe=archive@1.0.0
+seeded config session.dmScope=per-channel-peer; workspace note 98303bf2867d
+ActiveState=active FragmentPath=~/.config/systemd/user/openclaw-gateway.service
+ExecStart=/usr/local/bin/node --max-old-space-size=11978 ~/.openclaw/git-install/openclaw-launcher.mjs gateway --port 18789
+Restart=always
+RestartPreventExitStatus=78
+SuccessExitStatus=0 143
+KillMode=mixed
+Gateway: responding, 2026.12.19, build 2026.12.19-89bd81dc84a3-2026-12-23T01-48-14.272Z
+trial: committed, attempts 1, outcome succeeded
+update run: 2026.12.18 -> 2026.12.19, succeeded; versionMatch true, coreReady true
+plugin maintenance after ready: completed, 01:52:54 to 01:52:59
+Discord on disk 2026.12.18
+
+--- run 2 of 3: same output as run 1 apart from the times
+state schema 42; plugin records: discord=clawhub@2026.12.18, upprobe=none
+01:52:19 $ openclaw update --tag <package> --yes
+01:52:54 updated Gateway ready
+01:52:54 $ openclaw plugins install upprobe-1.0.0.tgz --force --accept-capabilities
+01:53:02 install returned
+state schema 42; plugin records: discord=clawhub@2026.12.18, upprobe=archive@1.0.0
+plugin maintenance after ready: completed, 01:52:54 to 01:53:00
+
+--- run 3 of 3: same output as run 1 apart from the times
+state schema 42; plugin records: discord=clawhub@2026.12.18, upprobe=none
+01:52:18 $ openclaw update --tag <package> --yes
+01:52:53 updated Gateway ready
+01:52:53 $ openclaw plugins install upprobe-1.0.0.tgz --force --accept-capabilities
+01:52:57 install returned
+state schema 42; plugin records: discord=clawhub@2026.12.18, upprobe=archive@1.0.0
+plugin maintenance after ready: completed, 01:52:53 to 01:53:01
+
+In every run the second install overlapped the plugin maintenance. In run 3 it returned while the maintenance was still running, and the record stayed.
