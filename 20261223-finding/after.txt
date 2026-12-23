@@ -1,0 +1,23 @@
+OpenClaw 2026.12.17 (b58428e)
+plugins.allow: "not set"
+codex 2026.12.17 enabled=true
+discord 2026.12.17 enabled=true
+acpx 2026.12.17 enabled=true
+
+Gateway start 1, ready, 8 s pause, then: openclaw agent --agent main --message hello
+reply: ok
+/healthz: 140 requests, failed 0, slowest 129 ms
+plugin files copied in those 14 s: 0
+
+Gateway start 2, ready, 8 s pause, then: openclaw agent --agent main --message hello
+reply: ok
+/healthz: 140 requests, failed 0, slowest 39 ms
+plugin files copied in those 14 s: 0
+
+Gateway start 3, ready, 8 s pause, then: openclaw agent --agent main --message hello
+reply: ok
+/healthz: 140 requests, failed 0, slowest 71 ms
+plugin files copied in those 14 s: 0
+
+Gateway log, stalls of 1 s or more in the three runs:
+none
