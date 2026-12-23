@@ -1,0 +1,87 @@
+# From three runs on the same Mac: (1) fresh profiles and the upgrade, (2) "work" and "Work" on one folder,
+# (3) the locked credential store. Left out: Gateway startup-phase lines, a line listing the folders,
+# a Node security warning, and a control upgrade run with the profile "work".
+
+# Fresh profile folders
+== after (this change 67366f103ba)
+macOS 27.3 arm64, node v26.13.1
+OpenClaw 2026.12.17 (67366f1)
+
+$ openclaw --profile work gateway run --port <port>
+ready
+/readyz  200
+/healthz {"ok":true,"status":"live"}
+$ openclaw --profile work gateway call health
+exit 0    "ok": true,
+folder: .openclaw-work 
+
+$ openclaw --profile Work gateway run --port <port>
+ready
+/readyz  200
+/healthz {"ok":true,"status":"live"}
+$ openclaw --profile Work gateway call health
+exit 0    "ok": true,
+folder: .openclaw-Work 
+
+$ openclaw --profile My-Bot gateway run --port <port>
+ready
+/readyz  200
+/healthz {"ok":true,"status":"live"}
+$ openclaw --profile My-Bot gateway call health
+exit 0    "ok": true,
+folder: .openclaw-My-Bot 
+
+$ openclaw --profile gateway gateway run --port <port>
+ready
+/readyz  200
+/healthz {"ok":true,"status":"live"}
+$ openclaw --profile gateway gateway call health
+exit 0    "ok": true,
+folder: .openclaw-gateway
+
+# Profile made by 2026.10.10, then the package replaced
+== upgrade to this change 67366f103ba
+OpenClaw 2026.10.10 (7dc3350)
+$ openclaw --profile Work gateway run
+ready=yes after about 11s
+/healthz {"ok":true,"status":"live"}
+device: primary c376aeb303ac 
+-- package replaced, profile folder kept
+OpenClaw 2026.12.17 (67366f1)
+$ openclaw --profile Work doctor --fix
+exit 0
+$ openclaw --profile Work gateway run
+ready=yes after about 15s
+/healthz {"ok":true,"status":"live"}
+device: primary c376aeb303ac
+
+# "work" and "Work" on the same case-insensitive disk
+case-insensitive folder: yes
+$ openclaw --profile work gateway run
+ready=yes after about 8s
+$ openclaw --profile Work gateway run   (work still running, other port)
+exit 78 after 1s
+Another gateway (pid 52455) already owns this state directory; refusing to run automatic startup migrations or report the gateway ready. Stop it with "openclaw gateway stop" (or select a different OPENCLAW_STATE_DIR), then retry startup.
+holder is the first Gateway: yes (pid 52455)
+first Gateway: /healthz {"ok":true,"status":"live"}
+device before: primary d0ea30943418
+$ openclaw --profile Work gateway run   (work stopped)
+ready=yes after about 8s
+/healthz {"ok":true,"status":"live"}
+gateway call health: exit 0
+device after:  primary d0ea30943418
+
+# Another process holds the local credential store
+$ openclaw --profile work gateway run
+ready=yes after about 7s
+another process locks .openclaw-work/client/credentials.sqlite
+locked
+$ openclaw --profile Work gateway run
+ready=no after about 8s
+exit 1
+[openclaw] The CLI command failed.
+[openclaw] Reason: Client credentials are busy; retry after the current owner finishes.
+[openclaw] Another OpenClaw process is using the local client credentials. Wait for it to finish before trying again.
+lock released
+$ openclaw --profile Work gateway run
+ready=yes after about 8s
