@@ -1,0 +1,23 @@
+Three automations made with the CLI (--every 3m --session isolated --no-deliver), then `openclaw doctor --fix`:
+  doc-model      --model xai/auto (retired)
+  doc-command    a prompt with a "Command to run:" block
+  doc-untouched  nothing for Doctor to repair
+
+OpenClaw 2026.12.18 (1cb8445)
+  added doc-model exit=0
+  added doc-command exit=0
+  added doc-untouched exit=0
+before Doctor
+  doc-command      on   payload=agentTurn               last=-
+  doc-model        on   payload=agentTurn xai/auto      last=-
+  doc-untouched    on   payload=agentTurn               last=-
+$ openclaw doctor --fix
+  exit=0
+after Doctor
+  doc-command      on   payload=command                 last=-
+  doc-model        on   payload=agentTurn xai/grok-4.7  last=-
+  doc-untouched    on   payload=agentTurn               last=-
+after the next scheduled run
+  doc-command      OFF  payload=command                 last=error  Scheduled operator continuation definition or conversation changed; …
+  doc-model        OFF  payload=agentTurn xai/grok-4.7  last=error  Scheduled operator continuation definition or conversation changed; …
+  doc-untouched    on   payload=agentTurn               last=ok
