@@ -1,0 +1,64 @@
+Three automations made with the CLI, all with --session isolated --announce --channel telegram:
+  job-by-name  --every 1m   --to @mynewschannel
+  job-by-id    --every 1m   --to -1001112223334
+  job-daily    --every 24h  --to @mynewschannel   (started once by hand after the first scheduled run)
+Telegram's Bot API and the model are local stand-ins. States are read from the Gateway's saved automations.
+
+== this change on main (6a1fb17; the final commit d03c8d0 differs only in the test file), same steps
+$ openclaw automations add --name job-by-name --every 1m --session isolated --message ... --announce --channel telegram --to @mynewschannel   exit=0
+$ openclaw automations add --name job-by-id --every 1m --session isolated --message ... --announce --channel telegram --to -1001112223334   exit=0
+$ openclaw automations add --name job-daily --every 24h --session isolated --message ... --announce --channel telegram --to @mynewschannel   exit=0
+after creation
+  job-by-id      on   to=-1001112223334   last=-
+  job-by-name    on   to=@mynewschannel   last=-
+  job-daily      on   to=@mynewschannel   last=-
+after run 1
+  job-by-id      on   to=-1001112223334   last=ok
+  job-by-name    on   to=@mynewschannel   last=ok
+  job-daily      on   to=@mynewschannel   last=-
+$ openclaw automations run job-daily   (its first run)
+  job-daily      on   to=@mynewschannel   last=ok
+after run 2
+  job-by-id      on   to=-1001112223334   last=ok
+  job-by-name    on   to=@mynewschannel   last=ok
+  job-daily      on   to=@mynewschannel   last=ok
+after run 3
+  job-by-id      on   to=-1001112223334   last=ok
+  job-by-name    on   to=@mynewschannel   last=ok
+  job-daily      on   to=@mynewschannel   last=ok
+after a Gateway restart and one more run
+  job-by-id      on   to=-1001112223334   last=ok
+  job-by-name    on   to=@mynewschannel   last=ok
+  job-daily      on   to=@mynewschannel   last=ok
+requests that reached the Bot API stand-in
+  5  getChat chat_id=@mynewschannel
+  5  sendMessage chat_id=-1001234567890 text="Report ready
+  0  getChat chat_id=-1001112223334
+  4  sendMessage chat_id=-1001112223334 text="Report ready
+
+== 2026.12.18 updated to this change (final commit d03c8d0 with only its version set to 2026.12.19)
+OpenClaw 2026.12.18 (1cb8445)
+$ openclaw automations add --name job-rewritten --every 24h ... --to @mynewschannel
+$ openclaw automations run job-rewritten
+  job-by-id      on   to=-1001112223334   last=ok
+  job-by-name    OFF  to=-1001234567890   last=error  Scheduled operator continuation definition or conversation changed; …
+  job-daily      OFF  to=-1001234567890   last=error  Scheduled operator continuation definition or conversation changed; …
+  job-rewritten  on   to=-1001234567890   last=ok
+updated to
+OpenClaw 2026.12.19 (43f4b8c)
+  job-by-id      on   to=-1001112223334   last=ok
+  job-by-name    OFF  to=-1001234567890   last=error  Scheduled operator continuation definition or conversation changed; …
+  job-daily      OFF  to=-1001234567890   last=error  Scheduled operator continuation definition or conversation changed; …
+  job-rewritten  on   to=-1001234567890   last=ok
+$ openclaw automations run job-rewritten
+  job-rewritten  OFF  to=-1001234567890   last=error  Scheduled operator continuation definition or conversation changed; …
+$ openclaw automations enable job-by-name
+  exit=0
+$ openclaw automations enable job-rewritten
+  exit=0
+$ openclaw automations run job-rewritten
+after more posts
+  job-by-id      on   to=-1001112223334   last=ok
+  job-by-name    on   to=-1001234567890   last=ok
+  job-daily      OFF  to=-1001234567890   last=error  Scheduled operator continuation definition or conversation changed; …
+  job-rewritten  on   to=-1001234567890   last=ok
