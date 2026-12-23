@@ -1,0 +1,48 @@
+# Fresh profile folders
+== before (base 6469fefabbe)
+macOS 27.3 arm64, node v26.13.1
+OpenClaw 2026.12.17 (6469fef)
+
+$ openclaw --profile work gateway run --port <port>
+ready
+/readyz  200
+/healthz {"ok":true,"status":"live"}
+$ openclaw --profile work gateway call health
+exit 0    "ok": true,
+folder: .openclaw-work 
+
+$ openclaw --profile Work gateway run --port <port>
+Gateway exited with code 1, never ready
+[openclaw] The CLI command failed.
+[openclaw] Reason: Client credentials require a valid macOS app profile.
+[openclaw] For help, run `openclaw --profile Work doctor`.
+
+$ openclaw --profile My-Bot gateway run --port <port>
+Gateway exited with code 1, never ready
+[openclaw] The CLI command failed.
+[openclaw] Reason: Client credentials require a valid macOS app profile.
+[openclaw] For help, run `openclaw --profile My-Bot doctor`.
+
+$ openclaw --profile gateway gateway run --port <port>
+Gateway exited with code 1, never ready
+[openclaw] The CLI command failed.
+[openclaw] Reason: Client credentials require a valid macOS app profile.
+[openclaw] For help, run `openclaw --profile gateway doctor`.
+
+# Profile made by 2026.10.10, then the package replaced
+== upgrade to base 6469fefabbe
+OpenClaw 2026.10.10 (7dc3350)
+$ openclaw --profile Work gateway run
+ready=yes after about 11s
+/healthz {"ok":true,"status":"live"}
+device: primary b5c70c2f33ca 
+-- package replaced, profile folder kept
+OpenClaw 2026.12.17 (6469fef)
+$ openclaw --profile Work doctor --fix
+exit 0
+$ openclaw --profile Work gateway run
+ready=no after about 7s
+[openclaw] The CLI command failed.
+[openclaw] Reason: Client credentials require a valid macOS app profile.
+[openclaw] For help, run `openclaw --profile Work doctor`.
+device: primary b5c70c2f33ca
