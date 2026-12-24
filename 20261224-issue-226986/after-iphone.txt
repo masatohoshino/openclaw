@@ -1,0 +1,46 @@
+Gateway: this change 544d73344e82fe9b88791041ace85a791a41ea83
+iPhone app (iPhone 17 Simulator, iOS 27.2) built from 64c21469d37, connected through a relay on the local network.
+One message with three photos, 4.2 to 4.3 MB on the wire. Relay log; times are seconds since that upload started.
+Each message was sent shortly before the Gateway's next ping. Every message sent with these photos is listed.
+
+== 96 KiB/s
+message 1
+   upload started
+   +2.4 s ping from the Gateway, 4030137 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 2
+   upload started
+   +2.4 s ping from the Gateway, 4030137 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 3
+   upload started
+   +0.1 s ping from the Gateway, 4256227 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 4
+   upload started
+   +2.1 s ping from the Gateway, 4069457 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 5
+   upload started
+   +2.4 s ping from the Gateway, 4030137 bytes still queued
+   +43.8 s upload delivered, connection still open
+message 6
+   upload started
+   +2.6 s ping from the Gateway, 4010477 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 7
+   upload started
+   +2.5 s ping from the Gateway, 4020307 bytes still queued
+   +43.6 s upload delivered, connection still open
+message 8
+   upload started
+   +2.7 s ping from the Gateway, 4000647 bytes still queued
+   +43.7 s upload delivered, connection still open
+
+Total: 8 messages, 0 cut by the Gateway during the upload, 8 delivered in one go.
+
+== 28 KiB/s, one message
+   upload started
+   +2.7 s ping from the Gateway, 4188730 bytes still queued
+   +50.5 s connection closed by the app, 2827291 bytes still queued
+   the app shows "May not have sent"
