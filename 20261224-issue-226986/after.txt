@@ -1,0 +1,75 @@
+This change 544d73344e82fe9b88791041ace85a791a41ea83, built from source, Linux. Gateway on Node 24.24.0, client on Node 24.22.1.
+OpenClaw's own Node client sends one request through a rate-limited TCP relay to a real Gateway.
+Times are seconds since the connection opened, read at the relay. All runs of a group ran at the same time.
+
+== ws | 0.7 MB at 10 KiB/s
+   answered at 69.2 s; second request on the same connection: answered
+   answered at 69.2 s; second request on the same connection: answered
+   answered at 69.2 s; second request on the same connection: answered
+   answered at 69.2 s; second request on the same connection: answered
+   answered at 69.2 s; second request on the same connection: answered
+== ws | 4 MB at 64 KiB/s
+   answered at 61.9 s; second request on the same connection: answered
+   answered at 61.9 s; second request on the same connection: answered
+   answered at 62.0 s; second request on the same connection: answered
+   answered at 62.0 s; second request on the same connection: answered
+   answered at 62.1 s; second request on the same connection: answered
+   answered at 62.1 s; second request on the same connection: answered
+   answered at 62.1 s; second request on the same connection: answered
+   answered at 62.1 s; second request on the same connection: answered
+== ws | 6.7 MB at 128 KiB/s
+   answered at 52.4 s; second request on the same connection: answered
+   answered at 52.4 s; second request on the same connection: answered
+   answered at 52.4 s; second request on the same connection: answered
+== ws | 13.4 MB at 128 KiB/s
+   answered at 103.5 s; second request on the same connection: answered
+   answered at 103.6 s; second request on the same connection: answered
+   answered at 103.6 s; second request on the same connection: answered
+== ws | 13.4 MB at 256 KiB/s
+   answered at 52.4 s; second request on the same connection: answered
+   answered at 52.4 s; second request on the same connection: answered
+   answered at 52.4 s; second request on the same connection: answered
+== ws | sender stops after 2 of 4 MB
+   closed by the Gateway at 75.22 s; 2005781 bytes delivered, 1994900 still queued; last byte 43.8 s before the close
+   closed by the Gateway at 75.22 s; 2005781 bytes delivered, 1994900 still queued; last byte 43.8 s before the close
+   closed by the Gateway at 75.22 s; 2005781 bytes delivered, 1994900 still queued; last byte 43.8 s before the close
+== ws | peer goes silent, no upload
+   closed by the Gateway at 50.22 s; 563 bytes delivered, 6 still queued; last byte 50.0 s before the close
+   closed by the Gateway at 50.23 s; 563 bytes delivered, 6 still queued; last byte 50.0 s before the close
+   closed by the Gateway at 50.23 s; 563 bytes delivered, 6 still queued; last byte 50.0 s before the close
+   closed by the Gateway at 50.23 s; 563 bytes delivered, 6 still queued; last byte 50.0 s before the close
+   closed by the Gateway at 50.23 s; 563 bytes delivered, 6 still queued; last byte 50.0 s before the close
+   closed by the Gateway at 50.23 s; 563 bytes delivered, 6 still queued; last byte 50.0 s before the close
+   closed by the Gateway at 50.23 s; 563 bytes delivered, 6 still queued; last byte 50.0 s before the close
+   closed by the Gateway at 50.23 s; 563 bytes delivered, 6 still queued; last byte 50.0 s before the close
+   closed by the Gateway at 75.22 s; 563 bytes delivered, 6 still queued; last byte 75.0 s before the close
+   closed by the Gateway at 75.22 s; 563 bytes delivered, 6 still queued; last byte 75.0 s before the close
+== ws | 13.4 MB at 64 KiB/s, Control UI client
+   closed by the Gateway at 115.58 s; 7497561 bytes delivered, 5903490 still queued; last byte 0.0 s before the close
+   closed by the Gateway at 115.58 s; 7491008 bytes delivered, 5910043 still queued; last byte 0.1 s before the close
+== ws | 26 MB at 10 KiB/s, pong never gets out
+   closed by the Gateway at 875.22 s; 8905267 bytes delivered, 17095414 still queued; last byte 0.1 s before the close
+   closed by the Gateway at 875.23 s; 8904243 bytes delivered, 17096438 still queued; last byte 0.1 s before the close
+== wss | 4 MB at 64 KiB/s
+   answered at 61.9 s; second request on the same connection: answered
+   answered at 62.0 s; second request on the same connection: answered
+   answered at 62.0 s; second request on the same connection: answered
+   answered at 62.0 s; second request on the same connection: answered
+   answered at 62.0 s; second request on the same connection: answered
+   answered at 62.0 s; second request on the same connection: answered
+== wss | sender stops after 2 of 4 MB
+   closed by the Gateway at 75.32 s; 2000920 bytes delivered, 2006865 still queued; last byte 44.2 s before the close
+   closed by the Gateway at 75.33 s; 2000920 bytes delivered, 2006865 still queued; last byte 44.2 s before the close
+
+Totals: runs / answered / closed by the Gateway (at, s)
+   ws | 0.7 MB at 10 KiB/s: 5 / 5 / 0
+   ws | 4 MB at 64 KiB/s: 8 / 8 / 0
+   ws | 6.7 MB at 128 KiB/s: 3 / 3 / 0
+   ws | 13.4 MB at 128 KiB/s: 3 / 3 / 0
+   ws | 13.4 MB at 256 KiB/s: 3 / 3 / 0
+   ws | sender stops after 2 of 4 MB: 3 / 0 / 3 (75.22, 75.22, 75.22)
+   ws | peer goes silent, no upload: 10 / 0 / 10 (50.22, 50.23, 50.23, 50.23, 50.23, 50.23, 50.23, 50.23, 75.22, 75.22)
+   ws | 13.4 MB at 64 KiB/s, Control UI client: 2 / 0 / 2 (115.58, 115.58)
+   ws | 26 MB at 10 KiB/s, pong never gets out: 2 / 0 / 2 (875.22, 875.23)
+   wss | 4 MB at 64 KiB/s: 6 / 6 / 0
+   wss | sender stops after 2 of 4 MB: 2 / 0 / 2 (75.32, 75.33)
