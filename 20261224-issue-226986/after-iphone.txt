@@ -1,9 +1,29 @@
-Gateway: this change 544d73344e82fe9b88791041ace85a791a41ea83
+Gateway: this change, at the commit named in each part
 iPhone app (iPhone 17 Simulator, iOS 27.2) built from 64c21469d37, connected through a relay on the local network.
 One message with three photos, 4.2 to 4.3 MB on the wire. Relay log; times are seconds since that upload started.
 Each message was sent shortly before the Gateway's next ping. Every message sent with these photos is listed.
 
-== 96 KiB/s
+== 96 KiB/s, commit c21b4d0105c51e07a3eaed6df12aad266b0b18df (3.5-minute limit)
+message 1
+   upload started
+   +2.1 s ping from the Gateway, 4059627 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 2
+   upload started
+   +2.5 s ping from the Gateway, 4020307 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 3
+   upload started
+   +2.6 s ping from the Gateway, 4010559 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 4
+   upload started
+   +2.5 s ping from the Gateway, 4020307 bytes still queued
+   +43.7 s upload delivered, connection still open
+
+Total: 4 messages, 0 cut by the Gateway during the upload, 4 delivered in one go.
+
+== 96 KiB/s, earlier commit 544d73344e82fe9b88791041ace85a791a41ea83 (14-minute limit)
 message 1
    upload started
    +2.4 s ping from the Gateway, 4030137 bytes still queued
@@ -39,7 +59,7 @@ message 8
 
 Total: 8 messages, 0 cut by the Gateway during the upload, 8 delivered in one go.
 
-== 28 KiB/s, one message
+== 28 KiB/s, one message, earlier commit 544d73344e8
    upload started
    +2.7 s ping from the Gateway, 4188730 bytes still queued
    +50.5 s connection closed by the app, 2827291 bytes still queued
