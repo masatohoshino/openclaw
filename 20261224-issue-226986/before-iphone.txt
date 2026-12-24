@@ -67,10 +67,39 @@ message 11
    upload started
    +2.4 s ping from the Gateway, 4020307 bytes still queued
    +43.6 s upload delivered, connection still open
+message 12
+   upload started
+   +1.9 s ping from the Gateway, 4079297 bytes still queued
+   +26.9 s connection closed by the Gateway, 1641721 bytes still queued
+   -- the app reconnects and sends the message again
+   upload started
+   +24.3 s ping from the Gateway, 1879024 bytes still queued
+   +43.6 s upload delivered, connection still open
+message 13
+   upload started
+   +2.5 s ping from the Gateway, 4020307 bytes still queued
+   +27.5 s connection closed by the Gateway, 1572829 bytes still queued
+   -- the app reconnects and sends the message again
+   upload started
+   +24.4 s ping from the Gateway, 1888760 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 14
+   upload started
+   +2.5 s ping from the Gateway, 4020307 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 15
+   upload started
+   +2.5 s ping from the Gateway, 4020389 bytes still queued
+   +27.5 s connection closed by the Gateway, 1572911 bytes still queued
+   -- the app reconnects and sends the message again
+   upload started
+   +24.3 s ping from the Gateway, 1898684 bytes still queued
+   +43.8 s upload delivered, connection still open
 
-Total: 11 messages, 5 cut by the Gateway during the upload, 6 delivered in one go.
+Total: 15 messages, 8 cut by the Gateway during the upload, 7 delivered in one go.
    messages 1 to 3, an earlier batch that was stopped: 3 of 3 cut
-   messages 4 to 11, run together with the other side: 2 of 8 cut
+   messages 4 to 11, run together with commit 544d73344e8 of this change: 2 of 8 cut
+   messages 12 to 15, run together with commit c21b4d0105c of this change: 3 of 4 cut
 
 == 28 KiB/s, one message, 4,282,730 bytes, not timed to the ping
    ping from the Gateway with 3773119 bytes still queued
