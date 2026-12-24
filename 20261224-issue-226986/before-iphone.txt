@@ -1,0 +1,77 @@
+Gateway: base 64c21469d37007d241c491465542e738f1635016
+iPhone app (iPhone 17 Simulator, iOS 27.2) built from 64c21469d37, connected through a relay on the local network.
+One message with three photos, 4.2 to 4.3 MB on the wire. Relay log; times are seconds since that upload started.
+Each message was sent shortly before the Gateway's next ping. Every message sent with these photos is listed.
+
+== 96 KiB/s
+message 1
+   upload started
+   +2.4 s ping from the Gateway, 4030137 bytes still queued
+   +27.4 s connection closed by the Gateway, 1582659 bytes still queued
+   -- the app reconnects and sends the message again
+   upload started
+   +24.4 s ping from the Gateway, 1888854 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 2
+   upload started
+   +2.4 s ping from the Gateway, 4030231 bytes still queued
+   +27.4 s connection closed by the Gateway, 1592571 bytes still queued
+   -- the app reconnects and sends the message again
+   upload started
+   +24.1 s ping from the Gateway, 1916779 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 3
+   upload started
+   +2.6 s ping from the Gateway, 4010477 bytes still queued
+   +27.6 s connection closed by the Gateway, 1572829 bytes still queued
+   -- the app reconnects and sends the message again
+   upload started
+   (measurement stopped here to restart both sides with the same photos)
+message 4
+   upload started
+   +2.1 s ping from the Gateway, 4059627 bytes still queued
+   +27.1 s connection closed by the Gateway, 1621979 bytes still queued
+   -- the app reconnects and sends the message again
+   upload started
+   +24.0 s ping from the Gateway, 1927044 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 5
+   upload started
+   +2.7 s ping from the Gateway, 4000647 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 6
+   upload started
+   +0.5 s ping from the Gateway, 4216907 bytes still queued
+   +25.5 s connection closed by the Gateway, 1769429 bytes still queued
+   -- the app reconnects and sends the message again
+   upload started
+   +23.9 s ping from the Gateway, 1927138 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 7
+   upload started
+   +2.6 s ping from the Gateway, 4010477 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 8
+   upload started
+   +2.5 s ping from the Gateway, 4020307 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 9
+   upload started
+   +2.5 s ping from the Gateway, 4020307 bytes still queued
+   +43.7 s upload delivered, connection still open
+message 10
+   upload started
+   +2.6 s ping from the Gateway, 4010477 bytes still queued
+   +43.6 s upload delivered, connection still open
+message 11
+   upload started
+   +2.4 s ping from the Gateway, 4020307 bytes still queued
+   +43.6 s upload delivered, connection still open
+
+Total: 11 messages, 5 cut by the Gateway during the upload, 6 delivered in one go.
+   messages 1 to 3, an earlier batch that was stopped: 3 of 3 cut
+   messages 4 to 11, run together with the other side: 2 of 8 cut
+
+== 28 KiB/s, one message, 4,282,730 bytes, not timed to the ping
+   ping from the Gateway with 3773119 bytes still queued
+   45.9 s later the connection is closed by the app, 2466059 bytes still queued, about 64 s after the upload began (calculated from the byte counts: 17.8 s + 45.9 s); the app shows "May not have sent"
