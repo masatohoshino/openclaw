@@ -1,0 +1,516 @@
+AFTER: first set: this pull request on a956ad7288c, before its rebase, build 80173e2. Second set: this pull request on d22cf49ac17 before npm got the terminal back, build bbd3bee. Terminal runs in containers: build dc544e4 on d22cf49ac17. Runs outside the containers: build 75550c2 on d22cf49ac17, the current code; it differs from dc544e4 only in when npm gets the terminal and on Windows. All on the raised version
+Debian 12 containers with a real systemd Gateway, Node 24. OpenClaw built and packed from source with its version raised to 2026.12.19.
+Each container run starts from the same saved state: published 2026.12.17 with the published acpx plugin 2026.12.17, then `openclaw update` to the packed build, unless its heading names another version. In each set, the Before side and the After side started together and ran the same scripts, unless a heading says otherwise. Within a set the runs follow one another, so the two runs of one case are not always from the same minute. The commands of the first and second set had no terminal. Outside the containers one side ran after the other, each command with a fresh state directory.
+"Gateway unreachable" is the time without a 200 from /healthz, sampled every 0.5 s. "plugin lock" is the row in the state database. "stage folders" are half-written plugin folders. Times are UTC.
+Shortened: shell job messages, terminal control codes, event-loop log lines and the text of lease rows are cut. Folders of the test hosts are shown as ~, and the user name before the made-up host host.invalid is cut. Where the probe printed "record removed" or "record none", this file says "no record": the plugin has no install record.
+Note: at the end of a run the restarted Gateway may itself be updating plugins, and then it holds the lock.
+
+=== openclaw doctor --fix while the background plugin update runs npm install
+
+--- run 1 of 3
+14:20:13.0 OpenClaw 2026.12.17 (db01929); acpx on disk 2026.12.17
+14:20:13.0 $ openclaw update
+14:21:07.2 update finished: OpenClaw updated to 2026.12.19.
+14:21:12.3 npm install is running
+14:21:12.3 $ openclaw doctor --fix
+14:21:17.6 Gateway stopped; plugin lock: no plugin lease row; npm processes: 0
+14:22:36.0 finished, exit 0
+Gateway unreachable for 58 s
+14:22:54.3 OpenClaw 2026.12.19 (80173e2); acpx on disk 2026.12.18; plugin lock: held (see note); stage folders: 0
+
+--- run 2 of 3
+14:23:24.4 OpenClaw 2026.12.17 (db01929); acpx on disk 2026.12.17
+14:23:24.5 $ openclaw update
+14:24:08.8 update finished: OpenClaw updated to 2026.12.19.
+14:24:12.3 npm install is running
+14:24:12.4 $ openclaw doctor --fix
+14:24:21.1 Gateway stopped; plugin lock: no plugin lease row; npm processes: 0
+14:25:19.3 finished, exit 0
+Gateway unreachable for 45 s
+14:25:36.6 OpenClaw 2026.12.19 (80173e2); acpx on disk 2026.12.18; plugin lock: held (see note); stage folders: 0
+
+--- run 3 of 3
+14:26:07.2 OpenClaw 2026.12.17 (db01929); acpx on disk 2026.12.17
+14:26:07.3 $ openclaw update
+14:27:50.6 update finished: OpenClaw updated to 2026.12.19.
+14:28:00.1 npm install is running
+14:28:00.1 $ openclaw doctor --fix
+14:28:09.7 Gateway stopped; plugin lock: no plugin lease row; npm processes: 0
+14:29:35.3 finished, exit 0
+Gateway unreachable for 73 s
+14:29:46.4 OpenClaw 2026.12.19 (80173e2); acpx on disk 2026.12.18; plugin lock: held (see note); stage folders: 0
+
+=== control: openclaw doctor --fix 60 s after the update
+
+--- run 1 of 2
+14:30:16.5 OpenClaw 2026.12.17 (db01929); acpx on disk 2026.12.17
+14:30:16.5 $ openclaw update
+14:31:04.3 update finished: OpenClaw updated to 2026.12.19.
+14:32:04.3 $ openclaw doctor --fix
+14:32:12.0 Gateway stopped; plugin lock: no plugin lease row; npm processes: 0
+14:33:02.7 finished, exit 0
+Gateway unreachable for 37 s
+14:33:09.7 OpenClaw 2026.12.19 (80173e2); acpx on disk 2026.12.18; plugin lock: no plugin lease row; stage folders: 0
+
+--- run 2 of 2
+14:33:33.5 OpenClaw 2026.12.17 (db01929); acpx on disk 2026.12.17
+14:33:33.6 $ openclaw update
+14:34:24.7 update finished: OpenClaw updated to 2026.12.19.
+14:35:24.7 $ openclaw doctor --fix
+14:35:29.9 Gateway stopped; plugin lock: no plugin lease row; npm processes: 0
+14:36:36.2 finished, exit 0
+Gateway unreachable for 48 s
+14:36:43.3 OpenClaw 2026.12.19 (80173e2); acpx on disk 2026.12.18; plugin lock: no plugin lease row; stage folders: 0
+
+=== openclaw gateway restart while the background plugin update runs npm install
+
+--- run 1 of 3
+14:20:10.5 OpenClaw 2026.12.17 (db01929); acpx on disk 2026.12.17
+14:20:10.5 $ openclaw update
+14:21:07.5 update finished: OpenClaw updated to 2026.12.19.
+14:21:12.5 npm install is running
+14:21:12.5 $ openclaw gateway restart
+14:21:15.8 Gateway stopped; plugin lock: no plugin lease row; npm processes: 0
+14:21:30.6 finished, exit 0
+Gateway unreachable for 8 s
+14:21:57.1 OpenClaw 2026.12.19 (80173e2); acpx on disk 2026.12.18; plugin lock: held (see note); stage folders: 0
+
+--- run 2 of 3
+14:22:27.4 OpenClaw 2026.12.17 (db01929); acpx on disk 2026.12.17
+14:22:27.5 $ openclaw update
+14:23:38.2 update finished: OpenClaw updated to 2026.12.19.
+14:23:41.9 npm install is running
+14:23:41.9 $ openclaw gateway restart
+14:23:44.7 Gateway stopped; plugin lock: no plugin lease row; npm processes: 0
+14:23:54.9 finished, exit 0
+Gateway unreachable for 6 s
+14:24:11.1 OpenClaw 2026.12.19 (80173e2); acpx on disk 2026.12.18; plugin lock: held (see note); stage folders: 0
+
+--- run 3 of 3
+14:24:37.7 OpenClaw 2026.12.17 (db01929); acpx on disk 2026.12.17
+14:24:37.8 $ openclaw update
+14:25:31.7 update finished: OpenClaw updated to 2026.12.19.
+14:25:39.3 npm install is running
+14:25:39.3 $ openclaw gateway restart
+14:25:44.5 Gateway stopped; plugin lock: no plugin lease row; npm processes: 0
+14:26:07.7 finished, exit 0
+Gateway unreachable for 13 s
+14:26:41.5 OpenClaw 2026.12.19 (80173e2); acpx on disk 2026.12.18; plugin lock: held (see note); stage folders: 0
+
+=== Gateway stopped, Ctrl+C during openclaw plugins install, then the same command again (two rounds)
+
+--- run 1 of 1
+14:29:49.8 OpenClaw 2026.12.19 (80173e2); Gateway: inactive; plugin lock: no plugin lease row
+14:29:50.1 $ openclaw plugins install @openclaw/acpx --force
+14:29:59.9 npm install is running: 1; Ctrl+C
+14:30:00.1 ended, exit 130; last line: npm install failed: signal SIGTERM (no output from npm)
+14:30:00.1 plugin lock: no plugin lease row; npm processes: 0; stage folders: 0
+14:30:00.1 $ openclaw plugins install @openclaw/acpx --force
+14:30:32.9 finished, exit 0, after 32 s; 
+14:30:32.9 $ openclaw plugins install @openclaw/acpx --force
+14:30:39.3 npm install is running: 1; Ctrl+C
+14:30:39.4 ended, exit 130; last line: npm install failed: signal SIGTERM (no output from npm)
+14:30:39.4 plugin lock: no plugin lease row; npm processes: 0; stage folders: 0
+14:30:39.4 $ openclaw plugins install @openclaw/acpx --force
+14:31:08.2 finished, exit 0, after 29 s; 
+
+=== Gateway stopped, closed terminal (SIGHUP) during openclaw plugins install, then the same command again (two rounds)
+
+--- run 1 of 1
+14:33:29.8 OpenClaw 2026.12.19 (80173e2); Gateway: inactive; plugin lock: no plugin lease row
+14:33:30.0 $ openclaw plugins install @openclaw/acpx --force
+14:33:37.0 npm install is running: 1; SIGHUP
+14:33:37.1 ended, exit 129; last line: npm install failed: signal SIGTERM (no output from npm)
+14:33:37.1 plugin lock: no plugin lease row; npm processes: 0; stage folders: 0
+14:33:37.2 $ openclaw plugins install @openclaw/acpx --force
+14:34:10.2 finished, exit 0, after 33 s; 
+14:34:10.2 $ openclaw plugins install @openclaw/acpx --force
+14:34:17.2 npm install is running: 1; SIGHUP
+14:34:17.3 ended, exit 129; last line: npm install failed: signal SIGTERM (no output from npm)
+14:34:17.3 plugin lock: no plugin lease row; npm processes: 0; stage folders: 0
+14:34:17.3 $ openclaw plugins install @openclaw/acpx --force
+14:34:55.7 finished, exit 0, after 38 s; 
+
+=== Gateway stopped, closed terminal (SIGHUP) during openclaw channels add, then the same command again
+
+--- run 1 of 1
+14:39:17.7 OpenClaw 2026.12.19 (80173e2); Gateway: inactive; plugin lock: no plugin lease row
+14:39:17.9 $ openclaw channels add --channel discord --token fixture
+14:39:21.1 npm install is running: 1; SIGHUP
+14:39:21.4 ended, exit 129; last line: npm install failed: termination signal (no output from npm)
+14:39:22.4 plugin lock: no plugin lease row; npm processes: 0; stage folders: 0
+14:39:22.4 $ openclaw channels add --channel discord --token fixture
+14:39:35.8 finished, exit 0, after 13 s; 
+◇  Installed Discord plugin
+Added Discord account "default".
+
+=== Gateway running: Ctrl+C during openclaw plugins install, which the Gateway carries out
+
+--- run 1 of 1
+14:41:53.6 OpenClaw 2026.12.19 (80173e2); Gateway: active; acpx on disk 2026.12.18
+14:41:53.8 $ openclaw plugins install @openclaw/acpx --force
+14:41:59.5 npm install is running: 1, parent: /usr/local/bin/node /home/claw/.openclaw/git-install/release; Ctrl+C
+14:41:59.7 command ended, exit 130; last line: gateway request aborted for plugins.install
+14:42:00.7 npm processes: 1
+14:42:11.7 npm gone; plugin lock: held (see note)
+
+=== update from the published 2026.12.18 to this build
+
+--- run 1 of 1
+14:35:30.4 OpenClaw 2026.12.17 (db01929); Gateway: active 200; acpx on disk 2026.12.17; record: {"source":"clawhub","version":"2026.12.17"}; plugin lock: no plugin lease row
+14:35:33.5 $ openclaw update --tag 2026.12.18
+14:36:41.0 exit 0: OpenClaw updated to 2026.12.18.
+14:36:56.0 OpenClaw 2026.12.18 (1cb8445); Gateway: active 200; acpx on disk 2026.12.17; record: {"source":"clawhub","version":"2026.12.17"}; plugin lock: held (see note)
+14:36:58.1 $ openclaw update --tag ./openclaw.tgz
+14:37:49.1 exit 0: OpenClaw updated to 2026.12.19.
+14:38:04.2 OpenClaw 2026.12.19 (80173e2); Gateway: active 200; acpx on disk 2026.12.18; record: {"source":"clawhub","version":"2026.12.18"}; plugin lock: no plugin lease row
+
+=== second set, one run: openclaw doctor --fix while the background plugin update runs npm install
+
+--- run 1 of 1
+17:44:46.0 OpenClaw 2026.12.17 (db01929); acpx on disk 2026.12.17
+17:44:46.0 $ openclaw update
+17:45:45.2 update finished: OpenClaw updated to 2026.12.19.
+17:45:49.2 npm install is running
+17:45:49.2 $ openclaw doctor --fix
+17:45:55.4 Gateway stopped; plugin lock: no plugin lease row; npm processes: 0
+17:46:44.9 finished, exit 0
+Gateway unreachable for 41 s
+17:46:56.0 OpenClaw 2026.12.19 (bbd3bee); acpx on disk 2026.12.18; plugin lock: held (see note); stage folders: 0
+
+=== second set, one run: control: openclaw doctor --fix 60 s after the update
+
+--- run 1 of 1
+17:47:21.4 OpenClaw 2026.12.17 (db01929); acpx on disk 2026.12.17
+17:47:21.5 $ openclaw update
+17:48:04.4 update finished: OpenClaw updated to 2026.12.19.
+17:49:04.4 $ openclaw doctor --fix
+17:49:08.3 Gateway stopped; plugin lock: no plugin lease row; npm processes: 0
+17:50:05.6 finished, exit 0
+Gateway unreachable for 46 s
+17:50:12.7 OpenClaw 2026.12.19 (bbd3bee); acpx on disk 2026.12.18; plugin lock: no plugin lease row; stage folders: 0
+
+=== second set, one run: openclaw gateway restart while the background plugin update runs npm install
+
+--- run 1 of 1
+17:50:38.0 OpenClaw 2026.12.17 (db01929); acpx on disk 2026.12.17
+17:50:38.0 $ openclaw update
+17:51:26.6 update finished: OpenClaw updated to 2026.12.19.
+17:51:30.4 npm install is running
+17:51:30.4 $ openclaw gateway restart
+17:51:33.3 Gateway stopped; plugin lock: no plugin lease row; npm processes: 0
+17:51:45.7 finished, exit 0
+Gateway unreachable for 7 s
+17:52:10.3 OpenClaw 2026.12.19 (bbd3bee); acpx on disk 2026.12.18; plugin lock: held (see note); stage folders: 0
+
+=== second set, one run: Gateway stopped, Ctrl+C during openclaw plugins install, then the same command again (two rounds)
+
+--- run 1 of 1
+17:46:50.1 OpenClaw 2026.12.19 (bbd3bee); Gateway: inactive; plugin lock: no plugin lease row
+17:46:50.3 $ openclaw plugins install @openclaw/acpx --force
+17:46:59.0 npm install is running: 1; Ctrl+C
+17:46:59.8 ended, exit 130; last line: npm install failed: signal SIGTERM (no output from npm)
+17:46:59.8 plugin lock: no plugin lease row; npm processes: 0; stage folders: 0
+17:46:59.9 $ openclaw plugins install @openclaw/acpx --force
+17:47:33.4 finished, exit 0, after 34 s; 
+17:47:33.4 $ openclaw plugins install @openclaw/acpx --force
+17:47:39.4 npm install is running: 1; Ctrl+C
+17:47:39.5 ended, exit 130; last line: npm install failed: signal SIGTERM (no output from npm)
+17:47:39.5 plugin lock: no plugin lease row; npm processes: 0; stage folders: 0
+17:47:39.5 $ openclaw plugins install @openclaw/acpx --force
+17:48:07.6 finished, exit 0, after 28 s; 
+
+=== second set, one run: Gateway stopped, closed terminal (SIGHUP) during openclaw plugins install, then the same command again (two rounds)
+
+--- run 1 of 1
+17:50:18.0 OpenClaw 2026.12.19 (bbd3bee); Gateway: inactive; plugin lock: no plugin lease row
+17:50:18.1 $ openclaw plugins install @openclaw/acpx --force
+17:50:28.2 npm install is running: 1; SIGHUP
+17:50:28.8 ended, exit 129; last line: npm install failed: signal SIGTERM (no output from npm)
+17:50:28.8 plugin lock: no plugin lease row; npm processes: 0; stage folders: 0
+17:50:28.8 $ openclaw plugins install @openclaw/acpx --force
+17:51:01.0 finished, exit 0, after 33 s; 
+17:51:01.0 $ openclaw plugins install @openclaw/acpx --force
+17:51:07.6 npm install is running: 1; SIGHUP
+17:51:07.7 ended, exit 129; last line: npm install failed: signal SIGTERM (no output from npm)
+17:51:07.7 plugin lock: no plugin lease row; npm processes: 0; stage folders: 0
+17:51:07.7 $ openclaw plugins install @openclaw/acpx --force
+17:51:42.4 finished, exit 0, after 35 s; 
+
+=== second set, one run: Gateway stopped, closed terminal (SIGHUP) during openclaw channels add, then the same command again
+
+--- run 1 of 1
+17:54:08.5 OpenClaw 2026.12.19 (bbd3bee); Gateway: inactive; plugin lock: no plugin lease row
+17:54:08.7 $ openclaw channels add --channel discord --token fixture
+17:54:11.7 npm install is running: 1; SIGHUP
+17:54:12.0 ended, exit 129; last line: npm install failed: termination signal (no output from npm)
+17:54:13.0 plugin lock: no plugin lease row; npm processes: 0; stage folders: 0
+17:54:13.1 $ openclaw channels add --channel discord --token fixture
+17:54:24.1 finished, exit 0, after 11 s; 
+◇  Installed Discord plugin
+Added Discord account "default".
+
+=== with the terminal kept, one run: openclaw doctor --fix while the background plugin update runs npm install
+
+--- run 1 of 1
+19:43:19.2 OpenClaw 2026.12.17 (db01929); acpx on disk 2026.12.17
+19:43:19.3 $ openclaw update
+19:43:59.1 update finished: OpenClaw updated to 2026.12.19.
+19:44:03.2 npm install is running
+19:44:03.2 $ openclaw doctor --fix
+19:44:07.7 Gateway stopped; plugin lock: no plugin lease row; npm processes: 0
+19:44:46.5 finished, exit 0
+Gateway unreachable for 31 s
+19:44:56.6 OpenClaw 2026.12.19 (dc544e4); acpx on disk 2026.12.18; plugin lock: held (see note); stage folders: 0
+
+=== with the terminal kept, one run: Gateway stopped, openclaw plugins install as the foreground command of a real terminal. First Ctrl+C is typed, then the terminal is closed. The same command again after each
+
+--- run 1 of 1
+19:46:58.0 OpenClaw 2026.12.19 (dc544e4); Gateway: inactive; plugin lock: no plugin lease row
+19:46:58.2 $ openclaw plugins install @openclaw/acpx --force   (on a terminal)
+19:47:04.7 npm install is running: 1; terminal of npm: pts/0; in the terminal's foreground group: yes; Ctrl+C typed
+19:47:04.8 ended after 87 ms, exit 130
+19:47:05.2 plugin lock: no plugin lease row; npm processes: 0; stage folders: 0
+19:47:05.2 $ openclaw plugins install @openclaw/acpx --force
+19:47:31.0 finished, exit 0, after 26 s; 
+19:47:31.0 $ openclaw plugins install @openclaw/acpx --force   (on a terminal)
+19:47:38.0 npm install is running: 1; terminal of npm: pts/0; in the terminal's foreground group: yes; terminal closed
+19:47:38.1 ended after 125 ms, exit 129
+19:47:38.4 plugin lock: no plugin lease row; npm processes: 0; stage folders: 0
+19:47:38.5 $ openclaw plugins install @openclaw/acpx --force
+19:48:03.0 finished, exit 0, after 25 s; 
+
+=== Linux host, packed build 75550c2, a plugin with a git+ssh dependency. Can ssh ask for a key passphrase? A stand-in for ssh opens /dev/tty and asks, the probe types the answer. npm: a plugin packed with npm pack. Last: a Gateway in the foreground of the terminal carries out the install
+
+--- run 1 of 1
+2026-12-23T22:24:41Z build of 75550c2 (this pull request on d22cf49ac17)
+archive  ssh ran 3 time(s): asked, answer right; exit 0 after 3 s
+   Enter passphrase for key '/home/user/.ssh/id_ed25519': secret
+   Enter passphrase for key '/home/user/.ssh/id_ed25519': secret
+   Installed plugin: ask-fixture
+   Saved for the next Gateway start.
+git      ssh ran 3 time(s): asked, answer right; exit 0 after 3 s
+   Enter passphrase for key '/home/user/.ssh/id_ed25519': secret
+   Enter passphrase for key '/home/user/.ssh/id_ed25519': secret
+   Installed plugin: ask-fixture
+   Saved for the next Gateway start.
+npm      ssh ran 4 time(s): could not open the terminal; exit 1 after 2 s
+   Installing to ~/state/npm/projects/ask-fixture…
+   Installing ~/fixture.tgz into ~/state/npm/projects/.op
+   npm install failed: npm error code 128\nnpm error An unknown git error occurred\nnpm error command git --no-replace-objects ls-remote ssh://host.invalid/private-dependency.git\nnpm error fatal: Co
+   
+gateway on a terminal, archive: Gateway up; ssh ran 1 time(s): could not open the terminal; command exit 1 after 3 s
+   This source is outside ClawHub review and trust metadata. Only continue if you trust the publisher, package contents, and install source.
+   Cannot admit plugins.install (hook fallback) for openclaw plugins install (hook fallback) in state root ~/state: This operation
+2026-12-23T22:24:59Z end
+
+=== Linux host, packed build 75550c2, the same install stopped while ssh asks. ctrlc and hangup on the terminal, TERM: SIGTERM to the command alone. For npm ssh cannot ask and hangs instead
+
+--- run 1 of 1
+2026-12-23T22:24:59Z build of 75550c2 (this pull request on d22cf49ac17)
+archive ctrlc  question 1 (on the terminal): ended after 0.08 s, code 130; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+archive hangup question 1 (on the terminal): ended after 0.08 s, code not seen, terminal gone; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+archive TERM   question 1 (on the terminal): ended after 0.08 s, code 143; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+git     ctrlc  question 1 (on the terminal): ended after 0.17 s, code 130; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+git     hangup question 1 (on the terminal): ended after 0.09 s, code not seen, terminal gone; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+git     TERM   question 1 (on the terminal): ended after 0.08 s, code 143; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+npm     ctrlc  question 1 (ssh has no terminal): ended after 0.23 s, code 130; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+npm     hangup question 1 (ssh has no terminal): ended after 0.19 s, code not seen, terminal gone; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+npm     TERM   question 1 (ssh has no terminal): ended after 0.20 s, code 143; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+archive TERM   question 2 (on the terminal): ended after 0.10 s, code 143; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+archive TERM   question 3 (on the terminal): ended after 0.10 s, code 143; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+2026-12-23T22:26:27Z end
+
+=== Linux host, packed build 75550c2, a local registry that stops answering. openclaw plugins uninstall of a plugin in the older shared npm folder, on a terminal, stopped while npm runs, then run again. uninstall: during npm uninstall. uninstall-cleanup: during the npm run that follows it. TERM: SIGTERM
+
+--- run 1 of 1
+2026-12-23T22:27:22Z build of 75550c2 (this pull request on d22cf49ac17)
+-- uninstall
+   before: config entry {"enabled": true}; record kept; files present; npm manifest lists it
+uninstall       ctrlc   exit 130 after 0.27 s; npm gone; lease free
+   after the stop: config entry {"enabled": false}; record kept; files present; npm manifest lists it
+   again: exit 0; config entry {"enabled": false}; no record; files gone; npm manifest without it
+     Uninstalled plugin "interrupt-fixture". Removed: plugin settings, install record, directory.
+     Saved for the next Gateway start.
+-- uninstall
+   before: config entry {"enabled": true}; record kept; files present; npm manifest lists it
+uninstall       hangup  exit 129 after 0.30 s; npm gone; lease free
+   after the stop: config entry {"enabled": false}; record kept; files present; npm manifest lists it
+   again: exit 0; config entry {"enabled": false}; no record; files gone; npm manifest without it
+     Uninstalled plugin "interrupt-fixture". Removed: plugin settings, install record, directory.
+     Saved for the next Gateway start.
+-- uninstall
+   before: config entry {"enabled": true}; record kept; files present; npm manifest lists it
+uninstall       TERM    exit 143 after 0.30 s; npm gone; lease free
+   after the stop: config entry {"enabled": false}; record kept; files present; npm manifest lists it
+   again: exit 0; config entry {"enabled": false}; no record; files gone; npm manifest without it
+     Uninstalled plugin "interrupt-fixture". Removed: plugin settings, install record, directory.
+     Saved for the next Gateway start.
+-- uninstall-cleanup
+   before: config entry {"enabled": true}; record kept; files present; npm manifest lists it
+uninstall       ctrlc   exit 130 after 0.08 s; npm gone; lease free
+   after the stop: config entry {"enabled": false}; record kept; files gone; npm manifest without it
+   again: exit 0; config entry {"enabled": false}; no record; files gone; npm manifest without it
+     Uninstalled plugin "interrupt-fixture". Removed: plugin settings, install record.
+     Saved for the next Gateway start.
+-- uninstall-cleanup
+   before: config entry {"enabled": true}; record kept; files present; npm manifest lists it
+uninstall       hangup  exit 129 after 0.10 s; npm gone; lease free
+   after the stop: config entry {"enabled": false}; record kept; files gone; npm manifest without it
+   again: exit 0; config entry {"enabled": false}; no record; files gone; npm manifest without it
+     Uninstalled plugin "interrupt-fixture". Removed: plugin settings, install record.
+     Saved for the next Gateway start.
+-- uninstall-cleanup
+   before: config entry {"enabled": true}; record kept; files present; npm manifest lists it
+uninstall       TERM    exit 143 after 0.10 s; npm gone; lease free
+   after the stop: config entry {"enabled": false}; record kept; files gone; npm manifest without it
+   again: exit 0; config entry {"enabled": false}; no record; files gone; npm manifest without it
+     Uninstalled plugin "interrupt-fixture". Removed: plugin settings, install record.
+     Saved for the next Gateway start.
+2026-12-23T22:28:19Z end
+
+=== Linux host, packed build 75550c2, a local registry that stops answering. A running Gateway carries out the command and is stopped with SIGTERM while npm runs. Then the same command again with the Gateway stopped
+
+--- run 1 of 1
+2026-12-23T22:28:19Z build of 75550c2 (this pull request on d22cf49ac17)
+-- uninstall
+   before: config {"enabled": true}; record kept (1.0.0); files present, stage folders 0; shared npm package.json lists it
+uninstall       SIGTERM to the Gateway: exit 0 after 0.5 s; npm stopped 0.0 s after the signal; lease free
+   command: exit 1 | Will remove: plugin settings, install record, directory: $OPENCLAW_HOME/state/npm/node_modules/interrupt-fixture | Lost the connection to OpenClaw. | Your request may have completed. Check its result before trying again. | Check the Control UI or run `openclaw gateway status` in your terminal.
+   after the stop: config {"enabled": false}; record kept (1.0.0); files present, stage folders 0; shared npm package.json lists it
+   again, Gateway stopped: exit 0; config {"enabled": false}; no record; files gone, stage folders 0; shared npm package.json without it | Uninstalled plugin "interrupt-fixture". Removed: plugin settings, install record, directory. | Saved for the next Gateway start.
+-- uninstall-cleanup
+   before: config {"enabled": true}; record kept (1.0.0); files present, stage folders 0; shared npm package.json lists it
+uninstall       SIGTERM to the Gateway: exit 0 after 0.3 s; npm stopped 0.0 s after the signal; lease free
+   command: exit 1 | Will remove: plugin settings, install record, directory: $OPENCLAW_HOME/state/npm/node_modules/interrupt-fixture | Lost the connection to OpenClaw. | Your request may have completed. Check its result before trying again. | Check the Control UI or run `openclaw gateway status` in your terminal.
+   after the stop: config {"enabled": false}; record kept (1.0.0); files gone, stage folders 0; shared npm package.json without it
+   again, Gateway stopped: exit 0; config {"enabled": false}; no record; files gone, stage folders 0; shared npm package.json without it | Uninstalled plugin "interrupt-fixture". Removed: plugin settings, install record. | Saved for the next Gateway start.
+-- install-npm
+   before: config null; no record; files gone, stage folders 0
+install-npm     SIGTERM to the Gateway: exit 0 after 0.5 s; npm stopped 0.0 s after the signal; lease free
+   command: exit 1 | WARNING - Installing plugin from npm registry: npm:interrupt-fixture | This source is outside ClawHub review and trust metadata. Only continue if you trust the publisher, package contents, and install source. | gateway closed (1012): service restart
+   after the stop: config null; no record; files gone, stage folders 0
+   again, Gateway stopped: exit 0; config {"enabled": true}; record kept (1.0.0); files present, stage folders 0 | Installed plugin: interrupt-fixture | Saved for the next Gateway start.
+-- install-archive
+   before: config null; no record; files gone, stage folders 0
+install-archive SIGTERM to the Gateway: exit 0 after 0.4 s; npm stopped 0.0 s after the signal; lease free
+   command: exit 1 | WARNING - Installing plugin from local archive: ~/fixture.tgz | This source is outside ClawHub review and trust metadata. Only continue if you trust the publisher, package contents, and install source. | gateway closed (1012): service restart
+   after the stop: config null; no record; files gone, stage folders 0
+   again, Gateway stopped: exit 0; config {"enabled": true}; record kept (1.0.0); files present, stage folders 0 | Installed plugin: interrupt-fixture | Saved for the next Gateway start.
+2026-12-23T22:29:19Z end
+
+=== Linux host, packed build 75550c2, a local registry that stops answering. Every plugin entry point stopped while npm runs. ctrlc and hangup on a terminal, TERM: SIGTERM
+
+--- run 1 of 1
+2026-12-23T22:26:27Z build of 75550c2 (this pull request on d22cf49ac17)
+install-archive ctrlc   exit 130 after 0.07 s; npm gone; lease free
+install-archive hangup  exit 129 after 0.15 s; npm gone; lease free
+install-archive TERM    exit 143 after 0.10 s; npm gone; lease free
+install-npm     ctrlc   exit 130 after 0.20 s; npm gone; lease free
+install-npm     hangup  exit 129 after 0.20 s; npm gone; lease free
+install-npm     TERM    exit 143 after 0.25 s; npm gone; lease free
+install-pack    ctrlc   exit 130 after 0.23 s; npm gone; lease free
+install-pack    hangup  exit 129 after 0.20 s; npm gone; lease free
+install-pack    TERM    exit 143 after 0.20 s; npm gone; lease free
+update          ctrlc   exit 130 after 0.19 s; npm gone; lease free
+update          hangup  exit 129 after 0.20 s; npm gone; lease free
+update          TERM    exit 143 after 0.20 s; npm gone; lease free
+channels-add    ctrlc   exit 130 after 0.22 s; npm gone; lease free
+channels-add    hangup  exit 129 after 0.30 s; npm gone; lease free
+channels-add    TERM    exit 143 after 0.25 s; npm gone; lease free
+2026-12-23T22:27:22Z end
+
+=== macOS 27.3, the packed build, a plugin with a git+ssh dependency, stopped while ssh asks, on a real terminal of an interactive shell. The leftovers stay alive during the second run
+
+--- run 1 of 1
+2026-12-23T22:17:30Z build of 75550c2 (this pull request on d22cf49ac17), macOS 27.3, Node v26.13.1
+archive TERM   question 1 (on the terminal): ended after 0.13 s, code 143; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+archive TERM   question 2 (on the terminal): ended after 0.13 s, code 143; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+archive TERM   question 3 (on the terminal): ended after 0.47 s, code 143; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+archive ctrlc  question 1 (on the terminal): ended after 0.13 s, code 130; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+archive hangup question 1 (on the terminal): ended after 0.12 s, code not seen, terminal gone; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+git     TERM   question 1 (on the terminal): ended after 0.13 s, code 143; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+git     ctrlc  question 1 (on the terminal): ended after 0.13 s, code 130; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+git     hangup question 1 (on the terminal): ended after 0.12 s, code not seen, terminal gone; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+   again: exit 0, asked 3 time(s)
+npm     TERM   question 1 (ssh has no terminal): ended after 0.41 s, code 143; lease free; children before the stop 3, left when the command ended 0, 3 s later 0; stage folders 0
+2026-12-23T22:19:00Z end
+
+=== the same, but a script started the command, so it shares the script's process group, and it gets SIGTERM alone
+
+--- run 1 of 1
+2026-12-23T22:21:03Z build of 75550c2 (this pull request on d22cf49ac17), macOS 27.3, Node v26.13.1, started by a script
+archive TERM   question 1 (on the terminal): ended after 0.13 s, code 143; lease free; children before the stop 3, left when the command ended 2, 3 s later 2; stage folders 0
+   left: /Applications/Xcode.app/Contents/Developer/usr/bin/git --no-replace-objects ls-remote ssh://host.invalid/private-dependency.git [cwd ~/state/extensions/.openclaw-install-stage-OHTEWm]
+   left: /bin/bash ~/bin/ssh -o SendEnv=GIT_PROTOCOL host.invalid git-upload-pack '/private-dependency.git' [cwd ~/state/extensions/.openclaw-install-stage-OHTEWm]
+   git clone targets in the npm cache: ['git-clone26A3uA']
+   again: exit 0, asked 3 time(s)
+   leftovers after the second run: 2
+archive TERM   question 2 (on the terminal): ended after 0.11 s, code 143; lease free; children before the stop 3, left when the command ended 2, 3 s later 2; stage folders 0
+   left: /Applications/Xcode.app/Contents/Developer/usr/bin/git --no-replace-objects clone ssh://host.invalid/private-dependency.git ~/.npm/_cacache/tmp/git-cloneXjIcz0 --recurse-submodules [cwd ~/state/extensions/.openclaw-install-stage-c5vxY1]
+   left: /bin/bash ~/bin/ssh -o SendEnv=GIT_PROTOCOL host.invalid git-upload-pack '/private-dependency.git' [cwd ~/state/extensions/.openclaw-install-stage-c5vxY1]
+   git clone targets in the npm cache: ['git-cloneXjIcz0']
+   again: exit 0, asked 3 time(s)
+   leftovers after the second run: 2
+archive TERM   question 3 (on the terminal): ended after 0.47 s, code 143; lease free; children before the stop 3, left when the command ended 2, 3 s later 2; stage folders 0
+   left: /Applications/Xcode.app/Contents/Developer/usr/bin/git --no-replace-objects clone ssh://host.invalid/private-dependency.git ~/.npm/_cacache/tmp/git-clone398Keb --recurse-submodules [cwd ~/state/extensions/.openclaw-install-stage-7rKBOX]
+   left: /bin/bash ~/bin/ssh -o SendEnv=GIT_PROTOCOL host.invalid git-upload-pack '/private-dependency.git' [cwd ~/state/extensions/.openclaw-install-stage-7rKBOX]
+   git clone targets in the npm cache: ['git-clone398Keb']
+   again: exit 0, asked 3 time(s)
+   leftovers after the second run: 2
+git     TERM   question 1 (on the terminal): ended after 0.14 s, code 143; lease free; children before the stop 3, left when the command ended 2, 3 s later 2; stage folders 0
+   left: /Applications/Xcode.app/Contents/Developer/usr/bin/git --no-replace-objects ls-remote ssh://host.invalid/private-dependency.git [cwd ~/state/git/git-b5ffb1cc53221c6f/.openclaw-install-stage-pVO4yo]
+   left: /bin/bash ~/bin/ssh -o SendEnv=GIT_PROTOCOL host.invalid git-upload-pack '/private-dependency.git' [cwd ~/state/git/git-b5ffb1cc53221c6f/.openclaw-install-stage-pVO4yo]
+   git clone targets in the npm cache: ['git-cloneBSWn61']
+   again: exit 0, asked 3 time(s)
+   leftovers after the second run: 2
+git     TERM   question 2 (on the terminal): ended after 0.14 s, code 143; lease free; children before the stop 3, left when the command ended 2, 3 s later 2; stage folders 0
+   left: /Applications/Xcode.app/Contents/Developer/usr/bin/git --no-replace-objects clone ssh://host.invalid/private-dependency.git ~/.npm/_cacache/tmp/git-clone674Ge7 --recurse-submodules [cwd ~/state/git/git-da41059450c75acf/.openclaw-install-stage-XraOaK]
+   left: /bin/bash ~/bin/ssh -o SendEnv=GIT_PROTOCOL host.invalid git-upload-pack '/private-dependency.git' [cwd ~/state/git/git-da41059450c75acf/.openclaw-install-stage-XraOaK]
+   git clone targets in the npm cache: ['git-clone674Ge7']
+   again: exit 0, asked 3 time(s)
+   leftovers after the second run: 2
+git     TERM   question 3 (on the terminal): ended after 0.48 s, code 143; lease free; children before the stop 3, left when the command ended 2, 3 s later 2; stage folders 0
+   left: /Applications/Xcode.app/Contents/Developer/usr/bin/git --no-replace-objects clone ssh://host.invalid/private-dependency.git ~/.npm/_cacache/tmp/git-clonexZToLo --recurse-submodules [cwd ~/state/git/git-4f4d56f4f49bd9d1/.openclaw-install-stage-zUqWZY]
+   left: /bin/bash ~/bin/ssh -o SendEnv=GIT_PROTOCOL host.invalid git-upload-pack '/private-dependency.git' [cwd ~/state/git/git-4f4d56f4f49bd9d1/.openclaw-install-stage-zUqWZY]
+   git clone targets in the npm cache: ['git-clonexZToLo']
+   again: exit 0, asked 3 time(s)
+   leftovers after the second run: 2
+2026-12-23T22:22:08Z end
+
+=== Windows 11, the packed build, cmd.exe in a real console, a registry that stops answering. Ctrl+C is typed, or the console is closed by dropping its connection. 
+
+--- run 1 of 1
+2026-12-23T22:26:25Z build of 75550c2 (this pull request on d22cf49ac17), Windows 11, Node 26.14.0
+fix install-archive Ctrl+C in the console: ended after 0.5 s, exit 130; processes before the stop 2; lease free; stage folders 0; processes left 0
+   again: exit 0 after 20 s; installed
+fix install-archive console closed: after 1 s: lease free; stage folders 0; processes left 0
+   after 10 s: lease free; stage folders 0; processes left 0
+fix install-npm Ctrl+C in the console: ended after 1.5 s, exit 130; processes before the stop 1; lease free; stage folders 0; processes left 0
+   again: exit 0 after 29 s; installed
+fix install-npm console closed: after 1 s: lease held, 288 s left; stage folders 1; processes left 1
+     left: 444<7636 "C:\Program Files\nodejs\node.exe" "C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js" install --omit=dev --omit=peer --legacy-peer-deps --loglevel=error --ignore-scripts --no-audit --no-fund
+   after 10 s: lease held, 278 s left; stage folders 1; processes left 0
+fix install-pack Ctrl+C in the console: ended after 1.5 s, exit 130; processes before the stop 2; lease free; stage folders 0; processes left 0
+   again: exit 0 after 30 s; installed
+fix install-pack console closed: after 1 s: lease held, 287 s left; stage folders 1; processes left 2
+     left: 7044<1776 node  \fix\node_modules\openclaw\openclaw.mjs plugins install npm-pack:~\fixture.tgz --force --accept-capabilities
+     left: 4312<7044 "C:\Program Files\nodejs\node.exe" "C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js" install --omit=dev --omit=peer --legacy-peer-deps --loglevel=error --ignore-scripts --no-audit --no-fund
+   after 10 s: lease held, 277 s left; stage folders 1; processes left 0
+2026-12-23T22:31:07Z end
+
