@@ -1,102 +1,80 @@
-OpenClaw build: this change, 82395454753
+OpenClaw build: this change, 12c9dbe7923
 Command: openclaw doctor --fix --non-interactive --yes
-Six official plugins 2026.12.19 (acpx, brave, discord, feishu, perplexity, slack), Gateway stopped, Node 24.24.0
+Six official plugins 2026.12.19 (acpx, brave, discord, feishu, perplexity, slack), Gateway stopped, Node 24.24.0 (the Windows part of 8, and 9: Node 26.14.0)
 
-1. HOME on NFSv4.1: Linux kernel NFS server (sync export, ext4) and client over loopback in one virtual machine.
-   The virtual disk ignores flushes, so the seconds are a best case. Counts are the difference of /proc/self/mountstats.
+1. Doctor with HOME on NFSv4.1: Linux kernel NFS server (sync export, ext4) and client over loopback in one virtual machine.
+   One run at a time, five per build, the two builds in alternating order (main, PR, PR, main, main, PR, ...). Each run starts from
+   a fresh copy of the same HOME, a new mount and empty caches. The virtual disk ignores flushes, so the seconds are a best case.
+   Counts are the difference of /proc/self/mountstats.
 
-run 1: exit 0, 150 s; "Doctor complete." printed: yes; process ended 6 s after its last output; "still stopping" notices: 0, "still alive" notices: 0
-  TOTAL            1570372   87.671s summed request time
-  CLOSE             298111   4.845s summed request time
-  DELEGRETURN       246372   18.301s summed request time
-  GETATTR           207330   3.512s summed request time
-  OPEN_NOATTR       205488   4.147s summed request time
-  REMOVE            109431   13.435s summed request time
-  SETATTR           101395   9.924s summed request time
-  OPEN               92826   10.873s summed request time
-  WRITE              85274   14.525s summed request time
-  LOOKUP             81030   1.623s summed request time
-  READ               71896   3.28s summed request time
-  ACCESS             38502   0.724s summed request time
-  READDIR            17955   0.942s summed request time
-  CREATE              8388   1.079s summed request time
+run 1: exit 0; last output after 155.3 s, process ended after 162.3 s (7.1 s later); requests 1557824, SETATTR 101397, READ 45849, REMOVE 109431 (51244 of them between last output and end)
+       "Doctor complete." printed: yes; "still stopping" notices: 0, "still alive" notices: 0
+run 2: exit 0; last output after 146.4 s, process ended after 153.0 s (6.6 s later); requests 1561204, SETATTR 101397, READ 45850, REMOVE 109431 (51270 of them between last output and end)
+       "Doctor complete." printed: yes; "still stopping" notices: 0, "still alive" notices: 0
+run 3: exit 0; last output after 138.1 s, process ended after 143.9 s (5.8 s later); requests 1548231, SETATTR 101395, READ 45708, REMOVE 109431 (48696 of them between last output and end)
+       "Doctor complete." printed: yes; "still stopping" notices: 0, "still alive" notices: 0
+run 4: exit 0; last output after 161.6 s, process ended after 168.6 s (7.0 s later); requests 1552937, SETATTR 101397, READ 45556, REMOVE 109432 (51788 of them between last output and end)
+       "Doctor complete." printed: yes; "still stopping" notices: 0, "still alive" notices: 0
+run 5: exit 0; last output after 185.5 s, process ended after 193.5 s (8.0 s later); requests 1567577, SETATTR 101402, READ 44316, REMOVE 109432 (52732 of them between last output and end)
+       "Doctor complete." printed: yes; "still stopping" notices: 2, "still alive" notices: 0
 
-run 2: exit 0, 169 s; "Doctor complete." printed: yes; process ended 9 s after its last output; "still stopping" notices: 0, "still alive" notices: 0
-  TOTAL            1556107   100.08s summed request time
-  CLOSE             288115   5.428s summed request time
-  DELEGRETURN       236370   20.666s summed request time
-  GETATTR           210249   4.07s summed request time
-  OPEN_NOATTR       195498   4.782s summed request time
-  REMOVE            109431   16.992s summed request time
-  SETATTR           101397   10.413s summed request time
-  OPEN               92816   11.869s summed request time
-  LOOKUP             90400   2.001s summed request time
-  WRITE              85274   16.139s summed request time
-  READ               67962   3.997s summed request time
-  ACCESS             46543   0.973s summed request time
-  READDIR            17278   1.094s summed request time
-  CREATE              8388   1.141s summed request time
+  last output:            median 155.3, range 138.1 to 185.5 s
+  process end:            median 162.3, range 143.9 to 193.5 s
+  from last output to end: median 7.0, range 5.8 to 8.0 s
+  time per REMOVE request: median 0.147, range 0.125 to 0.167 ms
+  requests:               median 1557824, range 1548231 to 1567577
 
-run 3: exit 0, 164 s; "Doctor complete." printed: yes; process ended 6 s after its last output; "still stopping" notices: 0, "still alive" notices: 0
-  TOTAL            1557096   92.646s summed request time
-  CLOSE             290174   5.442s summed request time
-  DELEGRETURN       238430   18.388s summed request time
-  GETATTR           213155   4.1s summed request time
-  OPEN_NOATTR       197551   4.782s summed request time
-  REMOVE            109431   13.478s summed request time
-  SETATTR           101397   10.548s summed request time
-  OPEN               92823   12.208s summed request time
-  WRITE              85274   14.436s summed request time
-  LOOKUP             80854   1.785s summed request time
-  READ               70754   3.799s summed request time
-  ACCESS             44501   0.902s summed request time
-  READDIR            18039   1.07s summed request time
-  CREATE              8388   1.175s summed request time
+  requests by kind, median of the five runs
+  CLOSE             292043
+  GETATTR           267510
+  DELEGRETURN       240966
+  OPEN_NOATTR       199434
+  REMOVE            109431
+  SETATTR           101397
+  OPEN               92771
+  WRITE              85038
+  LOOKUP             60637
+  READ               45708
+  ACCESS             36396
+  READDIR            11706
+  CREATE              8388
 
-2. The same on NFSv4.2
+2. Gateway start with the same HOME on the same NFSv4.1 mount, from start until /readyz answers; alternating order, twelve per build
 
-run 1: exit 0, 223 s; "Doctor complete." printed: yes; process ended 8 s after its last output; "still stopping" notices: 0, "still alive" notices: 0
-  TOTAL            1569445   136.945s summed request time
-  CLOSE             290406   7.677s summed request time
-  DELEGRETURN       238681   30.124s summed request time
-  GETATTR           218507   5.86s summed request time
-  OPEN_NOATTR       197790   6.911s summed request time
-  REMOVE            109432   19.659s summed request time
-  SETATTR           101405   14.992s summed request time
-  OPEN               92818   18.493s summed request time
-  LOOKUP             91276   2.702s summed request time
-  WRITE              83469   19.673s summed request time
-  READ               67862   5.016s summed request time
-  ACCESS             44339   1.161s summed request time
-  READDIR            17378   1.31s summed request time
-  CREATE              8388   1.649s summed request time
-  STATFS              1488   0.061s summed request time
-  COPY                1471   0.761s summed request time
+run  1: ready after 82.5 s; requests 492674, SETATTR 30755
+run  2: ready after 72.1 s; requests 493086, SETATTR 30758
+run  3: ready after 71.2 s; requests 495012, SETATTR 30757
+run  4: ready after 63.2 s; requests 493878, SETATTR 30755
+run  5: ready after 66.3 s; requests 493556, SETATTR 30757
+run  6: ready after 51.5 s; requests 492994, SETATTR 30755
+run  7: ready after 50.4 s; requests 493262, SETATTR 30754
+run  8: ready after 68.3 s; requests 501659, SETATTR 30756
+run  9: ready after 70.1 s; requests 494432, SETATTR 30756
+run 10: ready after 72.2 s; requests 493727, SETATTR 30757
+run 11: ready after 62.3 s; requests 496449, SETATTR 30757
+run 12: ready after 63.9 s; requests 492895, SETATTR 30757
 
-3. NFSv4.1 as in part 1, with delegations switched off on the server
+  ready:    median 67.3, range 50.4 to 82.5 s
+  requests: median 493642, range 492674 to 501659
+  SETATTR:  median 30756, range 30754 to 30758
+  stopping the Gateway right after it was ready: median 3.9, range 2.6 to 5.9 s; "still stopping after 5 seconds" in 2 of 12 stops
+  Not counted: one trial start, ready after 50.1 s
 
-run 1: exit 0, 210 s; "Doctor complete." printed: yes; process ended 6 s after its last output; "still stopping" notices: 0, "still alive" notices: 0
-  TOTAL            1347513   100.644s summed request time
-  CLOSE             308786   7.879s summed request time
-  OPEN_NOATTR       237105   7.433s summed request time
-  GETATTR           186875   4.795s summed request time
-  REMOVE            109432   15.342s summed request time
-  SETATTR           101403   14.53s summed request time
-  OPEN               92822   18.41s summed request time
-  LOOKUP             87453   2.229s summed request time
-  WRITE              85278   20.94s summed request time
-  READ               72255   4.478s summed request time
-  ACCESS             30135   0.78s summed request time
-  READDIR            17666   1.256s summed request time
-  CREATE              8388   1.868s summed request time
+3. Doctor with HOME on NFSv4.2, one run
 
-4. HOME on a local file system that can share blocks (same virtual machine, one run each).
+  exit 0, 141 s; requests 1562501, SETATTR 101395, READ 76564, WRITE 83465, COPY 1471, REMOVE 109431
+
+4. Doctor with HOME on a local file system that can share blocks (one run each).
    Extra space is the highest use seen during the run, sampled every 2 s, minus the use before it.
 
-  btrfs  exit 0, 55 s, extra space during the run 351 MB, after it 5 MB
-  xfs    exit 0, 53 s, extra space during the run 407 MB, after it 13 MB
+  btrfs  exit 0, 52 s, extra space during the run 349 MB, after it 6 MB
+  xfs    exit 0, 52 s, extra space during the run 476 MB, after it 13 MB
 
-5. HOME on local ext4, system calls counted with strace (run 2 repeats the command on the HOME that run 1 left)
+  Earlier single runs, extra space on XFS:
+    this change without a clone attempt (a183bf828b5): 800 MB, after it 6 MB
+    this change with a clone attempt (82395454753): 407 MB, after it 13 MB
+
+5. Doctor with HOME on local ext4, system calls counted with strace (run 2 repeats the command on the HOME that run 1 left)
 
   call                  run 1     run 2
   create               146041    144482
@@ -104,32 +82,81 @@ run 1: exit 0, 210 s; "Doctor complete." printed: yes; process ended 6 s after i
   fchmod                 3705      3647
   chmod                  6315      6171
   ftruncate               964       923
-  utimensat               957       919
+  utimensat               955       919
   fchown                  948       912
   copy_file_range        3023      2991
   pwrite64             138686    135111
-  metadata total        12889     12572
+  metadata total        12887     12572
 
-6. HOME on local ext4, no tracing, ten runs started at the same time as the other build; the builds swapped containers after five
+6. One Gateway start on local ext4 under strace, from start to 5 s after /readyz answered
 
-run 1: exit 0, 60.3 s
-run 2: exit 0, 56.2 s
-run 3: exit 0, 57.1 s
-run 4: exit 0, 58.3 s
-run 5: exit 0, 46.9 s
-run 6: exit 0, 49.8 s
-run 7: exit 0, 52.8 s
-run 8: exit 0, 55.2 s
-run 9: exit 0, 48.1 s
-run 10: exit 0, 48.1 s
-median: 54.0 s
-
-7. One Gateway start on local ext4 under strace, from start to 5 s after /readyz answered
-
-  create              33266
-  fchmod                888
+  create              32879
+  fchmod                889
   chmod                 167
-  ftruncate              58
-  utimensat              40
+  ftruncate              68
+  utimensat              41
   fchown                 36
-  metadata total       1189
+  metadata total       1201
+
+7. Doctor with HOME on local ext4, no tracing, ten runs at the same time as the other build (measured with 82395454753, an earlier version of this change)
+
+  seconds: 60.3, 56.2, 57.1, 58.3, 46.9, 49.8, 52.8, 55.2, 48.1, 48.1
+  median 54.0, range 46.9 to 60.3 s
+
+8. What a copied file keeps: the plugin copy of this build run on two files of a second group of the user (Linux),
+   and on two files with the Hidden and System attributes and a named stream (Windows 11, NTFS). small = 10 to 100 bytes, large = over 64 KiB
+
+  user group 1000 second group 4
+  source small.txt: group 4 mode 640; large.bin: group 4 mode 640;
+  copy, this build: small.txt: group 4 mode 640; large.bin: group 4 mode 640;
+  copy, earlier version of the change (82395454753): small.txt: group 1000 mode 640; large.bin: group 4 mode 640;
+  source small.txt: attributes SH stream kept; large.bin: attributes SH stream kept;
+  copy, this build: small.txt: attributes ASH stream kept; large.bin: attributes ASH stream kept;
+  copy, earlier version of the change (82395454753): small.txt: attributes A stream missing; large.bin: attributes ASH stream kept;
+
+9. Gateway plugin reload on Windows 11: a demo plugin with a small asset.txt. Before reload 2 and 3 the asset in the running plugin's private
+   copy is set to Hidden. A reload first makes a recovery copy of the running version; reload 3 fails on purpose and the recovery copy is used again.
+
+  after the start
+    new private copy asset.txt: Archive
+  reload 1: after the installed asset was hidden
+    recovery copy    asset.txt: Archive
+    new private copy asset.txt: Archive
+  hide the asset in the 1 private copies of the running plugin
+    new private copy asset.txt: Hidden, Archive
+  reload 2: with the private copy hidden, new version loads
+    recovery copy    asset.txt: Hidden, Archive
+    new private copy asset.txt: Archive
+    new private copy asset.txt: Hidden, Archive
+  reload 3: with the private copy hidden, new version fails and the old one is restored
+    recovery copy    asset.txt: Hidden, Archive
+    new private copy asset.txt: Archive
+  in use after the restore: recovery copy Hidden, Archive
+
+   The same with the earlier version of the change (82395454753)
+
+  after the start
+    new private copy asset.txt: Archive
+  reload 1: after the installed asset was hidden
+    recovery copy    asset.txt: Archive
+    new private copy asset.txt: Archive
+  hide the asset in the 1 private copies of the running plugin
+    new private copy asset.txt: Hidden, Archive
+  reload 2: with the private copy hidden, new version loads
+    recovery copy    asset.txt: Archive
+    new private copy asset.txt: Archive
+    new private copy asset.txt: Hidden, Archive
+  reload 3: with the private copy hidden, new version fails and the old one is restored
+    recovery copy    asset.txt: Archive
+    new private copy asset.txt: Archive
+  in use after the restore: recovery copy Archive
+
+10. Removing 12,000 small files over NFSv4.1 after writing them in six ways with plain Node calls (not one of the two builds; the same table is in both files)
+
+  written with              removed at once (5 rounds)     removed 12 s later (3 rounds)
+  node copy                      1.58 s (1.36 to 1.78)             1.63 s (1.43 to 1.69)
+  write                          1.53 s (1.38 to 1.96)             1.46 s (1.44 to 1.49)
+  write+times                    1.57 s (1.34 to 1.88)             1.51 s (1.50 to 1.85)
+  write+mode                     1.62 s (1.38 to 1.87)             1.44 s (1.36 to 1.77)
+  write+length                   1.72 s (1.51 to 1.82)             1.60 s (1.47 to 1.77)
+  node copy, then mode           1.63 s (1.47 to 1.73)             1.52 s (1.37 to 1.92)
