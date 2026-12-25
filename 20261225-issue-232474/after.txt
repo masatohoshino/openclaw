@@ -1,0 +1,103 @@
+After: 89ec9d9ffd1 plus this pull request (ced8ccd6d4f)
+Built from source (pnpm build) on Linux. One isolated Gateway, running on Node 24.24.0, with its own state directory and port, webchat sessions, agents.defaults.maxConcurrent 8. Memory flush at its default settings.
+Model: a scripted chat-completions server on loopback. The parent calls sessions_spawn, the helper answers after 6 s and reports 90000 tokens of context, which triggers the flush. The flush request is held for the time given, then writes one line to the day's memory file.
+
+== Four rounds, three helpers each: a and b with a 150 s flush, c with no flush (small context). Then three single cases:
+   long = the helper works for 45 s, flush 5 s; deflt = completionTarget left unset, flush 150 s; delete = cleanup "delete", flush 150 s
+
+tag        flush-start  parent-woken  wakes  flush-end   (seconds after the helper's answer)
+r1-b               0.3           0.9      1      150.6 
+r1-a               0.4           1.0      1      150.7 
+r1-c                 -           0.9      1          - 
+r2-b               0.3           0.7      1      150.5 
+r2-a               0.2           0.8      1      150.5 
+r2-c                 -           0.6      1          - 
+r3-a               0.4           1.2      1      150.6 
+r3-b               0.4           0.8      1      150.6 
+r3-c                 -           0.4      1          - 
+r4-a               0.2           0.7      1      150.4 
+r4-b               0.3           0.9      1      150.5 
+r4-c                 -           0.7      1          - 
+delete             0.1         never      0      150.3 
+long               0.1           0.3      1        5.4 
+deflt              0.2           0.6      1      150.4 
+
+parent-woken: when the parent's next model request arrived, seconds after the helper's answer. wakes: how many such requests.
+
+== Gateway log: results filed in the parent's history without waking it
+1 lines (the cleanup "delete" helper, which still waits for the flush by design)
+19:13:48.841+09:00 [agents/subagent-registry] Subagent status appended to requester history
+
+== One parent chat as stored (round 2, helper a)
+chat of helper r2-a
+  19:02:57  user        "PARENTGO TAG=r2-a FLUSHMS=150000 USAGE=90000"
+  19:02:58  assistant   "[toolCall sessions_spawn]"
+  19:02:58  toolResult  "{\"status\":\"accepted\",\"childSessionKey\":\"agent:main:subagent:583d6361-01fc-4d3f-b621-987f2fde8f86\",\"label\":\"helper-r2-a\",\"runId\":\"f54d4ab4-55ed-4215-9e7a-14365deafd93\",\"mode\":\"run\",\"expectsCompletionMessage\":true,\"completionTarget\":\"parent\",\"context\":\"isolated\",\"note\":\"The result returns privately to the requester. No result is automatically sent to a channel; the requester reviews the result and continues any unfinis…"
+  19:02:58  assistant   "started, will report"
+  19:03:06  user        "Continue the OpenClaw runtime event."
+  19:03:06  assistant   "parent reviewed r2-a"
+
+== Memory file written by the flushes
+FLUSHNOTE r1-a
+FLUSHNOTE r1-b
+FLUSHNOTE r2-a
+FLUSHNOTE r2-b
+FLUSHNOTE r3-b
+FLUSHNOTE r3-a
+FLUSHNOTE r4-a
+FLUSHNOTE r4-b
+FLUSHNOTE long
+FLUSHNOTE delete
+FLUSHNOTE deflt
+
+== Order of the race: a copy of the fixed build with one extra log line per wait, 25 helpers with a 4 s flush
+     19 the flush held the session when the wait began
+      6 the notice began waiting during the helper's own turn
+tag        flush-start  parent-woken  wakes  flush-end   (seconds after the helper's answer)
+o0-a               0.2           0.5      1        4.5 
+o1-a               0.6           1.2      1        4.8 
+o1-b               0.5           1.6      1        4.7 
+o1-c               0.5           1.9      1        4.7 
+o2-c               0.4           0.9      1        4.7 
+o2-a               0.4           0.8      1        4.6 
+o2-b               0.4           0.9      1        4.6 
+o3-a               0.2           0.7      1        4.4 
+o3-c               0.2           1.0      1        4.4 
+o3-b               0.3           1.2      1        4.5 
+o4-a               0.6           1.2      1        4.8 
+o4-b               0.5           1.7      1        4.7 
+o4-c               0.5           1.3      1        4.7 
+o5-b               0.2           0.6      1        4.4 
+o5-c               0.3           0.5      1        4.5 
+o5-a               0.3           0.6      1        4.5 
+o6-c               0.3           1.6      1        4.6 
+o6-b               1.0           1.8      1        5.3 
+o6-a               1.1           1.8      1        5.3 
+o7-a               0.2           0.8      1        4.4 
+o7-b               0.3           0.9      1        4.5 
+o7-c               0.4           1.0      1        4.6 
+o8-c               0.3           0.7      1        4.5 
+o8-b               0.3           0.8      1        4.6 
+o8-a               0.3           0.8      1        4.6 
+results filed in history without a wake: 0
+
+== Fixed build with a real local model: Ollama qwen3.5:9b on the CPU, num_ctx 32768, agents.defaults.compaction.memoryFlush.softThresholdTokens 6500
+Times of the model requests (JST). The flush ended without writing a note.
+  19:36:27.961  request 16  helper       sent
+  19:40:47.374  request 16  helper       answered, prompt tokens 14322
+  19:40:47.455  request 17  helper       sent
+  19:45:54.801  request 17  helper       answered, prompt tokens 21993
+  19:45:54.923  request 18  helper       sent
+  19:46:30.309  request 18  helper       answered, prompt tokens 22780
+  19:46:30.692  request 19  memory flush sent
+  19:46:31.844  request 20  woken parent sent
+  19:46:47.846  request 19  memory flush answered, prompt tokens 23185
+  19:53:56.333  request 20  woken parent answered, prompt tokens 13064
+the parent chat as stored
+  19:26:29  user        "Use your sessions_spawn tool to start one sub-agent (runtime \"subagent\"). Pass this as its task: \"Read the file inventory.txt in your workspace with the read tool until you have seen all 700 rows. Then answer with the shelf number of row 700.\" You must call the tool; do not answer in text first."
+  19:32:49  assistant   "[toolCall sessions_spawn]"
+  19:32:49  toolResult  "{\"status\":\"accepted\",\"childSessionKey\":\"agent:main:subagent:c5b21745-c574-4e67-a288-d2cf1a8c016e\",\"runId\":\"ae127cce-9851-42aa-91d4-7705def5beea\",\"mode\":\"run\",\"expectsCompletionMessage\":true,\"context\":\"isolated\",\"note\":\"The final reply returns to the requester as a completion event. Continue any independent work. Wait for completion events for ALL required children before your final answer; never busy-poll. A late com…"
+  19:33:05  assistant   "Sub-agent spawned. It will read inventory.txt and reply with the shelf number from row 700 when complete."
+  19:46:31  user        "Continue the OpenClaw runtime event."
+  19:53:56  assistant   "The sub-agent completed its task. The shelf number of row 700 is **56**."
+results filed in history without a wake: 0
