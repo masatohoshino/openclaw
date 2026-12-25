@@ -1,4 +1,4 @@
-Built from 4f8d97255a2 (main 27b12ecfb15 plus this change). Each count is notifications received out of 3 tries.
+Built from 6069eac8693 (main 27b12ecfb15 plus this change). Each count is notifications received out of 3 tries.
 Approvals are left out: this change does not touch them.
 Settings: Agent finished and Agent question on; "default" columns use Sessions involving me, "all" columns use All sessions.
 
@@ -16,6 +16,6 @@ Question, your chat             3 of 3            3 of 3            Backup plan
 Question without a chat         0 of 3            3 of 3            Agent question
 
 Chrome 159 with its real push service, one person, Sessions involving me, Detailed
-11:07:27 push endpoint host: fcm.googleapis.com
-11:07:32 answer: notifications in the browser: ["Backup plan | Finished its response."]
-11:07:38 question: notifications in the browser: ["Backup plan | Waiting for your answer. / How many daily backups should I keep?"]
+12:46:45 push endpoint host: fcm.googleapis.com
+12:46:51 answer: notifications in the browser: ["Backup plan | Finished its response."]
+12:46:57 question: notifications in the browser: ["Backup plan | Waiting for your answer. / How many daily backups should I keep?"]
