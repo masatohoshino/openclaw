@@ -1,0 +1,53 @@
+Built from 6069eac8693. Isolated Gateway without a default operator role, trusted-proxy sign-in.
+Web Push messages as decrypted by a local push receiver. Endpoints, credentials and names are left out.
+Agent question on, Names only, for every browser. "main" is the agent's id: an incognito chat has no name here.
+
+Browsers (A, B and D belong to the same signed-in administrator)
+  A  administrator, browser approved with admin, All sessions
+     approved operator scopes: admin, approvals, questions, read, write
+     device token scopes:      admin, approvals, questions, read, write
+  B  administrator, browser approved without admin, All sessions
+     approved operator scopes: approvals, questions, read, write
+     device token scopes:      admin, approvals, questions, read, write
+  C  another person, not an administrator, All sessions
+     approved operator scopes: approvals, questions, read, write
+     device token scopes:      approvals, questions, read, write
+  D  administrator, browser approved with admin, Sessions involving me
+     approved operator scopes: admin, approvals, questions, read, write
+     device token scopes:      admin, approvals, questions, read, write
+
+Question in A's incognito chat, try 1
+  A  push received: {"title":"main","body":"Waiting for your answer."}
+  B  no push
+  C  no push
+  D  no push
+
+Question in A's incognito chat, try 2
+  A  push received: {"title":"main","body":"Waiting for your answer."}
+  B  no push
+  C  no push
+  D  no push
+
+Question in A's incognito chat, try 3
+  A  push received: {"title":"main","body":"Waiting for your answer."}
+  B  no push
+  C  no push
+  D  no push
+
+Question in A's ordinary chat, try 1
+  A  push received: {"title":"Travel plan","body":"Waiting for your answer."}
+  B  no push
+  C  push received: {"title":"Travel plan","body":"Waiting for your answer."}
+  D  push received: {"title":"Travel plan","body":"Waiting for your answer."}
+
+Question in A's ordinary chat, try 2
+  A  push received: {"title":"Travel plan","body":"Waiting for your answer."}
+  B  no push
+  C  push received: {"title":"Travel plan","body":"Waiting for your answer."}
+  D  push received: {"title":"Travel plan","body":"Waiting for your answer."}
+
+Question in A's ordinary chat, try 3
+  A  push received: {"title":"Travel plan","body":"Waiting for your answer."}
+  B  no push
+  C  push received: {"title":"Travel plan","body":"Waiting for your answer."}
+  D  push received: {"title":"Travel plan","body":"Waiting for your answer."}
