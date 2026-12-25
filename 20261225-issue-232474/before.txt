@@ -1,0 +1,60 @@
+Before: openclaw/openclaw main 89ec9d9ffd1
+Built from source (pnpm build) on Linux. One isolated Gateway, running on Node 24.24.0, with its own state directory and port, webchat sessions, agents.defaults.maxConcurrent 8. Memory flush at its default settings.
+Model: a scripted chat-completions server on loopback. The parent calls sessions_spawn, the helper answers after 6 s and reports 90000 tokens of context, which triggers the flush. The flush request is held for the time given, then writes one line to the day's memory file.
+
+== Four rounds, three helpers each: a and b with a 150 s flush, c with no flush (small context). Then three single cases:
+   long = the helper works for 45 s, flush 5 s; deflt = completionTarget left unset, flush 150 s; delete = cleanup "delete", flush 150 s
+
+tag        flush-start  parent-woken  wakes  flush-end   (seconds after the helper's answer)
+r1-a               0.3         never      0      150.6 
+r1-b               0.4         never      0      150.7 
+r1-c                 -           0.8      1          - 
+r2-a               0.1         never      0      150.4 
+r2-b               0.2         never      0      150.4 
+r2-c                 -         120.9      1          - 
+r3-a               0.2         never      0      150.4 
+r3-b               0.1         never      0      150.4 
+r3-c                 -         120.4      1          - 
+r4-b               0.2         never      0      150.4 
+r4-a               0.3         never      0      150.5 
+r4-c                 -         119.9      1          - 
+long               0.1          81.9      1        5.4 
+delete             0.1         never      0      150.4 
+deflt              0.2         never      0      150.4 
+
+parent-woken: when the parent's next model request arrived, seconds after the helper's answer. wakes: how many such requests.
+
+== Gateway log: results filed in the parent's history without waking it
+10 lines
+19:02:14.168+09:00 [agents/subagent-registry] Subagent status appended to requester history
+19:02:14.344+09:00 [agents/subagent-registry] Subagent status appended to requester history
+19:05:05.601+09:00 [agents/subagent-registry] Subagent status appended to requester history
+19:05:05.789+09:00 [agents/subagent-registry] Subagent status appended to requester history
+19:07:58.742+09:00 [agents/subagent-registry] Subagent status appended to requester history
+19:07:58.959+09:00 [agents/subagent-registry] Subagent status appended to requester history
+19:10:53.273+09:00 [agents/subagent-registry] Subagent status appended to requester history
+19:10:53.776+09:00 [agents/subagent-registry] Subagent status appended to requester history
+19:13:47.443+09:00 [agents/subagent-registry] Subagent status appended to requester history
+19:13:47.932+09:00 [agents/subagent-registry] Subagent status appended to requester history
+
+== One parent chat as stored (round 2, helper a)
+chat of helper r2-a
+  19:02:57  user        "PARENTGO TAG=r2-a FLUSHMS=150000 USAGE=90000"
+  19:02:58  assistant   "[toolCall sessions_spawn]"
+  19:02:58  toolResult  "{\"status\":\"accepted\",\"childSessionKey\":\"agent:main:subagent:b42c6da3-fba6-4189-a204-00181308bac3\",\"label\":\"helper-r2-a\",\"runId\":\"eca82ebc-bee8-45cd-ade4-3f4775c89bd7\",\"mode\":\"run\",\"expectsCompletionMessage\":true,\"completionTarget\":\"parent\",\"context\":\"isolated\",\"note\":\"The result returns privately to the requester. No result is automatically sent to a channel; the requester reviews the result and continues any unfinis…"
+  19:02:58  assistant   "started, will report"
+  19:05:05  subagent-completion"Child \"helper-r2-a\" (session agent:main:subagent:b42c6da3-fba6-4189-a204-00181308bac3, run eca82ebc-bee8-45cd-ade4-3f4775c89bd7): completed\n\nCHILD-DONE r2-a"
+  19:05:05  subagent-completion-notice"Task update saved."
+
+== Memory file written by the flushes
+FLUSHNOTE r1-b
+FLUSHNOTE r2-a
+FLUSHNOTE r2-b
+FLUSHNOTE r3-a
+FLUSHNOTE r3-b
+FLUSHNOTE r4-a
+FLUSHNOTE r4-b
+FLUSHNOTE long
+FLUSHNOTE delete
+FLUSHNOTE deflt
+(r1-a is missing: r1-a and r1-b created the file in the same instant and r1-a's write failed with EEXIST. That is this script writing two flushes to one workspace, not the bug.)
