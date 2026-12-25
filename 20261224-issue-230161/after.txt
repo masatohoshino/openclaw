@@ -1,0 +1,135 @@
+OpenClaw build: this change, 82395454753
+Command: openclaw doctor --fix --non-interactive --yes
+Six official plugins 2026.12.19 (acpx, brave, discord, feishu, perplexity, slack), Gateway stopped, Node 24.24.0
+
+1. HOME on NFSv4.1: Linux kernel NFS server (sync export, ext4) and client over loopback in one virtual machine.
+   The virtual disk ignores flushes, so the seconds are a best case. Counts are the difference of /proc/self/mountstats.
+
+run 1: exit 0, 150 s; "Doctor complete." printed: yes; process ended 6 s after its last output; "still stopping" notices: 0, "still alive" notices: 0
+  TOTAL            1570372   87.671s summed request time
+  CLOSE             298111   4.845s summed request time
+  DELEGRETURN       246372   18.301s summed request time
+  GETATTR           207330   3.512s summed request time
+  OPEN_NOATTR       205488   4.147s summed request time
+  REMOVE            109431   13.435s summed request time
+  SETATTR           101395   9.924s summed request time
+  OPEN               92826   10.873s summed request time
+  WRITE              85274   14.525s summed request time
+  LOOKUP             81030   1.623s summed request time
+  READ               71896   3.28s summed request time
+  ACCESS             38502   0.724s summed request time
+  READDIR            17955   0.942s summed request time
+  CREATE              8388   1.079s summed request time
+
+run 2: exit 0, 169 s; "Doctor complete." printed: yes; process ended 9 s after its last output; "still stopping" notices: 0, "still alive" notices: 0
+  TOTAL            1556107   100.08s summed request time
+  CLOSE             288115   5.428s summed request time
+  DELEGRETURN       236370   20.666s summed request time
+  GETATTR           210249   4.07s summed request time
+  OPEN_NOATTR       195498   4.782s summed request time
+  REMOVE            109431   16.992s summed request time
+  SETATTR           101397   10.413s summed request time
+  OPEN               92816   11.869s summed request time
+  LOOKUP             90400   2.001s summed request time
+  WRITE              85274   16.139s summed request time
+  READ               67962   3.997s summed request time
+  ACCESS             46543   0.973s summed request time
+  READDIR            17278   1.094s summed request time
+  CREATE              8388   1.141s summed request time
+
+run 3: exit 0, 164 s; "Doctor complete." printed: yes; process ended 6 s after its last output; "still stopping" notices: 0, "still alive" notices: 0
+  TOTAL            1557096   92.646s summed request time
+  CLOSE             290174   5.442s summed request time
+  DELEGRETURN       238430   18.388s summed request time
+  GETATTR           213155   4.1s summed request time
+  OPEN_NOATTR       197551   4.782s summed request time
+  REMOVE            109431   13.478s summed request time
+  SETATTR           101397   10.548s summed request time
+  OPEN               92823   12.208s summed request time
+  WRITE              85274   14.436s summed request time
+  LOOKUP             80854   1.785s summed request time
+  READ               70754   3.799s summed request time
+  ACCESS             44501   0.902s summed request time
+  READDIR            18039   1.07s summed request time
+  CREATE              8388   1.175s summed request time
+
+2. The same on NFSv4.2
+
+run 1: exit 0, 223 s; "Doctor complete." printed: yes; process ended 8 s after its last output; "still stopping" notices: 0, "still alive" notices: 0
+  TOTAL            1569445   136.945s summed request time
+  CLOSE             290406   7.677s summed request time
+  DELEGRETURN       238681   30.124s summed request time
+  GETATTR           218507   5.86s summed request time
+  OPEN_NOATTR       197790   6.911s summed request time
+  REMOVE            109432   19.659s summed request time
+  SETATTR           101405   14.992s summed request time
+  OPEN               92818   18.493s summed request time
+  LOOKUP             91276   2.702s summed request time
+  WRITE              83469   19.673s summed request time
+  READ               67862   5.016s summed request time
+  ACCESS             44339   1.161s summed request time
+  READDIR            17378   1.31s summed request time
+  CREATE              8388   1.649s summed request time
+  STATFS              1488   0.061s summed request time
+  COPY                1471   0.761s summed request time
+
+3. NFSv4.1 as in part 1, with delegations switched off on the server
+
+run 1: exit 0, 210 s; "Doctor complete." printed: yes; process ended 6 s after its last output; "still stopping" notices: 0, "still alive" notices: 0
+  TOTAL            1347513   100.644s summed request time
+  CLOSE             308786   7.879s summed request time
+  OPEN_NOATTR       237105   7.433s summed request time
+  GETATTR           186875   4.795s summed request time
+  REMOVE            109432   15.342s summed request time
+  SETATTR           101403   14.53s summed request time
+  OPEN               92822   18.41s summed request time
+  LOOKUP             87453   2.229s summed request time
+  WRITE              85278   20.94s summed request time
+  READ               72255   4.478s summed request time
+  ACCESS             30135   0.78s summed request time
+  READDIR            17666   1.256s summed request time
+  CREATE              8388   1.868s summed request time
+
+4. HOME on a local file system that can share blocks (same virtual machine, one run each).
+   Extra space is the highest use seen during the run, sampled every 2 s, minus the use before it.
+
+  btrfs  exit 0, 55 s, extra space during the run 351 MB, after it 5 MB
+  xfs    exit 0, 53 s, extra space during the run 407 MB, after it 13 MB
+
+5. HOME on local ext4, system calls counted with strace (run 2 repeats the command on the HOME that run 1 left)
+
+  call                  run 1     run 2
+  create               146041    144482
+  unlink               146231    144734
+  fchmod                 3705      3647
+  chmod                  6315      6171
+  ftruncate               964       923
+  utimensat               957       919
+  fchown                  948       912
+  copy_file_range        3023      2991
+  pwrite64             138686    135111
+  metadata total        12889     12572
+
+6. HOME on local ext4, no tracing, ten runs started at the same time as the other build; the builds swapped containers after five
+
+run 1: exit 0, 60.3 s
+run 2: exit 0, 56.2 s
+run 3: exit 0, 57.1 s
+run 4: exit 0, 58.3 s
+run 5: exit 0, 46.9 s
+run 6: exit 0, 49.8 s
+run 7: exit 0, 52.8 s
+run 8: exit 0, 55.2 s
+run 9: exit 0, 48.1 s
+run 10: exit 0, 48.1 s
+median: 54.0 s
+
+7. One Gateway start on local ext4 under strace, from start to 5 s after /readyz answered
+
+  create              33266
+  fchmod                888
+  chmod                 167
+  ftruncate              58
+  utimensat              40
+  fchown                 36
+  metadata total       1189
