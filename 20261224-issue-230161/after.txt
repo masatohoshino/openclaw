@@ -1,4 +1,4 @@
-OpenClaw build: this change, dd7dd737476
+OpenClaw build: this change, dd7dd737476; the head a1be7ede8d9 only changes a test and gives the same code (part 8 was run with it)
 Six official plugins 2026.12.19 (acpx, brave, discord, feishu, perplexity, slack), Node 24.24.0, Debian 13, kernel NFS server
 (sync export on ext4) and client in one virtual machine whose disk ignores flushes. Runs are serial, after two uncounted runs in each new machine; the build that goes first alternates.
 How each part was run, and the acceptance rule with its changes: workload.txt.
@@ -240,33 +240,36 @@ fchown                 948
 ---------------- --------- ---------
 total                15907       597
 
-8. Upgrade from the published 2026.12.20
+8. Upgrade from the published 2026.12.21, the latest stable release
 
-a. The repository's lane test:docker:published-upgrade-survivor, without a version override
+All runs with the package of a1be7ede8d9, started 2026-12-26 01:36 UTC, when 2026.12.21 was the latest stable release on npm.
 
-  scenario configured-plugin-installs, from openclaw@2026.12.20 to 2026.12.19 (updater): passed
+a. The repository's lane published-upgrade-survivor, without a version override
+
+  scenario configured-plugin-installs, from openclaw@2026.12.21 to 2026.12.19 (a1be7ed, updater): passed
   steps passed: update-candidate, assert-automatic-migration, doctor, validate-post-doctor-config, assert-survival, gateway-start, gateway-probes, gateway-status
+  the same lane from openclaw@2026.12.20 passed with the package of dd7dd737476
 
-b. Six official plugins 2026.12.20, `openclaw update`, one Gateway start, `openclaw doctor --fix` twice.
-   The version number of the package was raised to 2026.12.21 for this test only.
+b. Published 2026.12.21 with six official plugins, `openclaw update`, one Gateway start, `openclaw doctor --fix --non-interactive --yes` twice,
+   one more Gateway start (upgrade.sh). Package-version override: the version number was raised from 2026.12.19 to 2026.12.22.
 
-  before the update: OpenClaw 2026.12.20 (23b5b23)
-    acpx 2026.12.20 enabled=true status=loaded
-    brave 2026.12.20 enabled=true status=loaded
-    discord 2026.12.20 enabled=true status=loaded
-    feishu 2026.12.20 enabled=true status=loaded
-    perplexity 2026.12.20 enabled=true status=loaded
-    slack 2026.12.20 enabled=true status=loaded
+  before the update: OpenClaw 2026.12.21 (65b513a)
+    acpx 2026.12.21 enabled=true status=loaded
+    brave 2026.12.21 enabled=true status=loaded
+    discord 2026.12.21 enabled=true status=loaded
+    feishu 2026.12.21 enabled=true status=loaded
+    perplexity 2026.12.21 enabled=true status=loaded
+    slack 2026.12.21 enabled=true status=loaded
   openclaw update --tag <package>: exit 0
-  after a Gateway start that activates the update: OpenClaw 2026.12.21 (dd7dd73)
-    acpx 2026.12.20 enabled=true status=loaded
-    brave 2026.12.20 enabled=true status=loaded
-    discord 2026.12.20 enabled=true status=loaded
-    feishu 2026.12.20 enabled=true status=loaded
-    perplexity 2026.12.20 enabled=true status=loaded
-    slack 2026.12.20 enabled=true status=loaded
+  after a Gateway start that activates the update: OpenClaw 2026.12.22 (a1be7ed)
+    acpx 2026.12.21 enabled=true status=loaded
+    brave 2026.12.21 enabled=true status=loaded
+    discord 2026.12.21 enabled=true status=loaded
+    feishu 2026.12.21 enabled=true status=loaded
+    perplexity 2026.12.21 enabled=true status=loaded
+    slack 2026.12.21 enabled=true status=loaded
   Doctor run 1: exit 0
-  after Doctor run 1: OpenClaw 2026.12.21 (dd7dd73)
+  after Doctor run 1: OpenClaw 2026.12.22 (a1be7ed)
     acpx 2026.12.21 enabled=true status=loaded
     brave 2026.12.21 enabled=true status=loaded
     discord 2026.12.21 enabled=true status=loaded
@@ -274,46 +277,43 @@ b. Six official plugins 2026.12.20, `openclaw update`, one Gateway start, `openc
     perplexity 2026.12.21 enabled=true status=loaded
     slack 2026.12.21 enabled=true status=loaded
   Doctor run 2: exit 0
-  after Doctor run 2: OpenClaw 2026.12.21 (dd7dd73)
+  after Doctor run 2: OpenClaw 2026.12.22 (a1be7ed)
     acpx 2026.12.21 enabled=true status=loaded
     brave 2026.12.21 enabled=true status=loaded
     discord 2026.12.21 enabled=true status=loaded
     feishu 2026.12.21 enabled=true status=loaded
     perplexity 2026.12.21 enabled=true status=loaded
     slack 2026.12.21 enabled=true status=loaded
+  last Gateway start: ready after 15 s, running 2026.12.22
 
-c. The same with the version number as built, 2026.12.19. It is older than the installed plugins, which ask for OpenClaw 2026.12.20
-   or newer, so OpenClaw refuses to load them and says so. Main is the same (second list).
+  2026.12.22 is not published, so Doctor keeps the plugins at 2026.12.21 and says so for each of them, for example in run 2:
 
-  This change:
-  before the update: OpenClaw 2026.12.20 (23b5b23)
-    acpx 2026.12.20 enabled=true status=loaded
-    brave 2026.12.20 enabled=true status=loaded
-    discord 2026.12.20 enabled=true status=loaded
-    feishu 2026.12.20 enabled=true status=loaded
-    perplexity 2026.12.20 enabled=true status=loaded
-    slack 2026.12.20 enabled=true status=loaded
+  Retained "acpx" at 2026.12.21: target @openclaw/acpx@2026.12.22 for
+  OpenClaw 2026.12.22 is unavailable. Failed to check acpx: Package not
+  found on npm: @openclaw/acpx@2026.12.22. See
+  https://docs.openclaw.ai/tools/plugin for installable plugins. After
+  the target is published or registry access recovers: Stop the Gateway,
+  run `openclaw plugins update acpx`, then start the Gateway again, even
+  ...
+  Doctor complete.
+
+c. The same without the override. 2026.12.19 is older than the installed plugins, which ask for OpenClaw 2026.12.21 or newer, so OpenClaw
+   refuses to load them and says so. Main 0029e943e3a, also 2026.12.19, did the same when updated from 2026.12.20.
+
+  before the update: OpenClaw 2026.12.21 (65b513a)
+    acpx 2026.12.21 enabled=true status=loaded
+    brave 2026.12.21 enabled=true status=loaded
+    discord 2026.12.21 enabled=true status=loaded
+    feishu 2026.12.21 enabled=true status=loaded
+    perplexity 2026.12.21 enabled=true status=loaded
+    slack 2026.12.21 enabled=true status=loaded
   openclaw update --tag <package>: exit 0
-  after a Gateway start that activates the update: OpenClaw 2026.12.19 (dd7dd73)
+  after a Gateway start that activates the update: OpenClaw 2026.12.19 (a1be7ed)
   Doctor run 1: exit 0
-  after Doctor run 1: OpenClaw 2026.12.19 (dd7dd73)
+  after Doctor run 1: OpenClaw 2026.12.19 (a1be7ed)
   Doctor run 2: exit 0
-  after Doctor run 2: OpenClaw 2026.12.19 (dd7dd73)
-
-  Main:
-  before the update: OpenClaw 2026.12.20 (23b5b23)
-    acpx 2026.12.20 enabled=true status=loaded
-    brave 2026.12.20 enabled=true status=loaded
-    discord 2026.12.20 enabled=true status=loaded
-    feishu 2026.12.20 enabled=true status=loaded
-    perplexity 2026.12.20 enabled=true status=loaded
-    slack 2026.12.20 enabled=true status=loaded
-  openclaw update --tag <package>: exit 0
-  after a Gateway start that activates the update: OpenClaw 2026.12.19 (0029e94)
-  Doctor run 1: exit 0
-  after Doctor run 1: OpenClaw 2026.12.19 (0029e94)
-  Doctor run 2: exit 0
-  after Doctor run 2: OpenClaw 2026.12.19 (0029e94)
+  after Doctor run 2: OpenClaw 2026.12.19 (a1be7ed)
+  last Gateway start: ready after 7 s
 
 9. Windows 11, measured with 12c9dbe7923; the code that runs there has not changed since
 
