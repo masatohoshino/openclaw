@@ -157,6 +157,32 @@ One try per build and case, unless noted. Earlier tries that did not reach the c
     08:47:28      Gateway: A is read                                08:50:21
 
 
+(g) The app is started while its chat A already has a mark set by hand. The app is stopped, "Mark as unread" is
+    set on the Gateway, and the app is started again. The relay held back every request for the chat history and
+    for the chat list, so A was shown from the copy that the app had saved. The copy has no read state.
+    Here "Before" is the "After" build of (e) and (f), and "After" is a build of
+    1c6269b9901769e7ba776b0339398e3b1f451a0b
+    (apk sha256 c5269698a6eec51a99f836a16fd0915d1234fce5cbc929a1961f9d8c4290b74e).
+
+    Before
+    11:24:20.842  "Mark as unread" is set on the Gateway, the app is not running
+    11:24:21      the app is started, from here on
+    11:24:36      A is on the screen, from the saved copy
+    11:24:50      Gateway: A is unread
+    11:24:50.768  the relay lets the chat list and the chat history through, from here on
+                  (no request for A)      <- wrong
+    11:25:03      Gateway: A is unread, although it was opened after the mark
+
+    After, 2 tries
+    11:26:19.457  "Mark as unread" is set, the app is not running    11:28:14.233
+    11:26:20      the app is started, from here on                   11:28:14
+    11:26:35      A is on the screen, from the saved copy            11:28:30
+    11:26:49      Gateway: A is unread                               11:28:44
+    11:26:49.371  the relay lets list and history through            11:28:44.576
+    11:26:49.730  app marks A as read, once                          11:28:44.998
+    11:27:02      Gateway: A is read                                 11:28:57
+
+
 Not counted, all with the build of e3840f330a1: one try of (d) where the answer came before the chat was left, one
 of (b) where the chat was left only after the lookup had ended (it was marked when the lookup ended), and
 one of (b) that did not start because of a mistake in the script.
