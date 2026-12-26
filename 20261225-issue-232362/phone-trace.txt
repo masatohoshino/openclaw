@@ -1,0 +1,116 @@
+Order of the read marks on a phone, 2026-12-26, times in UTC
+
+Phone:   Redmi Note 11, Android 13, debug builds of the app, not changed for the test
+Before:  build of e3840f330a1996718d9286a8223c1d876780090a
+         (apk sha256 9ceb64bb91998beb87cce93c77f9bb8bc9dc8f90d9b29b0dfcb82876268b23be)
+After:   build of f9983896b5efbd22af146c6ccfb372c17070ef4f
+         (apk sha256 340aaa349f88e998c5fc5d06f187f98e6165f9afe601b9e4fbfac5784576eeac)
+Gateway: isolated, reached through a relay that logs the requests. "marks A as read" is a sessions.patch
+         request with unread=false. "Gateway: A is unread / read" was read with sessions.list.
+The delays are in the relay, not in the app. Case (a) is the exception, see there.
+One try per build and case, unless noted. Earlier tries that did not reach the case are named at the end.
+
+
+(a) Tap on the notification of chat B, on the same Gateway, while A is the selected chat.
+    A and B both have an answer that nobody has seen.
+
+    Between the tap and the change to B there is no network request, so the relay cannot delay it.
+    A debugger stopped the one background thread that makes the change, for 4 seconds. All other threads
+    went on, and the screen was drawn: in the screen recordings chat A is shown for about 3.7 s (Before) and
+    3.8 s (After) until the title changes to B. So this order was forced. It was not seen on its own:
+    3 of 3 taps without the debugger went right with the new build, see below. The debugger was detached
+    after each try. Its two lines come over a second computer and can be some hundredths of a second late.
+
+    Before
+    03:31:17.525  answer in B
+    03:31:54.052  answer in A
+    03:32:00      Gateway: A is unread, B is unread
+    03:32:20.463  the thread that changes to B is stopped; A is on the screen
+    03:32:20.477  app marks A as read      <- wrong
+    03:32:24.513  app marks B as read
+    03:32:24.543  the thread has been let go
+    03:32:48      Gateway: A is read, B is read
+
+    After
+    05:08:04.742  answer in B
+    05:08:37.282  answer in A
+    05:08:43      Gateway: A is unread, B is unread
+    05:09:02.435  the thread that changes to B is stopped; A is on the screen
+                  (no request for A)
+    05:09:06.451  the thread has been let go
+    05:09:06.510  app marks B as read
+    05:09:29      Gateway: A is unread, B is read
+
+    After, the same steps without the debugger, 3 tries
+    try 1  answer in A 05:18:09.448, B marked as read 05:18:33.171, no request for A; Gateway: A is unread
+    try 2  answer in A 05:21:19.073, B marked as read 05:21:42.559, no request for A; Gateway: A is unread
+    try 3  answer in A 05:24:30.109, B marked as read 05:24:53.553, no request for A; Gateway: A is unread
+
+
+(b) Another agent is chosen, and then the first agent again while the lookup for the other one is still
+    running. The first agent's chat A is on the screen again with a new answer. Then the chat is left.
+    The relay held back the chat list of the other agent for 14 seconds.
+
+    Before
+    03:34:41.752  request for the chat list of the other agent, held back
+    03:34:48.078  A is opened again
+    03:34:48.378  answer in A
+    03:34:52      A is left for the Overview page, no mark until now      <- wrong
+    03:34:55.754  the relay lets the list through
+    03:35:21      Gateway: A is unread, although it was on the screen for about 4 s
+
+    After
+    05:10:44.903  request for the chat list of the other agent, held back
+    05:10:51.028  A is opened again
+    05:10:52.317  answer in A
+    05:10:52.556  app marks A as read
+    05:10:55      A is left for the Overview page
+    05:10:58.907  the relay lets the list through
+    05:11:24      Gateway: A is read
+
+
+(c) The drawer is pulled over about a third of chat A with a finger and held there while an answer comes.
+    Then it is pushed back.
+
+    Before
+    03:22:29.822  question sent, the drawer is pulled and held
+    03:22:47.042  answer in A
+    03:22:47.328  app marks A as read      <- wrong
+    03:23:02      the drawer is pushed back, from here on
+
+    After
+    05:12:35.179  the drawer is pulled and held, question sent
+    05:12:51.638  answer in A
+    05:12:57      Gateway: A is unread, the drawer is still held
+    05:13:05      the drawer is pushed back, from here on
+    05:13:06.577  app marks A as read, once
+    05:13:13      Gateway: A is read
+
+
+(d) New session of the Claude Code catalog, tapped in the sidebar of the Overview page. The previous chat A
+    has an answer that nobody has seen. The relay held the creation back for 4 seconds.
+    This case was already right before, and it had no test.
+
+    Before
+    03:20:29.977  answer in A
+    03:20:44.767  request to create the new chat, held back
+    03:20:48.771  the relay lets it through
+    03:20:49.239  the new chat is open
+                  (no request for A)
+    03:21:05      Gateway: A is unread
+
+    After
+    05:14:54.405  answer in A
+    05:15:07.921  request to create the new chat, held back
+    05:15:11.938  the relay lets it through
+    05:15:12.254  the new chat is open
+                  (no request for A)
+    05:15:28      Gateway: A is unread
+
+
+Not counted, all with the Before build: one try of (d) where the answer came before the chat was left, one
+of (b) where the chat was left only after the lookup had ended (it was marked when the lookup ended), and
+one of (b) that did not start because of a mistake in the script.
+
+A build of 8a9c8d3f38524a5454fc9e86915f03ce64d0cce8, before the last fix, gave the same results in all four
+cases and in 3 further taps without the debugger.
