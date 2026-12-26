@@ -1,120 +1,223 @@
 OpenClaw build: upstream main 0029e943e3a
-Command: openclaw doctor --fix --non-interactive --yes
-Six official plugins 2026.12.19 (acpx, brave, discord, feishu, perplexity, slack), Gateway stopped, Node 24.24.0 (the Windows part of 8, and 9: Node 26.14.0)
+Six official plugins 2026.12.19 (acpx, brave, discord, feishu, perplexity, slack), Node 24.24.0, Debian 13, kernel NFS server
+(sync export on ext4) and client in one virtual machine whose disk ignores flushes. Runs are serial, after two uncounted runs in each new machine; the build that goes first alternates.
+How each part was run, and the acceptance rule with its changes: workload.txt.
 
-1. Doctor with HOME on NFSv4.1: Linux kernel NFS server (sync export, ext4) and client over loopback in one virtual machine.
-   One run at a time, five per build, the two builds in alternating order (main, PR, PR, main, main, PR, ...). Each run starts from
-   a fresh copy of the same HOME, a new mount and empty caches. The virtual disk ignores flushes, so the seconds are a best case.
-   Counts are the difference of /proc/self/mountstats.
+1. Doctor with HOME on NFSv4.1: `openclaw doctor --fix --non-interactive --yes`, six pairs of runs
 
-run 1: exit 0; last output after 188.6 s, process ended after 197.8 s (9.1 s later); requests 1953927, SETATTR 326648, READ 128674, REMOVE 109408 (57295 of them between last output and end)
-       "Doctor complete." printed: yes; "still stopping" notices: 3, "still alive" notices: 0
-run 2: exit 0; last output after 169.7 s, process ended after 176.0 s (6.2 s later); requests 1940513, SETATTR 326645, READ 128726, REMOVE 109407 (48949 of them between last output and end)
-       "Doctor complete." printed: yes; "still stopping" notices: 0, "still alive" notices: 0
-run 3: exit 0; last output after 175.9 s, process ended after 182.3 s (6.5 s later); requests 1930273, SETATTR 326647, READ 128695, REMOVE 109408 (51878 of them between last output and end)
-       "Doctor complete." printed: yes; "still stopping" notices: 0, "still alive" notices: 0
-run 4: exit 0; last output after 210.7 s, process ended after 216.7 s (6.0 s later); requests 1945059, SETATTR 326651, READ 128388, REMOVE 109408 (51468 of them between last output and end)
-       "Doctor complete." printed: yes; "still stopping" notices: 0, "still alive" notices: 0
-run 5: exit 0; last output after 208.3 s, process ended after 215.3 s (6.9 s later); requests 1941623, SETATTR 326651, READ 128666, REMOVE 109408 (52095 of them between last output and end)
-       "Doctor complete." printed: yes; "still stopping" notices: 0, "still alive" notices: 0
+doctor, cold: every run; in each pair the build that ran first comes first
+  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB    NFS requests         SETATTR       host load
+     1 main            196.1           202.5           110.0           189.6           1,720       1,936,243         326,649             7.4
+     2 main            179.8           186.4            99.6           171.1           1,915       1,939,898         326,647             8.2
+     3 main            185.1           188.2            95.8           162.5           2,076       1,943,173         326,646             7.1
+     4 main            181.5           188.6            99.4           173.3           1,846       1,938,115         326,647             8.6
+     5 main            175.5           181.5            97.3           166.1           1,939       1,934,545         326,647             6.8
+     6 main            173.5           180.0            95.6           166.5           1,915       1,923,200         326,645             6.7
 
-  last output:            median 188.6, range 169.7 to 210.7 s
-  process end:            median 197.8, range 176.0 to 216.7 s
-  from last output to end: median 6.5, range 6.0 to 9.1 s
-  time per REMOVE request: median 0.135, range 0.132 to 0.178 ms
-  requests:               median 1941623, range 1930273 to 1953927
+doctor, warm: every run; in each pair the build that ran first comes first
+  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB    NFS requests         SETATTR       host load
+     1 main            171.0           177.9            95.4           165.0           2,002       1,771,043         319,059             6.9
+     2 main            174.8           183.7            94.8           163.5           1,840       1,755,109         319,059             8.4
+     3 main            169.9           177.6            88.4           152.0           2,011       1,772,546         319,059             9.1
+     4 main            163.0           170.6            91.2           158.1           2,003       1,772,613         319,059             6.9
+     5 main            150.4           157.2            83.4           142.6           2,010       1,778,058         319,057             5.7
+     6 main            169.0           175.4            92.0           157.9           1,964       1,753,277         319,059             7.7
 
-  requests by kind, median of the five runs
-  SETATTR           326648
-  CLOSE             295251
-  GETATTR           292290
-  DELEGRETURN       243857
-  OPEN_NOATTR       202665
-  READ              128674
-  REMOVE            109408
-  LOOKUP            106780
-  OPEN               92750
-  WRITE              85042
-  ACCESS             32785
-  READDIR            11705
-  CREATE              8388
+  Notices: 'still stopping' in 1 of 12 runs
+  Notices: 'still alive' in 1 of 12 runs
 
-2. Gateway start with the same HOME on the same NFSv4.1 mount, from start until /readyz answers; alternating order, twelve per build
+2. Gateway start with HOME on NFSv4.1, until /readyz answers, and a stop right after it; eight pairs
 
-run  1: ready after 63.4 s; requests 566752, SETATTR 61681
-run  2: ready after 63.9 s; requests 568455, SETATTR 61681
-run  3: ready after 76.8 s; requests 566175, SETATTR 61684
-run  4: ready after 78.6 s; requests 565130, SETATTR 61683
-run  5: ready after 81.2 s; requests 564830, SETATTR 61683
-run  6: ready after 58.0 s; requests 562375, SETATTR 61681
-run  7: ready after 51.5 s; requests 565735, SETATTR 61678
-run  8: ready after 71.8 s; requests 564511, SETATTR 61682
-run  9: ready after 66.4 s; requests 564762, SETATTR 61680
-run 10: ready after 79.6 s; requests 566764, SETATTR 61684
-run 11: ready after 55.6 s; requests 558343, SETATTR 61679
-run 12: ready after 55.3 s; requests 569382, SETATTR 61680
+gateway, cold: every run; in each pair the build that ran first comes first
+  pair build         ready s          stop s    NFS requests         SETATTR       host load
+     1 main            102.7             6.0         572,407          61,685            20.3
+     2 main             58.5             3.5         562,123          61,680             6.8
+     3 main             49.6             3.3         556,576          61,679             7.3
+     4 main             55.1             3.8         569,904          61,678             7.6
+     5 main             64.1             4.0         567,567          61,682             7.1
+     6 main             46.2             3.0         561,116          61,680             6.5
+     7 main             67.6             3.7         560,610          61,681             7.6
+     8 main             63.6             3.5         566,810          61,680             9.7
 
-  ready:    median 65.2, range 51.5 to 81.2 s
-  requests: median 565432, range 558343 to 569382
-  SETATTR:  median 61681, range 61678 to 61684
-  stopping the Gateway right after it was ready: median 3.7, range 2.6 to 5.3 s; "still stopping after 5 seconds" in 0 of 12 stops
-  Not counted: the first start in each of the two series, always main, ready after 56.8 and 68.8 s; one trial run of Doctor, last output after 202.7 s
+gateway, idle: every run; in each pair the build that ran first comes first
+  pair build         ready s          stop s    NFS requests         SETATTR       host load
+     1 main             74.8             6.7         404,054          51,525            22.0
+     2 main             38.4             3.5         397,656          51,519             6.0
+     3 main             35.0             3.5         391,394          51,520             6.3
+     4 main             44.3             3.1         397,658          51,519             7.5
+     5 main             53.0             3.5         397,880          51,522            10.7
+     6 main             49.0             4.0         402,705          51,521             7.3
+     7 main             37.3             3.7         395,241          51,521             7.6
+     8 main             44.1             5.0         399,504          51,519             7.9
 
-3. Doctor with HOME on NFSv4.2, one run
+gateway, warm: every run; in each pair the build that ran first comes first
+  pair build         ready s          stop s    NFS requests         SETATTR       host load
+     1 main             75.5             8.1         406,409          51,524            20.5
+     2 main             40.1             3.1         404,327          51,519             6.7
+     3 main             36.7             3.1         399,865          51,519             6.9
+     4 main             38.8             3.1         400,057          51,518             6.9
+     5 main             58.6             3.6         401,852          51,519            10.8
+     6 main             46.7             3.5         400,372          51,523             7.0
+     7 main             39.1             2.8         400,414          51,519             8.6
+     8 main             44.2             3.1         402,030          51,519             8.3
 
-  exit 0, 150 s; requests 1934685, SETATTR 326641, READ 146142, WRITE 41413, COPY 43523, REMOVE 109407
+  Notices: 'still stopping' in 2 of 24 starts
 
-4. Doctor with HOME on a local file system that can share blocks (one run each).
-   Extra space is the highest use seen during the run, sampled every 2 s, minus the use before it.
+3. Doctor with HOME on local btrfs and XFS: extra disk space, sampled every 0.5 s; three pairs each (main always first, so the times are not compared; balanced pairs for the times below)
 
-  btrfs  exit 0, 57 s, extra space during the run 353 MB, after it 6 MB
-  xfs    exit 0, 55 s, extra space during the run 397 MB, after it 6 MB
+  btrfs: space, cold: every run; in each pair the build that ran first comes first
+  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB   peak extra MB         left MB       host load
+     1 main             49.6            50.6            63.8            65.7           2,322           349.0             5.5             3.4
+     2 main             51.0            52.0            66.6            67.9           2,320           345.8             5.5             3.3
+     3 main             54.7            55.7            69.9            72.0           2,263           345.9             5.4             6.7
+  xfs: space, cold: every run; in each pair the build that ran first comes first
+  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB   peak extra MB         left MB       host load
+     1 main             52.4            53.2            64.1            62.4           1,911           476.2             4.9             3.4
+     2 main             54.6            55.4            67.0            62.7           2,311           476.2            12.3             2.7
+     3 main             52.5            53.4            64.7            63.6           2,203           476.2             4.9             3.3
 
-  Earlier single runs, extra space on XFS:
-    main: 403 MB, after it 6 MB
-    main: 437 MB, after it 6 MB
+  Times, two balanced pairs each
+  btrfs: space, cold: every run; in each pair the build that ran first comes first
+  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB   peak extra MB         left MB       host load
+     1 main             56.5            57.6            72.0            76.9           2,356           347.1             5.6             7.2
+     2 main             49.4            50.5            62.2            66.4           2,225           353.4             5.6             5.9
+  xfs: space, cold: every run; in each pair the build that ran first comes first
+  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB   peak extra MB         left MB       host load
+     1 main             59.4            60.3            68.7            72.7           2,170           476.2             4.9             9.4
+     2 main             47.9            48.9            59.6            64.4           2,126           476.2             4.9             5.5
 
-5. Doctor with HOME on local ext4, system calls counted with strace (run 2 repeats the command on the HOME that run 1 left)
+4. Gateway plugin reload that fails, on btrfs, as an ordinary user; a small file of the running plugin has mode 2750
 
-  call                  run 1     run 2
-  create               146013    144458
-  unlink               146203    144710
-  fchmod               141015    139474
-  chmod                 65720     64149
-  ftruncate             60369     58901
-  utimensat             60334     58873
-  fchown                60325     58866
-  copy_file_range       57330     56203
-  pwrite64              84379     81899
-  metadata total       387763    380263
+OpenClaw 2026.12.19 (0029e94)
+user claw, effective capabilities 0000000000000000, file system btrfs
+Installed plugin: hidden-asset-demo
+private copies after the start:
+    600 18893 bytes  plugin-preparation-GNhGcK/openclaw-plugin-build-J9YFyL/asset.txt
+after chmod 2750:
+    2750 18893 bytes  plugin-preparation-GNhGcK/openclaw-plugin-build-J9YFyL/asset.txt
+reload with a broken new version:
+[openclaw] The CLI command failed.
+[openclaw] Reason: Plugin operation failed during activate: plugin load failed: hidden-asset-demo: Error: version 2 is broken
+Gateway generation 3: replacement not applied.
+[openclaw] For help, run `openclaw doctor`.
+private copies after the restore:
+    2750 18893 bytes  openclaw-plugin-build-7ZBxpe/asset.txt
+    700 18893 bytes  openclaw-plugin-build-5AV4ka/asset.txt
+Gateway log:
+2026-12-25T13:16:02.056+00:00 [plugins] hidden-asset-demo loaded, version 1
+2026-12-25T13:16:02.077+00:00 [gateway] worker startup state: {"workerCount":8,"sqliteReaderMetrics":[{"operation":"plugins.metadata.read","count":1,"readBytes":0},{"operation":"gatewayOwnerLease.read
+2026-12-25T13:16:12.341+00:00 [plugins] hidden-asset-demo failed during register from /home/claw/base/home/.openclaw/extensions/hidden-asset-demo/index.js: Error: version 2 is broken
+2026-12-25T13:16:12.358+00:00 [plugins] hidden-asset-demo loaded, version 1
+2026-12-25T13:16:12.379+00:00 [ws] ⇄ res ✗ plugins.reload 552ms errorCode=UNAVAILABLE errorMessage=Plugin operation failed during activate: plugin load failed: hidden-asset-demo: Error: version 2 
+Gateway stopped
 
-6. One Gateway start on local ext4 under strace, from start to 5 s after /readyz answered
+5. What a small copied file keeps (umask 022, fs.cpSync; fs.promises.cp and umask 077 give the same). Hash, blocks, links, ACLs, attributes and flags are the same in both builds
 
-  create              32864
-  fchmod              27530
-  chmod                1594
-  ftruncate            1485
-  utimensat            1463
-  fchown               1459
-  metadata total      33531
+  ext4
+    plain                                          mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    mode 0400                                      mode 400   owner 1001:1001  size 1000   modified new   accessed kept
+    mode 0777                                      mode 777   owner 1001:1001  size 1000   modified new   accessed kept
+    setgid                                         mode 2750  owner 1001:1001  size 1000   modified new   accessed kept
+    setuid                                         mode 4755  owner 1001:1001  size 1000   modified new   accessed kept
+    sticky                                         mode 1644  owner 1001:1001  size 1000   modified new   accessed kept
+    empty                                          mode 644   owner 1001:1001  size 0      modified kept  accessed kept
+    64 KiB                                         mode 644   owner 1001:1001  size 65536  modified new   accessed kept
+    64 KiB + 1                                     mode 644   owner 1001:1001  size 65537  modified new   accessed kept
+    sparse                                         mode 644   owner 1001:1001  size 40000  modified new   accessed kept
+    other group                                    mode 644   owner 1001:100   size 1000   modified new   accessed kept
+    hard link                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    user attribute                                 mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    ACL entry                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    nodump flag                                    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    target folder with a default ACL               mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    target folder with setgid and another group    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+  NFSv4.1
+    plain                                          mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    mode 0400                                      mode 400   owner 1001:1001  size 1000   modified new   accessed kept
+    mode 0777                                      mode 777   owner 1001:1001  size 1000   modified new   accessed kept
+    setgid                                         mode 2750  owner 1001:1001  size 1000   modified new   accessed kept
+    setuid                                         mode 4755  owner 1001:1001  size 1000   modified new   accessed kept
+    sticky                                         mode 1644  owner 1001:1001  size 1000   modified new   accessed kept
+    empty                                          mode 644   owner 1001:1001  size 0      modified kept  accessed kept
+    64 KiB                                         mode 644   owner 1001:1001  size 65536  modified new   accessed kept
+    64 KiB + 1                                     mode 644   owner 1001:1001  size 65537  modified new   accessed kept
+    sparse                                         mode 644   owner 1001:1001  size 40000  modified new   accessed kept
+    other group                                    mode 644   owner 1001:100   size 1000   modified new   accessed kept
+    hard link                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    user attribute                                 mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    ACL entry                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    nodump flag                                    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    target folder with a default ACL               mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    target folder with setgid and another group    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+  btrfs
+    plain                                          mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    mode 0400                                      mode 400   owner 1001:1001  size 1000   modified new   accessed kept
+    mode 0777                                      mode 777   owner 1001:1001  size 1000   modified new   accessed kept
+    setgid                                         mode 2750  owner 1001:1001  size 1000   modified new   accessed kept
+    setuid                                         mode 4755  owner 1001:1001  size 1000   modified new   accessed kept
+    sticky                                         mode 1644  owner 1001:1001  size 1000   modified new   accessed kept
+    empty                                          mode 644   owner 1001:1001  size 0      modified kept  accessed kept
+    64 KiB                                         mode 644   owner 1001:1001  size 65536  modified new   accessed kept
+    64 KiB + 1                                     mode 644   owner 1001:1001  size 65537  modified new   accessed kept
+    sparse                                         mode 644   owner 1001:1001  size 40000  modified new   accessed kept
+    other group                                    mode 644   owner 1001:100   size 1000   modified new   accessed kept
+    hard link                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    user attribute                                 mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    ACL entry                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    nodump flag                                    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    target folder with a default ACL               mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    target folder with setgid and another group    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
 
-7. Doctor with HOME on local ext4, no tracing, ten runs at the same time as the other build
+6. CPU profile of one Doctor run on NFSv4.1 (node --cpu-prof in every process, all threads)
 
-  seconds: 59.8, 53.2, 62.6, 54.3, 46.2, 49.5, 52.4, 56.7, 48.2, 50.3
-  median 52.8, range 46.2 to 62.6 s
+31 profiles, busy 200.4 s, idle or native 1500.9 s, below the plugin copy 55.5 s
+  all code, self time
+      44.09 s  copyFile
+      28.57 s  open
+      19.11 s  lstat
+      16.24 s  fchmod
+      10.38 s  read
+       9.42 s  realpath
+       8.70 s  close
+       6.94 s  chmod
+       4.93 s  (garbage collector)
+       3.98 s  fstat
+       2.90 s  resolve
+       2.71 s  (anonymous)
+       2.23 s  compileSourceTextModule
+       2.15 s  mkdir
+  below the plugin copy, self time
+      44.08 s  copyFile
+       6.93 s  chmod
+       2.32 s  lstat
+       0.78 s  mkdir
+       0.37 s  readSync
+       0.16 s  opendirSync
+       0.14 s  join
+       0.13 s  copyDir
+       0.12 s  filter
+       0.12 s  set TextDecoder
+       0.10 s  promisify
+       0.04 s  (anonymous)
+       0.02 s  chmodSync
+       0.02 s  symlink
 
-8. What a copied file keeps: the plugin copy of this build run on two files of a second group of the user (Linux),
-   and on two files with the Hidden and System attributes and a named stream (Windows 11, NTFS). small = 10 to 100 bytes, large = over 64 KiB
+7. System calls that set metadata, local ext4, strace
 
-  user group 1000 second group 4
-  source small.txt: group 4 mode 640; large.bin: group 4 mode 640;
-  copy, this build: small.txt: group 4 mode 640; large.bin: group 4 mode 640;
-  copy, earlier version of the change (82395454753): small.txt: group 1000 mode 640; large.bin: group 4 mode 640;
-  source small.txt: attributes SH stream kept; large.bin: attributes SH stream kept;
-  copy, this build: small.txt: attributes ASH stream kept; large.bin: attributes ASH stream kept;
-  copy, earlier version of the change (82395454753): small.txt: attributes A stream missing; large.bin: attributes ASH stream kept;
+syscall              calls    errors
+---------------- --------- ---------
+fchmod              141015          
+chmod                65720          
+ftruncate            60368          
+utimensat            60332          
+fchown               60325          
+copy_file_range      57330       597
+---------------- --------- ---------
+total               445090       597
 
-9. Gateway plugin reload on Windows 11: a demo plugin with a small asset.txt. Before reload 2 and 3 the asset in the running plugin's private
+8. Windows 11, measured with 12c9dbe7923; the code that runs there has not changed since
+
+Gateway plugin reload on Windows 11: a demo plugin with a small asset.txt. Before reload 2 and 3 the asset in the running plugin's private
    copy is set to Hidden. A reload first makes a recovery copy of the running version; reload 3 fails on purpose and the recovery copy is used again.
 
   after the start
@@ -150,13 +253,3 @@ run 12: ready after 55.3 s; requests 569382, SETATTR 61680
     recovery copy    asset.txt: Archive
     new private copy asset.txt: Archive
   in use after the restore: recovery copy Archive
-
-10. Removing 12,000 small files over NFSv4.1 after writing them in six ways with plain Node calls (not one of the two builds; the same table is in both files)
-
-  written with              removed at once (5 rounds)     removed 12 s later (3 rounds)
-  node copy                      1.58 s (1.36 to 1.78)             1.63 s (1.43 to 1.69)
-  write                          1.53 s (1.38 to 1.96)             1.46 s (1.44 to 1.49)
-  write+times                    1.57 s (1.34 to 1.88)             1.51 s (1.50 to 1.85)
-  write+mode                     1.62 s (1.38 to 1.87)             1.44 s (1.36 to 1.77)
-  write+length                   1.72 s (1.51 to 1.82)             1.60 s (1.47 to 1.77)
-  node copy, then mode           1.63 s (1.47 to 1.73)             1.52 s (1.37 to 1.92)
