@@ -24,6 +24,14 @@ Everything runs inside a disposable Debian 13 container with /dev/kvm; the measu
      FS=btrfs bash run-vm.sh restore restore:main:1,restore:prev:1,restore:new:1
      bash run-vm.sh compare compare:main:1,compare:new:1
 5. python3 summarize.py doctor vm/run-doctor-*/out         (also: gateway, space)
+6. Upgrade from the published release, in a container with Node 24.24.0:
+     bash upgrade.sh /path/openclaw-raised.tgz raised
+   The package is the build of this change with only its version number raised to 2026.12.22 in package.json, build-info.json,
+   channel-catalog.json and npm-shrinkwrap.json; the unchanged package (2026.12.19) shows how OpenClaw refuses newer plugins.
+   The repository's own lane, in a checkout:
+     OPENCLAW_CURRENT_PACKAGE_TGZ=/path/openclaw-new.tgz OPENCLAW_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1 \
+     OPENCLAW_UPGRADE_SURVIVOR_BASELINE_SPEC=openclaw@2026.12.21 OPENCLAW_UPGRADE_SURVIVOR_SCENARIO=configured-plugin-installs \
+     bash scripts/e2e/upgrade-survivor-docker.sh
 
 The seconds depend on the host. The NFS server and the client are in the same machine and the disk ignores flushes. The request
 counts are steady between runs.
@@ -460,6 +468,49 @@ for title, counter in (("all code, self time", own), ("below the plugin copy, se
     print(f"  {title}")
     for name, ms in counter.most_common(14):
         print(f"    {ms / 1000:7.2f} s  {name}")
+=== FILE upgrade.sh
+#!/bin/bash
+# upgrade.sh <package> <label>   as the user claw in a disposable container: published 2026.12.21 with six plugins, `openclaw update` to the
+# package, one Gateway start that activates the update, `openclaw doctor --fix` twice, one more Gateway start
+S=$(cd "$(dirname "$0")" && pwd)
+O=/home/claw/out-$2; rm -rf $O /home/claw/up; mkdir -p $O
+bash $S/upgrade-setup.sh up openclaw@2026.12.21 2026.12.21 > $O/setup.txt 2>&1
+B=/home/claw/up; export HOME=$B/home PATH=$B/npm/bin:$PATH npm_config_prefix=$B/npm npm_config_cache=/home/claw/npmcache NO_COLOR=1; cd /home/claw
+CLI=openclaw
+look(){ echo "$1: $($CLI --version)"; $CLI plugins list --json 2>/dev/null | node -e '
+  let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s.slice(s.indexOf("{")));
+  for(const p of (j.plugins??[]).filter(p=>["acpx","brave","discord","feishu","perplexity","slack"].includes(p.id))) console.log(`  ${p.id} ${p.version} enabled=${p.enabled} status=${p.status??""}`)})'; }
+look "before the update"
+OPENCLAW_UPDATE_PACKAGE_SPEC=file:$1 openclaw update --tag file:$1 --yes --json --no-restart > $O/update.json 2> $O/update.err; echo "openclaw update --tag <package>: exit $?"
+openclaw gateway --port 18789 > $O/gateway.txt 2>&1 & G=$!
+NEW=$HOME/.openclaw/git-install/openclaw/openclaw.mjs; for i in $(seq 180); do curl -sf -m 2 http://127.0.0.1:18789/readyz > /dev/null && [ -f $NEW ] && break; sleep 1; done; sleep 20
+node $NEW status --json > $O/status1.json 2> $O/status1.err; curl -s -m 5 http://127.0.0.1:18789/healthz > $O/health1.json; kill $G; wait $G 2>/dev/null; for i in $(seq 30); do pgrep -u claw -f "gateway --port 18789" > /dev/null || break; sleep 1; done
+ls -l $HOME/.openclaw/git-install > $O/ls.txt; CLI="node $NEW"
+look "after a Gateway start that activates the update"
+for i in 1 2; do $CLI doctor --fix --non-interactive --yes > $O/doctor$i.txt 2>&1; echo "Doctor run $i: exit $?"; look "after Doctor run $i"; done
+node $NEW gateway --port 18789 > $O/gateway2.txt 2>&1 & G=$!
+for i in $(seq 180); do curl -sf -m 2 http://127.0.0.1:18789/readyz > /dev/null && break; sleep 1; done; sleep 5
+node $NEW status --json > $O/status2.json 2> $O/status2.err; curl -s -m 5 http://127.0.0.1:18789/healthz > $O/health2.json; kill $G; wait $G 2>/dev/null; echo "last Gateway start: ready after $i s, running $(node -p "require(process.argv[1]).runtimeVersion" $O/status2.json)"
+=== FILE upgrade-setup.sh
+#!/bin/bash
+# upgrade-setup.sh <folder> <openclaw spec> <plugin version>   a published install with six plugins, in /home/claw/<folder>
+set -u
+B=/home/claw/$1; mkdir -p $B/home $B/npm
+export HOME=$B/home PATH=$B/npm/bin:$PATH npm_config_prefix=$B/npm npm_config_cache=/home/claw/npmcache npm_config_update_notifier=false
+npm i -g "$2" 2>&1 | tail -3
+openclaw --version
+openclaw config set gateway.mode local
+openclaw config set gateway.port 18789
+openclaw config set gateway.auth.mode token
+openclaw config set gateway.auth.token throwaway-value-for-this-test
+openclaw config set models.providers.mock '{"baseUrl":"http://127.0.0.1:9999/v1","api":"openai-completions","apiKey":"none","models":[{"id":"echo-1","name":"echo-1","contextWindow":128000,"maxTokens":4096}]}' --strict-json
+openclaw config set agents.defaults.model.primary mock/echo-1
+for p in acpx brave discord feishu perplexity slack; do case $p in brave|perplexity) n=@openclaw/$p-plugin;; *) n=@openclaw/$p;; esac
+ openclaw plugins install "npm:$n@$3" --pin 2>&1 | tail -2; done
+openclaw config set plugins.entries.acpx.enabled true --strict-json
+openclaw config set plugins.entries.github.enabled true --strict-json
+openclaw plugins list 2>&1 | grep -iE "acpx|brave|discord|feishu|perplex|slack|github"
+du -sh $HOME/.openclaw
 === FILE demo-plugin/package.json
 { "name": "hidden-asset-demo", "version": "1.0.0", "type": "module", "openclaw": { "extensions": ["./index.js"] } }
 === FILE demo-plugin/openclaw.plugin.json
