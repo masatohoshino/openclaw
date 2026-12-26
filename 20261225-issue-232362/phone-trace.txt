@@ -1,9 +1,9 @@
 Order of the read marks on a phone, 2026-12-26, times in UTC
 
 Phone:   Redmi Note 11, Android 13, debug builds of the app, not changed for the test
-Before:  build of e3840f330a1996718d9286a8223c1d876780090a
+Before:  cases (a) to (d), build of e3840f330a1996718d9286a8223c1d876780090a
          (apk sha256 9ceb64bb91998beb87cce93c77f9bb8bc9dc8f90d9b29b0dfcb82876268b23be)
-After:   build of f9983896b5efbd22af146c6ccfb372c17070ef4f
+After:   cases (a) to (d), build of f9983896b5efbd22af146c6ccfb372c17070ef4f
          (apk sha256 340aaa349f88e998c5fc5d06f187f98e6165f9afe601b9e4fbfac5784576eeac)
 Gateway: isolated, reached through a relay that logs the requests. "marks A as read" is a sessions.patch
          request with unread=false. "Gateway: A is unread / read" was read with sessions.list.
@@ -108,9 +108,58 @@ One try per build and case, unless noted. Earlier tries that did not reach the c
     05:15:28      Gateway: A is unread
 
 
-Not counted, all with the Before build: one try of (d) where the answer came before the chat was left, one
+(e) A mark set by hand overtakes a read mark. Chat A is on the screen and its answer comes. The relay held
+    the read mark of the app back for 8 seconds. In that time "Mark as unread" was set on the Gateway, as
+    another device does it. The Gateway keeps the newer mark. Then A is tapped again in the sidebar.
+    Here "Before" is the app code of 9b1cb9c8e1105a0c694a45ebd7fdafde010ff4fa (the apk of f9983896b5e above;
+    only a test changed after it), and "After" is a build of eb2fd56960d9d6ee4add2dbb5ff38f7eb3176821
+    (apk sha256 d22dd517f24b3dbf7d99ff011a3f502498a3f4af956038e34973ffec08889ecb).
+
+    Before
+    08:05:38.722  answer in A
+    08:05:39.309  app marks A as read, held back
+    08:05:39.917  "Mark as unread" is set on the Gateway
+    08:05:47.316  the relay lets the read mark through
+    08:05:51      Gateway: A is unread
+    08:06:02      A is tapped in the sidebar, from here on
+                  (no request for A)      <- wrong
+    08:06:13      Gateway: A is unread, although it was opened again
+
+    After, 2 tries
+    08:09:11.413  answer in A                                08:11:40.274
+    08:09:11.680  app marks A as read, held back             08:11:40.461
+    08:09:12.498  "Mark as unread" is set on the Gateway     08:11:41.089
+    08:09:19.688  the relay lets the read mark through       08:11:48.468
+    08:09:23      Gateway: A is unread                       08:11:52
+    08:09:35      A is tapped in the sidebar, from here on   08:12:03
+    08:09:39.066  app marks A as read, once                  08:12:07.380
+    08:09:45      Gateway: A is read                         08:12:13
+
+
+(f) The dialog that adds a Gateway is open over chat A. The question is sent in A, the dialog is opened from the
+    Gateway settings, and the app is left for the home screen with the dialog open. A tap on the notification
+    of the answer then opens A behind the dialog. After a while the dialog is closed with Cancel.
+    The builds are those of case (e).
+
+    Before
+    08:43:21      the app is left, the dialog is open
+    08:43:35.973  answer in A
+    08:43:55.142  app marks A as read, the dialog is still open      <- wrong
+    08:44:21      Gateway: A is read, the dialog is still open
+    08:44:22      the dialog is closed, from here on
+
+    After, 2 tries
+    08:46:16      the app is left, the dialog is open               08:49:10
+    08:46:29.739  answer in A                                       08:49:22.221
+    08:47:16      Gateway: A is unread, the dialog is still open    08:50:09
+    08:47:17      the dialog is closed, from here on                08:50:10
+    08:47:19.494  app marks A as read, once                         08:50:12.453
+    08:47:28      Gateway: A is read                                08:50:21
+
+
+Not counted, all with the build of e3840f330a1: one try of (d) where the answer came before the chat was left, one
 of (b) where the chat was left only after the lookup had ended (it was marked when the lookup ended), and
 one of (b) that did not start because of a mistake in the script.
 
-A build of 8a9c8d3f38524a5454fc9e86915f03ce64d0cce8, before the last fix, gave the same results in all four
-cases and in 3 further taps without the debugger.
+A build of 8a9c8d3f38524a5454fc9e86915f03ce64d0cce8, before the lock fix, gave the same results in cases (a)
+to (d) and in 3 further taps without the debugger.
