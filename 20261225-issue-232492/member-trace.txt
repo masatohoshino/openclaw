@@ -1,0 +1,126 @@
+Linked chat app: an OpenClaw ID member with an assigned role, on a Gateway without a default operator role.
+For each try: what the Gateway handed to the Telegram Bot API for the member. Ids and credentials are left out.
+
+Shipped code: the Gateway with its OpenClaw ID code and role checks, the account link (a code sent to the bot), and
+the Telegram sender.
+Stand-ins: a script opened the chats, saved the member's chat app setting and prompted the agent over the Gateway
+connection the Control UI uses. A local Bot API received the messages, and a local model asked the question. The member
+was invited and approved with the shipped code before the Gateway started; the script supplied the owner setup and the
+confirmation OpenClaw ID's servers would give. The member signed in through a trusted proxy. The network was cut off
+during the runs, so neither OpenClaw ID's servers nor Telegram were reached.
+
+Member: linked profile, role "teammate" (operator.read, operator.write, operator.questions; other people's chats by invitation only)
+Session list the member sees, on both builds: own chat yes, chat shared with them yes, chat not shared with them no
+Chat app setting: on, Agent question on, Names only; the other detail levels were not measured
+The questions are ordinary ones. "main" is the agent's id.
+
+=== Before: main 27b12ecfb15 ===
+
+Sessions involving me: question in the member's own chat
+  try 1: no message
+  try 2: no message
+  try 3: no message
+
+Sessions involving me: question in a chat shared with the member
+  try 1: no message
+  try 2: no message
+  try 3: no message
+
+Sessions involving me: question in a chat the member cannot see
+  try 1: no message
+  try 2: no message
+  try 3: no message
+
+All sessions: question in the member's own chat
+  try 1: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+  try 2: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+  try 3: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+
+All sessions: question in a chat shared with the member
+  try 1: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+  try 2: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+  try 3: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+
+All sessions: question in a chat the member cannot see
+  try 1: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+  try 2: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+  try 3: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+
+=== After: built from 6069eac8693 (the head only changes a test on top of it) ===
+
+Sessions involving me: question in the member's own chat
+  try 1: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Backup plan\n\nWaiting for your answer."}
+  try 2: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Backup plan\n\nWaiting for your answer."}
+  try 3: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Backup plan\n\nWaiting for your answer."}
+
+Sessions involving me: question in a chat shared with the member
+  try 1: no message
+  try 2: no message
+  try 3: no message
+
+Sessions involving me: question in a chat the member cannot see
+  try 1: no message
+  try 2: no message
+  try 3: no message
+
+All sessions: question in the member's own chat
+  try 1: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Backup plan\n\nWaiting for your answer."}
+  try 2: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Backup plan\n\nWaiting for your answer."}
+  try 3: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Backup plan\n\nWaiting for your answer."}
+
+All sessions: question in a chat shared with the member
+  try 1: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Photo archive\n\nWaiting for your answer."}
+  try 2: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Photo archive\n\nWaiting for your answer."}
+  try 3: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Photo archive\n\nWaiting for your answer."}
+
+All sessions: question in a chat the member cannot see
+  try 1: no message
+  try 2: no message
+  try 3: no message
+
+Second run, same setup: the member has their own chat open in the Control UI, or not.
+The script told the Gateway the chat is open, with the message the Control UI sends for a visible chat.
+
+=== Before: main 27b12ecfb15 ===
+
+Sessions involving me: question in the member's own chat, not open
+  try 1: no message
+  try 2: no message
+  try 3: no message
+
+Sessions involving me: question in the member's own chat, open in the Control UI
+  try 1: no message
+  try 2: no message
+  try 3: no message
+
+All sessions: question in the member's own chat, not open
+  try 1: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+  try 2: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+  try 3: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+
+All sessions: question in the member's own chat, open in the Control UI
+  try 1: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+  try 2: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+  try 3: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "main\n\nWaiting for your answer."}
+
+=== After: built from 6069eac8693 ===
+
+Sessions involving me: question in the member's own chat, not open
+  try 1: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Backup plan\n\nWaiting for your answer."}
+  try 2: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Backup plan\n\nWaiting for your answer."}
+  try 3: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Backup plan\n\nWaiting for your answer."}
+
+Sessions involving me: question in the member's own chat, open in the Control UI
+  try 1: no message
+  try 2: no message
+  try 3: no message
+
+All sessions: question in the member's own chat, not open
+  try 1: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Backup plan\n\nWaiting for your answer."}
+  try 2: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Backup plan\n\nWaiting for your answer."}
+  try 3: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Backup plan\n\nWaiting for your answer."}
+
+All sessions: question in the member's own chat, open in the Control UI
+  try 1: no message
+  try 2: no message
+  try 3: no message
