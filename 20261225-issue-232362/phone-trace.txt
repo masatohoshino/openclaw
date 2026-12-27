@@ -183,9 +183,85 @@ One try per build and case, unless noted. Earlier tries that did not reach the c
     11:27:02      Gateway: A is read                                 11:28:57
 
 
+(h) The same start, but the mark is set after A was opened. The app is started without a connection: the relay
+    accepted it and held everything back, so the app showed "Gateway offline" and A from its saved copy. Then
+    "Mark as unread" is set on the Gateway, and after that the relay lets the connection through.
+    Here "Before" is the "After" build of (g), and "After" is a build of
+    fa06b958264eed05f64262b7632b50d1ae4a9ce5
+    (apk sha256 b7fd02cf4d0fe8b723538914643a0928527e069e5036f862aaf56696bd58662a).
+
+    Before
+    14:13:57      the app is started, from here on
+    14:14:13      A is on the screen, from the saved copy
+    14:14:15.909  "Mark as unread" is set on the Gateway
+    14:14:33      Gateway: A is unread
+    14:14:33.221  the relay lets the connection through
+    14:14:34.237  app marks A as read      <- wrong
+    14:14:45      Gateway: A is read, although it was not opened after the mark
+
+    After, 2 tries
+    14:16:02      the app is started, from here on                   14:18:17
+    14:16:18      A is on the screen, from the saved copy            14:18:33
+    14:16:21.130  "Mark as unread" is set on the Gateway             14:18:36.531
+    14:16:35.497  the relay lets the connection through              14:18:50.962
+                  (no request for A)
+    14:16:48      Gateway: A is unread                               14:19:03
+
+    The same with the connection open and only the requests for list and history held back, as in (g). The news
+    of the mark then reaches the app before the list does. One try per build:
+
+                                                     Before          After
+    A is on the screen, from the saved copy          14:12:10        14:22:23
+    "Mark as unread" is set on the Gateway           14:12:12.763    14:22:26.056
+    app marks A as read                              14:12:13.389    (no request)
+    list and history are let through                 14:12:27.915    14:22:43.523
+    Gateway                                          A is read       14:22:56, A is unread
+    A is tapped in the sidebar, from here on                         14:24:24
+    app marks A as read, once                                        14:24:34.418
+
+    Case (g) once more with the "After" build: mark set 14:20:15.284 while the app was not running, A on the
+    screen 14:20:30, list and history let through 14:20:44.445, A marked as read once 14:20:44.919.
+
+
+(i) The same start as in (h), and the app connects a second time before it gets through. After the mark is set,
+    the Gateway page of the app is opened, "Disconnect" and "Reconnect" are tapped, and the back key leads to A
+    again. The relay holds this connection back too, and then lets it through. Here "Before" is the "After" build
+    of (h), and "After" is a build of
+    3072277457834aab2837072e60e467784e314db4
+    (the app code of the head; apk sha256 36b28e2f19681b9e1e1b2f221e8d8ec3c5587ae631e3cb926c8cda8dcad23c97).
+
+    Before
+    17:18:46      the app is started, from here on
+    17:19:02      A is on the screen, from the saved copy
+    17:19:04.876  "Mark as unread" is set on the Gateway
+    17:19:32      "Reconnect" is tapped, from here on
+    17:19:43      A is on the screen again
+    17:19:57      Gateway: A is unread
+    17:19:57.209  the relay lets the connection through
+    17:19:58.225  app marks A as read      <- wrong
+    17:20:09      Gateway: A is read, although it was not opened after the mark
+
+    After, 2 tries
+    17:21:20      the app is started, from here on                   17:23:56
+    17:21:36      A is on the screen, from the saved copy            17:24:12
+    17:21:39.722  "Mark as unread" is set on the Gateway             17:24:15.609
+    17:22:07      "Reconnect" is tapped, from here on                17:24:42
+    17:22:17      A is on the screen again                           17:24:53
+    17:22:32.140  the relay lets the connection through              17:25:08.045
+                  (no request for A)
+    17:22:44      Gateway: A is unread                               17:25:20
+
+    Cases (g) and (h) once more with the "After" build. (g): mark set 17:34:25.989 while the app was not running,
+    A on the screen 17:34:42, list and history let through 17:34:55, A marked as read once 17:34:56.276.
+    (h): A on the screen 17:32:45, mark set 17:32:48.146, connection let through 17:33:02.862, no request,
+    17:33:15 A is unread.
+
+
 Not counted, all with the build of e3840f330a1: one try of (d) where the answer came before the chat was left, one
 of (b) where the chat was left only after the lookup had ended (it was marked when the lookup ended), and
 one of (b) that did not start because of a mistake in the script.
+
+Also not counted: one try of (i) with the "After" build, which stopped at a wrong step of the script.
 
 A build of 8a9c8d3f38524a5454fc9e86915f03ce64d0cce8, before the lock fix, gave the same results in cases (a)
 to (d) and in 3 further taps without the debugger.
