@@ -24,6 +24,7 @@ Everything runs inside a disposable Debian 13 container with /dev/kvm; the measu
      VERS=4.2 bash run-vm.sh v42-1     $W,doctor:main:1,doctor:new:1      and v42-2
      FS=ext4 bash run-vm.sh calls-ext4 calls:main:1,calls:new:1           the same with FS=btrfs and FS=xfs
      VERS=4.1 bash run-vm.sh compare41 compare:main:1,compare:new:1       and compare42 with VERS=4.2
+     VERS=4.1 bash run-vm.sh failures-main failures:main:1                then failures-new failures:new:1, and diff the two nfs.txt
    guest.sh also knows plans for disk space, a failed plugin reload and a CPU profile; they are not used for this head.
 5. python3 summarize.py cold vm/run-cold-*/out             (also vm/run-flush-*/out)
    python3 summarize.py doctor vm/run-doctor-*/out         (also vm/run-v42-*/out; gateway vm/run-gateway-*/out)
@@ -39,10 +40,14 @@ Everything runs inside a disposable Debian 13 container with /dev/kvm; the measu
 The seconds depend on the host. The NFS server and the client are in the same machine. The disk ignores flushes unless DATA=none is
 set; then each sync waits for the host's NVMe disk. The request counts are steady between runs on the disk that ignores flushes.
 
-Which commit was measured: the plans cold and flush (pairs 2 and 3) and compare41 at the head, 0e88a27106a; the plans doctor, gateway,
-v42 and calls, and the first flush pair, at 1e490b1c493. Between the two only the buffer for small files and one size check changed.
+Which commit was measured: the plans cold and flush (pairs 2 and 3) and compare41 at 0e88a27106a; the plans doctor, gateway, v42 and
+calls, and the first flush pair, at 1e490b1c493. Between the two only the buffer for small files and one size check changed. The head,
+26501a64a97, changes what happens when a direct write fails (Node's copy takes the file over) and skips the mount check outside Linux; the
+calls for a successful write are the same. The plan failures ran at the head.
+One cold run for the request counts and the upgrade ran at ff473c90424; apart from tests, the head differs from it only in how
+it removes a new file.
 A commit between them, cddf777adc6, was measured in four cold pairs on the disk that ignores flushes: peak memory 1,828 to 1,833 MB
-(+0.3%), requests 1,827,232 to 1,557,773 (-14.7%). It left empty files to the tree copy; the head writes them too, and four pairs were
+(+0.3%), requests 1,827,232 to 1,557,773 (-14.7%). It left empty files to the tree copy; 0e88a27106a writes them too, and four pairs were
 measured again. Its runs are in before.txt and after.txt as well. Single runs made to find the memory growth and the files left to the
 tree copy are not listed.
 The first flush pair was run with the plan doctor, so one warm run of main lies between its two cold runs.
@@ -52,8 +57,8 @@ of that run were on disk; the other figures of the run come from the console.
 The rule is missed in three points: requests of the first Doctor run (-17.2%, limit 18%), requests of the first Gateway start (-3.2%,
 limit 10%), and the Gateway stop 20 s after the third start, which is worse in the median (4.6 to 4.8 s) and in all three pairs, by 0.1
 to 0.2 s (at 1e490b1c493).
-On NFSv4.2 the warm Doctor run took longer in both pairs (188.6 to 222.6 s in the median). The host load was higher during the runs of
-this change in both, and the rule compares only the counts there.
+On NFSv4.2 the warm Doctor run took longer in both pairs (188.6 to 222.6 s in the median). The cause is not known: the requests did not
+rise (-0.3% in the median), and the host load was about the same (10.3 and 11.5, 8.0 and 8.8). The rule compares only the counts there.
 
 acceptance-rule.md is the rule of these runs with its two additions. acceptance-rule-before.md is the rule of the head before
 (a1be7ede8d9). Changed: the number of pairs, "worse in every pair" in place of 5 of 6 and 6 of 8 pairs, the checks on NFSv4.2 and
@@ -198,7 +203,7 @@ truncate -s 4G vm/src.img; mkfs.ext4 -q -d vm/src vm/src.img; rm -rf vm/src
 skip=; for d in home proc sys dev run tmp s w var/cache/apt usr/share/doc usr/lib/firmware; do skip="$skip --exclude=./$d"; done
 tar -C / --one-file-system $skip -cf - . | tar -C vm/root -xf -
 mkdir -p vm/root/{proc,sys,dev,run,tmp,srv,out,w} vm/root/home/claw/base/{npm,home}
-cp -r guest.sh restore.sh compare.mjs memmark.mjs demo-plugin vm/root/w/; chmod -R a+rX vm/root/w; chmod +x vm/root/w/guest.sh
+cp -r guest.sh restore.sh compare.mjs failures.mjs memmark.mjs demo-plugin vm/root/w/; chmod -R a+rX vm/root/w; chmod +x vm/root/w/guest.sh
 cp -a /home/claw/npm-* vm/root/home/claw/; chown claw:claw vm/root/home/claw vm/root/home/claw/base vm/root/home/claw/base/*
 printf '127.0.0.1 localhost vm\n' > vm/root/etc/hosts; : > vm/root/etc/resolv.conf
 chroot vm/root usermod -aG users claw # a second group for compare.mjs
@@ -232,6 +237,7 @@ grep -aE "^(==|rc=|ok=|fs=|MOUNTFAIL)" $W/console.txt
 #   restore  HOME on a local $FS: a plugin reload that fails, with a small file of mode 2750 (restore.sh)
 #   mem      as doctor, cold only, with the memory of every node process every 0.25 s and at each plugin copy (memmark.mjs)
 #   warmup   one Doctor run on local ext4 that is not counted: the first run in a new VM is slower
+#   failures the plugin copy of the build on a small disk behind NFS: disk full, unreadable source, existing file (failures.mjs)
 #   compare  the plugin copy of the build on single files with unusual metadata (compare.mjs)
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/bin
 mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev 2>/dev/null; mkdir -p /dev/pts /dev/shm
@@ -316,6 +322,13 @@ run(){ # kind build n
     restore)
       fresh $FS empty; mount --bind /srv/x/home $H; asuser "bash /w/restore.sh > $D/out.txt 2>&1"
       cat $D/out.txt; pkill -KILL -u claw; sleep 1; umount $H;;
+    failures)
+      for f in ${FS:-nfs}; do
+        umount /srv/x 2>/dev/null; mkfs.ext4 -q -F -m 0 /dev/vdb 1400M; mount /dev/vdb /srv/x; mkdir /srv/x/home; chown claw:claw /srv/x/home
+        if [ $f = nfs ]; then nfs_up; else mount --bind /srv/x/home $H; fi
+        asuser "NODE_OPTIONS=--redirect-warnings=$D/warnings.txt node /w/failures.mjs $H /srv/x/home > $D/$f.txt 2> $D/$f-direct.txt"; echo "exit $?"; head -c 3000 $D/$f.txt
+        if [ $f = nfs ]; then nfs_down; else umount $H; fi
+      done;;
     compare)
       for f in ext4 btrfs nfs; do
         if [ $f = nfs ]; then fresh ext4 empty; nfs_up; else fresh $f empty; mount --bind /srv/x/home $H; fi
@@ -436,6 +449,82 @@ for (const umask of [0o022, 0o077]) {
       console.log(`  folder: ${(fs.statSync(target).mode & 0o7777).toString(8)} ${fs.statSync(target).gid}`);
     }
   }
+}
+=== FILE failures.mjs
+// failures.mjs <dir> <server dir>   makes the plugin copy of the installed build fail on <dir>, a small file system, in three ways: the disk fills
+// up, a source file cannot be read, a file already exists. Each through fs.cpSync, fs.promises.cp and OpenClaw's own copy worker.
+// <server dir> is the same folder without NFS; the disk is filled there. Prints the error and what is left. Run it once for each build and diff the outputs.
+import { execFileSync, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const root = fs.realpathSync(process.argv[2]);
+const server = process.argv[3];
+const dist = path.join(path.dirname(fs.realpathSync("/home/claw/base/npm/bin/openclaw")), "dist");
+const load = (file) => import(pathToFileURL(path.join(dist, file)));
+const named = (module, name) => Object.values(module).find((value) => value?.name === name);
+const copyFile = fs.readdirSync(dist, { recursive: true }).find((file) => /plugin-recovery-source-copy-[^/]*\.mjs$/.test(file));
+const copy = named(await load(copyFile), "copyPluginRecoveryFiles");
+const lookup = fs.readdirSync(dist).find((file) => /^plugin-generation-source-lookup-/.test(file) &&
+  / as \w+/.test(fs.readFileSync(path.join(dist, file), "utf8")) && fs.readFileSync(path.join(dist, file), "utf8").includes("createPluginCaptureOwner as"));
+const createOwner = named(await load(lookup), "createPluginCaptureOwner");
+const lifecycle = /captureRetainedNativeWorkerSource[^}]*\}from"\.\/(worker-native-lifecycle-[^"]+)"/.exec(fs.readFileSync(path.join(dist, lookup), "utf8"))[1];
+const workerSource = named(await load(lifecycle), "captureRetainedNativeWorkerSource");
+const state = path.join(root, "state");
+const source = "/tmp/failures-source";
+const small = "/tmp/failures-small";
+const free = () => { execFileSync("sync"); const s = fs.statfsSync(server); return s.bavail * s.bsize; };
+const list = (dir) => !fs.existsSync(dir) ? ["(no folder)"] : fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
+  .map((e) => path.join(e.parentPath, e.name)).map((f) => { const s = fs.lstatSync(f); return `${path.basename(f)}:${s.size}:${(s.mode & 0o7777).toString(8)}`; }).toSorted();
+const plain = (text) => String(text).replaceAll(/openclaw-plugin-[a-z]+-\w{6}|plugin-preparation-\w{6}/g, "CAPTURE").replaceAll(/[0-9a-f]{8}-[0-9a-f-]{27}/g, "ID");
+const direct = async (to, copyOne) => { const steps = copy({ rootDir: source, boundaryRoot: source, measureBytes: false }, to); for (let s = steps.next(); !s.done; s = steps.next()) await copyOne(...s.value); };
+const ways = {
+  "fs.cpSync": async (to, prepare) => { prepare(); await direct(to, fs.cpSync); },
+  "fs.promises.cp": async (to, prepare) => { prepare(); await direct(to, fs.promises.cp); },
+  "copy worker": async (_to, prepare) => { // as in Doctor, a first copy exists already when the second one fails
+    const owner = await createOwner(workerSource({ runtimeGeneration: undefined }));
+    const input = (rootDir) => ({ rootDir, boundaryRoot: rootDir, measureBytes: false, storage: { stateDir: state, placement: "state" } });
+    try {
+      const first = await owner.copyRecovery(1, input(small)); console.log(`  the worker copies below ${plain(first.root.directory ?? JSON.stringify(first.root)).replace(state, "STATE")}`);
+      prepare(); await owner.copyRecovery(2, input(source));
+    } finally { console.log(`  before the release ${list(state).join(" ")}`); await owner.releaseSource(1); await owner.releaseSource(2).catch(() => {}); await owner.close(); }
+  },
+};
+const readOnlyRemoval = `import fs from "node:fs"; import path from "node:path"; for (const name of ["unlinkSync", "rmSync"]) { const remove = fs[name];
+fs[name] = (file, options) => { if (!String(file).endsWith("05.js")) return remove(file, options); const dir = path.dirname(file); fs.chmodSync(dir, 0o500); try { remove(file, options); } finally { fs.chmodSync(dir, 0o700); } }; }`;
+const cases = {
+  // The worker refuses to start below 512 MiB, so there a large file, copied first, uses up the space.
+  "disk full": (_to, way) => {
+    const large = way === "copy worker" ? 700_000_000 : 0;
+    execFileSync("fallocate", ["-l", String(free() - 300_000 - large), path.join(server, "fill")]);
+    if (large) fs.writeFileSync(path.join(source, "large.bin"), Buffer.alloc(free() - 300_000), { mode: 0o600 });
+    console.log(`  ${Math.round((free() - (large && fs.statSync(path.join(source, "large.bin")).size)) / 1000)} KB free for the small files`);
+  },
+  "unreadable source": () => fs.chmodSync(path.join(source, "05.js"), 0),
+  "existing file": (to) => { fs.mkdirSync(to, { recursive: true }); fs.writeFileSync(path.join(to, "05.js"), "previous copy", { mode: 0o400 }); },
+  // The direct path refuses 05.js for its setgid bit and then has to remove what it created; the folder is read-only for that one call.
+  "refused file cannot be removed": () => fs.chmodSync(path.join(source, "05.js"), 0o2750),
+  "no failure": () => {},
+};
+if (!process.argv[4]) {
+  for (const name of Object.keys(cases)) for (const way of Object.keys(ways)) {
+    if (name === "existing file" && way === "copy worker") continue; // it always copies into a new folder
+    for (const dir of [...fs.readdirSync(root).filter((e) => e !== "lost+found").map((e) => path.join(root, e)), source, small]) fs.rmSync(dir, { recursive: true, force: true });
+    spawnSync(process.execPath, [process.argv[1], root, server, name, way], { stdio: "inherit",
+      env: name === "refused file cannot be removed" ? { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=data:text/javascript,${encodeURIComponent(readOnlyRemoval)}` } : process.env });
+  }
+} else {
+  const [name, way] = process.argv.slice(4);
+  for (const dir of [source, small, state]) fs.mkdirSync(dir, { mode: 0o700 });
+  fs.writeFileSync(path.join(small, "small.js"), "0", { mode: 0o600 });
+  for (let i = 0; i < 40; i++) fs.writeFileSync(path.join(source, `${String(i).padStart(2, "0")}.js`), Buffer.alloc(20_000, i), { mode: 0o600 });
+  const to = path.join(root, "copy"); fs.mkdirSync(to); console.log(`${name} | ${way}`);
+  let error; const open = fs.openSync; let count = 0; fs.openSync = (...a) => { if (a[1] === "wx" && String(a[0]).startsWith(to)) count++; return open(...a); };
+  try { await ways[way](to, () => cases[name](to, way)); } catch (e) { error = e; } finally { fs.openSync = open; }
+  if (way !== "copy worker") console.error(`${name} | ${way}: files opened by the direct path ${count}`);
+  console.log(error ? `  code ${error.code} errno ${error.errno} syscall ${error.syscall}\n  path ${plain(error.path)}\n  dest ${plain(error.dest)}\n  message ${plain(error.message)}` : "  no error");
+  const left = list(way === "copy worker" ? state : to); console.log(`  files left ${left.length}: ${left.join(" ")}`);
 }
 === FILE summarize.py
 #!/usr/bin/env python3
