@@ -260,6 +260,17 @@ doctor, warm: every run; in each pair the build that ran first comes first
     before the release 00.js to 04.js (5 files, 20000:600) 05.js:20000:2750 06.js to 39.js (34 files, 20000:600) owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
     no error
     files left 0: 
+  file of another group cannot be removed | fs.cpSync
+    no error
+    files left 40: 00.js to 39.js (40 files, 20000:600)
+  file of another group cannot be removed | fs.promises.cp
+    no error
+    files left 40: 00.js to 39.js (40 files, 20000:600)
+  file of another group cannot be removed | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    before the release 00.js to 39.js (40 files, 20000:600) owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    no error
+    files left 0: 
   no failure | fs.cpSync
     no error
     files left 40: 00.js to 39.js (40 files, 20000:600)
@@ -272,4 +283,4 @@ doctor, warm: every run; in each pair the build that ran first comes first
     no error
     files left 0:
 
-  Files the direct path tried to open, the same for fs.cpSync and fs.promises.cp (not counted in the worker): disk full 0, unreadable source 0, existing file 0, refused file cannot be removed 0, no failure 0
+  Files the direct path tried to open, the same for fs.cpSync and fs.promises.cp (not counted in the worker): disk full 0, unreadable source 0, existing file 0, refused file cannot be removed 0, file of another group cannot be removed 0, no failure 0
