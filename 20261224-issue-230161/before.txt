@@ -25,7 +25,7 @@ cold, cold: every run; in each pair the build that ran first comes first
      2 main            1,624           1,695           148.7           308.6           1,798           758.1       1,870,491         326,827             0.0             2.1
      3 main            1,677           1,779           154.2           317.0           1,797           758.2       1,881,222         326,833             0.0             2.1
 
-3. As section 1, but at cddf777adc6, the commit before the head, which left empty files to the tree copy
+3. As section 1, but at cddf777adc6, an earlier commit, which left empty files to the tree copy
 
 cold, cold: every run; in each pair the build that ran first comes first
   pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
@@ -197,3 +197,79 @@ doctor, warm: every run; in each pair the build that ran first comes first
     nodump flag                                    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     target folder with a default ACL               mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     target folder with setgid and another group    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+
+9. When a copy fails: NFSv4.1 on a disk of 1.4 GB, 40 files of 20,000 bytes, the copy run through fs.cpSync, fs.promises.cp and the copy worker (failures.mjs), main. A file is shown as name:size:mode
+
+  disk full | fs.cpSync
+    295 KB free for the small files
+    code ENOSPC errno -28 syscall copyfile
+    path /tmp/failures-source/25.js
+    dest /home/claw/base/home/copy/25.js
+    message ENOSPC: no space left on device, copyfile '/tmp/failures-source/25.js' -> '/home/claw/base/home/copy/25.js'
+    files left 14: 26.js to 39.js (14 files, 20000:600)
+  disk full | fs.promises.cp
+    295 KB free for the small files
+    code ENOSPC errno -28 syscall copyfile
+    path /tmp/failures-source/25.js
+    dest /home/claw/base/home/copy/25.js
+    message ENOSPC: no space left on device, copyfile '/tmp/failures-source/25.js' -> '/home/claw/base/home/copy/25.js'
+    files left 14: 26.js to 39.js (14 files, 20000:600)
+  disk full | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    300 KB free for the small files
+    before the release owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    code ENOSPC errno -28 syscall undefined
+    path undefined
+    dest undefined
+    message ENOSPC: no space left on device, copyfile '/tmp/failures-source/25.js' -> '/home/claw/base/home/state/tmp/plugin-captures/ID/captures/CAPTURE/25.js'
+    files left 0: 
+  unreadable source | fs.cpSync
+    code EACCES errno -13 syscall copyfile
+    path /tmp/failures-source/05.js
+    dest /home/claw/base/home/copy/05.js
+    message EACCES: permission denied, copyfile '/tmp/failures-source/05.js' -> '/home/claw/base/home/copy/05.js'
+    files left 34: 06.js to 39.js (34 files, 20000:600)
+  unreadable source | fs.promises.cp
+    code EACCES errno -13 syscall copyfile
+    path /tmp/failures-source/05.js
+    dest /home/claw/base/home/copy/05.js
+    message EACCES: permission denied, copyfile '/tmp/failures-source/05.js' -> '/home/claw/base/home/copy/05.js'
+    files left 34: 06.js to 39.js (34 files, 20000:600)
+  unreadable source | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    before the release owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    code EACCES errno -13 syscall undefined
+    path undefined
+    dest undefined
+    message EACCES: permission denied, copyfile '/tmp/failures-source/05.js' -> '/home/claw/base/home/state/tmp/plugin-captures/ID/captures/CAPTURE/05.js'
+    files left 0: 
+  existing file | fs.cpSync
+    no error
+    files left 40: 00.js to 39.js (40 files, 20000:600)
+  existing file | fs.promises.cp
+    no error
+    files left 40: 00.js to 39.js (40 files, 20000:600)
+  refused file cannot be removed | fs.cpSync
+    no error
+    files left 40: 00.js to 04.js (5 files, 20000:600) 05.js:20000:2750 06.js to 39.js (34 files, 20000:600)
+  refused file cannot be removed | fs.promises.cp
+    no error
+    files left 40: 00.js to 04.js (5 files, 20000:600) 05.js:20000:2750 06.js to 39.js (34 files, 20000:600)
+  refused file cannot be removed | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    before the release 00.js to 04.js (5 files, 20000:600) 05.js:20000:2750 06.js to 39.js (34 files, 20000:600) owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    no error
+    files left 0: 
+  no failure | fs.cpSync
+    no error
+    files left 40: 00.js to 39.js (40 files, 20000:600)
+  no failure | fs.promises.cp
+    no error
+    files left 40: 00.js to 39.js (40 files, 20000:600)
+  no failure | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    before the release 00.js to 39.js (40 files, 20000:600) owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    no error
+    files left 0:
+
+  Files the direct path tried to open, the same for fs.cpSync and fs.promises.cp (not counted in the worker): disk full 0, unreadable source 0, existing file 0, refused file cannot be removed 0, no failure 0
