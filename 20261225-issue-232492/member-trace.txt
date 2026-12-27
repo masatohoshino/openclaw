@@ -13,7 +13,7 @@ were reached.
 
 Member: linked profile, role "teammate" (operator.read, operator.write, operator.questions; other people's chats by invitation only)
 Session list the member sees, on both builds: own chat yes, chat shared with them yes, chat not shared with them no
-Chat app setting: on, Agent question on, Names only, but Detailed in the fourth and fifth runs; Agent finished on in the fifth
+Chat app setting: on, Agent question on, Names only, but Detailed in runs four, five and seven; Agent finished on in runs five and seven
 The questions are ordinary ones. "main" is the agent's id.
 
 === Before: main 27b12ecfb15 ===
@@ -249,7 +249,7 @@ All sessions: question asked in that same direct chat, prompted from the Control
 Fourth run, after only: two members can open the chat, both with All sessions and Detailed. The question is long, so a
 short text is written by the model first. The local model held that text back until the change below was made.
 
-=== After: 7e30e60ba91 ===
+=== After: d72901423a4 ===
 
 While the summary is written: nothing changes
   try 1: {"method": "sendMessage", "chat_id": "<the member's direct chat>", "text": "Photo archive\n\nChoose how many daily backups to keep."}
@@ -277,7 +277,7 @@ made. "held" counts the tries in which the change was made while the Gateway wai
 sent until then. The first try of each case follows as a timeline; the script read the sent messages 2.5 seconds later,
 so the time of a Telegram line is not the time of sending.
 
-=== After: 7e30e60ba91 ===
+=== After: d72901423a4 ===
 
 finished answer, while the summary is written         finished  held    before  to the first member   to the second member  text
 nothing changes                                       3 of 3    3       0       3                     3                     Photo archive Set up the backup folder. Nothing is needed from you.
@@ -285,28 +285,28 @@ the first member is removed from the chat             3 of 3    3       0       
 the first member switches to Sessions involving me    3 of 3    3       0       0                     3                     Photo archive Set up the backup folder. Nothing is needed from you.
 nothing changes, first try:
       0 ms  chat.send in the shared chat, from the administrator's Control UI connection: "please DO-SAY"
-   2531 ms  event chat, state final, role assistant: "The backup folder is ready." (same run)
-   2732 ms  the Gateway asks the model for the summary; the model holds it
-   2732 ms  0 alerts sent so far
-   2733 ms  the model returns the summary
-   5342 ms  Telegram sendMessage to the first member: "Photo archive Set up the backup folder. Nothing is needed from you."
-   5342 ms  Telegram sendMessage to the second member: "Photo archive Set up the backup folder. Nothing is needed from you."
+   2500 ms  event chat, state final, role assistant: "The backup folder is ready." (same run)
+   2802 ms  the Gateway asks the model for the summary; the model holds it
+   2802 ms  0 alerts sent so far
+   2802 ms  the model returns the summary
+   5515 ms  Telegram sendMessage to the first member: "Photo archive Set up the backup folder. Nothing is needed from you."
+   5515 ms  Telegram sendMessage to the second member: "Photo archive Set up the backup folder. Nothing is needed from you."
 the first member is removed from the chat, first try:
       0 ms  chat.send in the shared chat, from the administrator's Control UI connection: "please DO-SAY"
-    343 ms  event chat, state final, role assistant: "The backup folder is ready." (same run)
-    443 ms  the Gateway asks the model for the summary; the model holds it
-    443 ms  0 alerts sent so far
-    477 ms  session.members.remove for the first member; that member no longer sees the chat
-    477 ms  the model returns the summary
-   3089 ms  Telegram sendMessage to the second member: "Photo archive Set up the backup folder. Nothing is needed from you."
+    338 ms  event chat, state final, role assistant: "The backup folder is ready." (same run)
+    438 ms  the Gateway asks the model for the summary; the model holds it
+    438 ms  0 alerts sent so far
+    475 ms  session.members.remove for the first member; that member no longer sees the chat
+    475 ms  the model returns the summary
+   3186 ms  Telegram sendMessage to the second member: "Photo archive Set up the backup folder. Nothing is needed from you."
 the first member switches to Sessions involving me, first try:
       0 ms  chat.send in the shared chat, from the administrator's Control UI connection: "please DO-SAY"
-    497 ms  event chat, state final, role assistant: "The backup folder is ready." (same run)
-    597 ms  the Gateway asks the model for the summary; the model holds it
-    597 ms  0 alerts sent so far
-    613 ms  the first member switches to Sessions involving me
-    613 ms  the model returns the summary
-   3220 ms  Telegram sendMessage to the second member: "Photo archive Set up the backup folder. Nothing is needed from you."
+    340 ms  event chat, state final, role assistant: "The backup folder is ready." (same run)
+    440 ms  the Gateway asks the model for the summary; the model holds it
+    440 ms  0 alerts sent so far
+    444 ms  the first member switches to Sessions involving me
+    444 ms  the model returns the summary
+   3054 ms  Telegram sendMessage to the second member: "Photo archive Set up the backup folder. Nothing is needed from you."
 
 
 Sixth run: the third run again, on a Gateway with a default operator role. The member's own role is the same as in the
@@ -335,3 +335,33 @@ All sessions | a group with the same bot                                        
 All sessions | a forum topic whose ID equals the member's chat ID                                   3 (asked 3 of 3)        that topic
 All sessions | the member's own direct chat with the bot                                            3 (asked 3 of 3)        direct chat
 All sessions | that same direct chat, prompted from the Control UI                                  3 (asked 3 of 3)        -
+
+
+Seventh run: a finished answer again, two members, All sessions and Detailed. The first member has quiet hours that end
+at the next full minute. The answer is ready before that minute, and the local model holds the summary until after it.
+
+=== Before: main 27b12ecfb15 ===
+
+finished answer, while the summary is written         finished  held    before  to the first member   to the second member  text
+the first member's quiet hours end                    3 of 3    3       0       0                     3                     Photo archive Set up the backup folder. Nothing is needed from you.
+the first member's quiet hours end, first try:
+      0 ms  chat.send in the shared chat, from the administrator's Control UI connection: "please DO-SAY"
+   1612 ms  event chat, state final, role assistant: "The backup folder is ready." (same run)
+   1612 ms  the Gateway asks the model for the summary; the model holds it
+   1612 ms  0 alerts sent so far
+   2347 ms  the clock passes the end of the first member's quiet hours
+   2348 ms  the model returns the summary
+   4961 ms  Telegram sendMessage to the second member: "Photo archive Set up the backup folder. Nothing is needed from you."
+
+=== After: d72901423a4 ===
+
+finished answer, while the summary is written         finished  held    before  to the first member   to the second member  text
+the first member's quiet hours end                    3 of 3    3       0       0                     3                     Photo archive Set up the backup folder. Nothing is needed from you.
+the first member's quiet hours end, first try:
+      0 ms  chat.send in the shared chat, from the administrator's Control UI connection: "please DO-SAY"
+    575 ms  event chat, state final, role assistant: "The backup folder is ready." (same run)
+    575 ms  the Gateway asks the model for the summary; the model holds it
+    576 ms  0 alerts sent so far
+   2343 ms  the clock passes the end of the first member's quiet hours
+   2343 ms  the model returns the summary
+   4957 ms  Telegram sendMessage to the second member: "Photo archive Set up the backup folder. Nothing is needed from you."
