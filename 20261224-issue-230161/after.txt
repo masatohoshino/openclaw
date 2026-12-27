@@ -1,4 +1,4 @@
-OpenClaw build: this change, 0e88a27106a where a section does not name another commit
+OpenClaw build: this change, 0e88a27106a where a section does not name another commit; the head is 26501a64a97
 Six official plugins 2026.12.19 (acpx, brave, discord, feishu, perplexity, slack), Node 24.24.0, Debian 13, Linux 6.12.122+deb13-amd64, kernel NFS server
 (sync export on ext4) and client in one virtual machine whose disk ignores flushes, except in section 2. Runs are serial, after two uncounted runs in each new machine; the build that goes first alternates.
 How each part was run, and the acceptance rule: workload.txt.
@@ -25,7 +25,7 @@ cold, cold: every run; in each pair the build that ran first comes first
      2 new             1,064           1,165           137.9           269.0           1,828           758.0       1,571,862         101,408             0.0             2.2
      3 new             1,134           1,230           142.5           274.0           1,822           757.9       1,600,976         101,419             0.0             2.4
 
-3. As section 1, but at cddf777adc6, the commit before the head, which left empty files to the tree copy
+3. As section 1, but at cddf777adc6, an earlier commit, which left empty files to the tree copy
 
 cold, cold: every run; in each pair the build that ran first comes first
   pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
@@ -198,13 +198,210 @@ doctor, warm: every run; in each pair the build that ran first comes first
     target folder with a default ACL               mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     target folder with setgid and another group    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
 
-9. Upgrade from the published 2026.12.21, the latest stable release
+9. When a copy fails: NFSv4.1 on a disk of 1.4 GB, 40 files of 20,000 bytes, the copy run through fs.cpSync, fs.promises.cp and the copy worker (failures.mjs), at the head. The output is identical to that of main in before.txt, except in the last case but one, a file that was refused and then cannot be removed: main copies it, this change stops with the error. A file is shown as name:size:mode
 
-All runs with the package of 0e88a27106a, started 2026-12-26 23:40 UTC, when 2026.12.21 was the latest stable release on npm.
+  disk full | fs.cpSync
+    295 KB free for the small files
+    code ENOSPC errno -28 syscall copyfile
+    path /tmp/failures-source/25.js
+    dest /home/claw/base/home/copy/25.js
+    message ENOSPC: no space left on device, copyfile '/tmp/failures-source/25.js' -> '/home/claw/base/home/copy/25.js'
+    files left 14: 26.js to 39.js (14 files, 20000:600)
+  disk full | fs.promises.cp
+    295 KB free for the small files
+    code ENOSPC errno -28 syscall copyfile
+    path /tmp/failures-source/25.js
+    dest /home/claw/base/home/copy/25.js
+    message ENOSPC: no space left on device, copyfile '/tmp/failures-source/25.js' -> '/home/claw/base/home/copy/25.js'
+    files left 14: 26.js to 39.js (14 files, 20000:600)
+  disk full | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    300 KB free for the small files
+    before the release owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    code ENOSPC errno -28 syscall undefined
+    path undefined
+    dest undefined
+    message ENOSPC: no space left on device, copyfile '/tmp/failures-source/25.js' -> '/home/claw/base/home/state/tmp/plugin-captures/ID/captures/CAPTURE/25.js'
+    files left 0: 
+  unreadable source | fs.cpSync
+    code EACCES errno -13 syscall copyfile
+    path /tmp/failures-source/05.js
+    dest /home/claw/base/home/copy/05.js
+    message EACCES: permission denied, copyfile '/tmp/failures-source/05.js' -> '/home/claw/base/home/copy/05.js'
+    files left 34: 06.js to 39.js (34 files, 20000:600)
+  unreadable source | fs.promises.cp
+    code EACCES errno -13 syscall copyfile
+    path /tmp/failures-source/05.js
+    dest /home/claw/base/home/copy/05.js
+    message EACCES: permission denied, copyfile '/tmp/failures-source/05.js' -> '/home/claw/base/home/copy/05.js'
+    files left 34: 06.js to 39.js (34 files, 20000:600)
+  unreadable source | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    before the release owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    code EACCES errno -13 syscall undefined
+    path undefined
+    dest undefined
+    message EACCES: permission denied, copyfile '/tmp/failures-source/05.js' -> '/home/claw/base/home/state/tmp/plugin-captures/ID/captures/CAPTURE/05.js'
+    files left 0: 
+  existing file | fs.cpSync
+    no error
+    files left 40: 00.js to 39.js (40 files, 20000:600)
+  existing file | fs.promises.cp
+    no error
+    files left 40: 00.js to 39.js (40 files, 20000:600)
+  refused file cannot be removed | fs.cpSync
+    code EACCES errno 13 syscall rm
+    path /home/claw/base/home/copy/05.js
+    dest undefined
+    message EACCES, Permission denied: '/home/claw/base/home/copy/05.js'
+    files left 35: 05.js:0:750 06.js to 39.js (34 files, 20000:600)
+  refused file cannot be removed | fs.promises.cp
+    code EACCES errno 13 syscall rm
+    path /home/claw/base/home/copy/05.js
+    dest undefined
+    message EACCES, Permission denied: '/home/claw/base/home/copy/05.js'
+    files left 35: 05.js:0:750 06.js to 39.js (34 files, 20000:600)
+  refused file cannot be removed | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    before the release owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    code EACCES errno 13 syscall undefined
+    path undefined
+    dest undefined
+    message EACCES, Permission denied: '/home/claw/base/home/state/tmp/plugin-captures/ID/captures/CAPTURE/05.js'
+    files left 0: 
+  no failure | fs.cpSync
+    no error
+    files left 40: 00.js to 39.js (40 files, 20000:600)
+  no failure | fs.promises.cp
+    no error
+    files left 40: 00.js to 39.js (40 files, 20000:600)
+  no failure | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    before the release 00.js to 39.js (40 files, 20000:600) owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    no error
+    files left 0:
+
+  Files the direct path tried to open, the same for fs.cpSync and fs.promises.cp (not counted in the worker): disk full 15, unreadable source 34, existing file 35, refused file cannot be removed 35, no failure 40
+
+10. The same with 0e88a27106a, the published version before, for comparison
+
+  disk full | fs.cpSync
+    295 KB free for the small files
+    code ENOSPC errno -28 syscall close
+    path undefined
+    dest undefined
+    message ENOSPC: no space left on device, close
+    files left 15: 25.js:8192:600 26.js to 39.js (14 files, 20000:600)
+  disk full | fs.promises.cp
+    295 KB free for the small files
+    code ENOSPC errno -28 syscall close
+    path undefined
+    dest undefined
+    message ENOSPC: no space left on device, close
+    files left 15: 25.js:8192:600 26.js to 39.js (14 files, 20000:600)
+  disk full | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    300 KB free for the small files
+    before the release owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    code ENOSPC errno -28 syscall undefined
+    path undefined
+    dest undefined
+    message ENOSPC: no space left on device, close
+    files left 0: 
+  unreadable source | fs.cpSync
+    code EACCES errno -13 syscall open
+    path /tmp/failures-source/05.js
+    dest undefined
+    message EACCES: permission denied, open '/tmp/failures-source/05.js'
+    files left 34: 06.js to 39.js (34 files, 20000:600)
+  unreadable source | fs.promises.cp
+    code EACCES errno -13 syscall open
+    path /tmp/failures-source/05.js
+    dest undefined
+    message EACCES: permission denied, open '/tmp/failures-source/05.js'
+    files left 34: 06.js to 39.js (34 files, 20000:600)
+  unreadable source | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    before the release owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    code EACCES errno -13 syscall undefined
+    path undefined
+    dest undefined
+    message EACCES: permission denied, open '/tmp/failures-source/05.js'
+    files left 0: 
+  existing file | fs.cpSync
+    code EEXIST errno -17 syscall open
+    path /home/claw/base/home/copy/05.js
+    dest undefined
+    message EEXIST: file already exists, open '/home/claw/base/home/copy/05.js'
+    files left 35: 05.js:13:400 06.js to 39.js (34 files, 20000:600)
+  existing file | fs.promises.cp
+    code EEXIST errno -17 syscall open
+    path /home/claw/base/home/copy/05.js
+    dest undefined
+    message EEXIST: file already exists, open '/home/claw/base/home/copy/05.js'
+    files left 35: 05.js:13:400 06.js to 39.js (34 files, 20000:600)
+  refused file cannot be removed | fs.cpSync
+    code EACCES errno -13 syscall unlink
+    path /home/claw/base/home/copy/05.js
+    dest undefined
+    message EACCES: permission denied, unlink '/home/claw/base/home/copy/05.js'
+    files left 35: 05.js:0:750 06.js to 39.js (34 files, 20000:600)
+  refused file cannot be removed | fs.promises.cp
+    code EACCES errno -13 syscall unlink
+    path /home/claw/base/home/copy/05.js
+    dest undefined
+    message EACCES: permission denied, unlink '/home/claw/base/home/copy/05.js'
+    files left 35: 05.js:0:750 06.js to 39.js (34 files, 20000:600)
+  refused file cannot be removed | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    before the release owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    code EACCES errno -13 syscall undefined
+    path undefined
+    dest undefined
+    message EACCES: permission denied, unlink '/home/claw/base/home/state/tmp/plugin-captures/ID/captures/CAPTURE/05.js'
+    files left 0: 
+  no failure | fs.cpSync
+    no error
+    files left 40: 00.js to 39.js (40 files, 20000:600)
+  no failure | fs.promises.cp
+    no error
+    files left 40: 00.js to 39.js (40 files, 20000:600)
+  no failure | copy worker
+    the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
+    before the release 00.js to 39.js (40 files, 20000:600) owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
+    no error
+    files left 0:
+
+  Files the direct path tried to open, the same for fs.cpSync and fs.promises.cp (not counted in the worker): disk full 15, unreadable source 34, existing file 35, refused file cannot be removed 35, no failure 40
+
+11. One Doctor run as in section 1 at ff473c90424, after one uncounted run, for the request counts only (range in section 1: 1,501,220 to 1,530,193)
+
+  exit code 0; NFS requests 1,523,388, of which SETATTR 101,299; peak memory 1,922 MB; exit after 146 s
+
+12. A smaller change that was tried: first `openclaw doctor --fix` on NFSv4.1 and 4.2, one run each (main on NFSv4.1 two), the other steps of this change included, before 1e490b1c493
+
+  NFS  build                                                 requests  SETATTR    COPY  written MB
+  4.1  main                                                 1,839,812  326,649       0         758
+  4.1  main                                                 1,821,306  326,645       0         758
+  4.1  copyFileSync for each file, no direct write          1,649,669  239,040       0         758
+  4.1  a1be7ede8d9, direct write on every NFS version       1,526,554  101,401       0         758
+  4.1  direct write before NFSv4.2 only, as in the head     1,524,580  101,301       0         758
+  4.2  main                                                 1,815,368  326,651  43,548         199
+  4.2  copyFileSync for each file, no direct write          1,697,792  239,042  43,548         199
+  4.2  a1be7ede8d9, direct write on every NFS version       1,515,282  101,402   1,496         366
+  4.2  direct write before NFSv4.2 only, as in the head     1,811,892  285,913  43,548         199
+
+  Special mode bits after a copy with copyFileSync for each file (umask 022, NFSv4.1; main keeps them):
+    setgid: main 2750, copyFileSync 750
+    setuid: main 4755, copyFileSync 755
+
+13. Upgrade from the published 2026.12.21, the latest stable release
+
+All runs with the package of ff473c90424 (apart from tests, the head differs from it only in how it removes a new file), started 2026-12-27 02:22 UTC, when 2026.12.21 was the latest stable release on npm.
 
 a. The repository's lane published-upgrade-survivor, without a version override
 
-  scenario configured-plugin-installs, from openclaw@2026.12.21 to 2026.12.19 (0e88a27, updater): passed
+  scenario configured-plugin-installs, from openclaw@2026.12.21 to 2026.12.19 (ff473c9, updater): passed
   steps passed: update-candidate, assert-automatic-migration, doctor, validate-post-doctor-config, assert-survival, gateway-start, gateway-probes, gateway-status
   the same lane from openclaw@2026.12.20 passed with the package of dd7dd737476, an earlier version of this change
 
@@ -219,7 +416,7 @@ b. Published 2026.12.21 with six official plugins, `openclaw update`, one Gatewa
     perplexity 2026.12.21 enabled=true status=loaded
     slack 2026.12.21 enabled=true status=loaded
   openclaw update --tag <package>: exit 0
-  after a Gateway start that activates the update: OpenClaw 2026.12.22 (0e88a27)
+  after a Gateway start that activates the update: OpenClaw 2026.12.22 (ff473c9)
     acpx 2026.12.21 enabled=true status=loaded
     brave 2026.12.21 enabled=true status=loaded
     discord 2026.12.21 enabled=true status=loaded
@@ -227,7 +424,7 @@ b. Published 2026.12.21 with six official plugins, `openclaw update`, one Gatewa
     perplexity 2026.12.21 enabled=true status=loaded
     slack 2026.12.21 enabled=true status=loaded
   Doctor run 1: exit 0
-  after Doctor run 1: OpenClaw 2026.12.22 (0e88a27)
+  after Doctor run 1: OpenClaw 2026.12.22 (ff473c9)
     acpx 2026.12.21 enabled=true status=loaded
     brave 2026.12.21 enabled=true status=loaded
     discord 2026.12.21 enabled=true status=loaded
@@ -235,14 +432,14 @@ b. Published 2026.12.21 with six official plugins, `openclaw update`, one Gatewa
     perplexity 2026.12.21 enabled=true status=loaded
     slack 2026.12.21 enabled=true status=loaded
   Doctor run 2: exit 0
-  after Doctor run 2: OpenClaw 2026.12.22 (0e88a27)
+  after Doctor run 2: OpenClaw 2026.12.22 (ff473c9)
     acpx 2026.12.21 enabled=true status=loaded
     brave 2026.12.21 enabled=true status=loaded
     discord 2026.12.21 enabled=true status=loaded
     feishu 2026.12.21 enabled=true status=loaded
     perplexity 2026.12.21 enabled=true status=loaded
     slack 2026.12.21 enabled=true status=loaded
-  last Gateway start: ready after 14 s, running 2026.12.22
+  last Gateway start: ready after 22 s, running 2026.12.22
 
   2026.12.22 is not published, so Doctor keeps the plugins at 2026.12.21 and says so for each of them, for example in run 2:
 
@@ -266,14 +463,14 @@ c. The same without the override. 2026.12.19 is older than the installed plugins
     perplexity 2026.12.21 enabled=true status=loaded
     slack 2026.12.21 enabled=true status=loaded
   openclaw update --tag <package>: exit 0
-  after a Gateway start that activates the update: OpenClaw 2026.12.19 (0e88a27)
+  after a Gateway start that activates the update: OpenClaw 2026.12.19 (ff473c9)
   Doctor run 1: exit 0
-  after Doctor run 1: OpenClaw 2026.12.19 (0e88a27)
+  after Doctor run 1: OpenClaw 2026.12.19 (ff473c9)
   Doctor run 2: exit 0
-  after Doctor run 2: OpenClaw 2026.12.19 (0e88a27)
-  last Gateway start: ready after 7 s, running 2026.12.19
+  after Doctor run 2: OpenClaw 2026.12.19 (ff473c9)
+  last Gateway start: ready after 8 s, running 2026.12.19
 
-10. Both builds side by side. p95 is the nearest rank: here always the slowest run
+14. Both builds side by side. p95 is the nearest rank: here always the slowest run
 
   cold, cold
                                      main median (range)                    new median (range)   median   p95 main    p95 new  pairs where new is lower
