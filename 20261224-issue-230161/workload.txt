@@ -12,18 +12,21 @@ Everything runs inside a disposable Debian 13 container with /dev/kvm; the measu
      bash setup-home.sh ./openclaw-main.tgz 2026.12.19     (six plugins, mock provider, throwaway token)
      cp -a base/home prepared; mv base/npm npm-main        (in /home/claw)
    Then install the other package at the same place (npm_config_prefix=/home/claw/base/npm npm i -g ./openclaw-new.tgz) and
-   move it to npm-new. Optionally npm-prev for a third build.
+   move it to npm-new.
 3. As root: bash build-image.sh
 4. Run the plans, one at a time. W is the uncounted warm-up; even pairs start with "new":
      W=warmup:main:0,warmup:new:0
-     bash run-vm.sh doctor-1  $W,doctor:main:1,doctor:new:1        and so on to doctor-6
-     bash run-vm.sh gateway-1 $W,gateway:main:1,gateway:new:1      and so on to gateway-8
-     bash run-vm.sh profile   $W,profile:main:1,profile:new:1
-     bash run-vm.sh calls     calls:main:1,calls:new:1
-     FS=btrfs bash run-vm.sh space-btrfs-1 space:main:1,space:new:1    three pairs, the same with FS=xfs
-     FS=btrfs bash run-vm.sh restore restore:main:1,restore:prev:1,restore:new:1
-     bash run-vm.sh compare compare:main:1,compare:new:1
-5. python3 summarize.py doctor vm/run-doctor-*/out         (also: gateway, space)
+     VERS=4.1 bash run-vm.sh cold-1 $W,cold:main:1,cold:new:1             and so on to cold-4
+     DATA=none T=10800 VERS=4.1 bash run-vm.sh flush-2 $W,cold:new:2,cold:main:2     a disk that waits for flushes, about an hour;
+                                                                          flush-3 with main first
+     VERS=4.1 bash run-vm.sh doctor-1  $W,doctor:main:1,doctor:new:1      and so on to doctor-4
+     VERS=4.1 bash run-vm.sh gateway-1 $W,gateway:main:1,gateway:new:1    and so on to gateway-3
+     VERS=4.2 bash run-vm.sh v42-1     $W,doctor:main:1,doctor:new:1      and v42-2
+     FS=ext4 bash run-vm.sh calls-ext4 calls:main:1,calls:new:1           the same with FS=btrfs and FS=xfs
+     VERS=4.1 bash run-vm.sh compare41 compare:main:1,compare:new:1       and compare42 with VERS=4.2
+   guest.sh also knows plans for disk space, a failed plugin reload and a CPU profile; they are not used for this head.
+5. python3 summarize.py cold vm/run-cold-*/out             (also vm/run-flush-*/out)
+   python3 summarize.py doctor vm/run-doctor-*/out         (also vm/run-v42-*/out; gateway vm/run-gateway-*/out)
 6. Upgrade from the published release, in a container with Node 24.24.0:
      bash upgrade.sh /path/openclaw-raised.tgz raised
    The package is the build of this change with only its version number raised to 2026.12.22 in package.json, build-info.json,
@@ -33,10 +36,87 @@ Everything runs inside a disposable Debian 13 container with /dev/kvm; the measu
      OPENCLAW_UPGRADE_SURVIVOR_BASELINE_SPEC=openclaw@2026.12.21 OPENCLAW_UPGRADE_SURVIVOR_SCENARIO=configured-plugin-installs \
      bash scripts/e2e/upgrade-survivor-docker.sh
 
-The seconds depend on the host. The NFS server and the client are in the same machine and the disk ignores flushes. The request
-counts are steady between runs.
+The seconds depend on the host. The NFS server and the client are in the same machine. The disk ignores flushes unless DATA=none is
+set; then each sync waits for the host's NVMe disk. The request counts are steady between runs on the disk that ignores flushes.
+
+Which commit was measured: the plans cold and flush (pairs 2 and 3) and compare41 at the head, 0e88a27106a; the plans doctor, gateway,
+v42 and calls, and the first flush pair, at 1e490b1c493. Between the two only the buffer for small files and one size check changed.
+A commit between them, cddf777adc6, was measured in four cold pairs on the disk that ignores flushes: peak memory 1,828 to 1,833 MB
+(+0.3%), requests 1,827,232 to 1,557,773 (-14.7%). It left empty files to the tree copy; the head writes them too, and four pairs were
+measured again. Its runs are in before.txt and after.txt as well. Single runs made to find the memory growth and the files left to the
+tree copy are not listed.
+The first flush pair was run with the plan doctor, so one warm run of main lies between its two cold runs.
+Its virtual machine was stopped from outside 27 s after the last Doctor run had ended with exit code 0, before the request counters
+of that run were on disk; the other figures of the run come from the console.
+
+The rule is missed in three points: requests of the first Doctor run (-17.2%, limit 18%), requests of the first Gateway start (-3.2%,
+limit 10%), and the Gateway stop 20 s after the third start, which is worse in the median (4.6 to 4.8 s) and in all three pairs, by 0.1
+to 0.2 s (at 1e490b1c493).
+On NFSv4.2 the warm Doctor run took longer in both pairs (188.6 to 222.6 s in the median). The host load was higher during the runs of
+this change in both, and the rule compares only the counts there.
+
+acceptance-rule.md is the rule of these runs with its two additions. acceptance-rule-before.md is the rule of the head before
+(a1be7ede8d9). Changed: the number of pairs, "worse in every pair" in place of 5 of 6 and 6 of 8 pairs, the checks on NFSv4.2 and
+local disks, and the machine. The runs of the earlier heads were made on Debian 12 with Linux 6.1; the earlier versions of this
+file, before.txt and after.txt called it Debian 13 by mistake.
 
 === FILE acceptance-rule.md
+# Acceptance rule
+
+First written on 2026-12-25 at 15:52 JST, before any run. For this head it was changed on 2026-12-26, after the code changed and before
+its first run: fewer pairs, a new virtual machine (Debian 13, Linux 6.12.122; before: Debian 12, Linux 6.1), and new checks for
+NFSv4.2 and local disks. The limits for a win and a regression are the same as before. No run of an earlier head and none on the
+old kernel is part of these results. On the new kernel, single runs of the earlier head had shown about 17% fewer requests cold, so
+it was known before these runs that the 18% limit might be missed.
+
+Builds: main 0029e943e3a and the candidate, same six plugins, same prepared HOME. Serial runs. Each pair runs in its own virtual
+machine, after two Doctor runs that are not counted, and main goes first in every other pair, because the first runs in a new
+machine are slower. Each pair uses a fresh copy of the HOME; "cold" is the first run after mounting with empty caches, "warm" the
+second run on the same HOME and mount. Other work ran on the host; its load average is recorded every 10 s. No finished run is
+left out; a run whose mount failed is repeated and named.
+
+| Flow | Pairs | Counts | Times, CPU and memory |
+| --- | --- | --- | --- |
+| `openclaw doctor --fix --non-interactive --yes`, HOME on NFSv4.1 | 4 cold, 4 warm | NFS requests, SETATTR | last output, exit, CPU, peak memory |
+| Gateway start until `/readyz` answers, HOME on NFSv4.1 | 3 cold, 3 warm, 3 idle | NFS requests, SETATTR | ready, stop |
+| Doctor, HOME on NFSv4.2 | 2 cold, 2 warm | NFS requests, COPY, data written | not compared |
+| Doctor under strace, HOME on local ext4, btrfs and XFS | 1 each | calls that set metadata or copy data | not compared |
+
+"Idle" is a third start on the same HOME that is left alone for 20 s after `/readyz` answers, so that its stop does not include
+startup work that is still running.
+
+Win, NFSv4.1: in every cold pair the candidate sends fewer NFS requests, the median falls by at least 18% for Doctor and 10% for the
+Gateway start, and the median time to Doctor's last output falls.
+
+Regression: a count whose median rises by more than 1%; a time or CPU median that is worse by 20%; a time or CPU time that is worse
+in the median and in every pair; or peak memory of the largest process that is 10% worse in the median. A smaller rise is named in
+the text. On NFSv4.2, COPY requests and the data written stay within 1% of main. On local disks the candidate copies as main does:
+the same number of copy_file_range calls, and no call that sets metadata is more frequent.
+
+p95 is the nearest rank. With 3 or 4 samples that is the slowest run, so it says nothing about the tail.
+
+## Addition of 2026-12-27, 00:20 JST
+
+The head 1e490b1c493 missed this rule: Doctor cold sent 16.5% fewer requests (limit 18%), the Gateway start 3.2% fewer (limit 10%), and
+Doctor's peak memory was 12.6% higher (limit 10%). The limits stay as they are. The memory use was then fixed (one reused buffer) and it was
+decided to go on although the two request limits stay missed. Before the first run of the new head these conditions were fixed:
+
+1. Peak memory of a cold Doctor run on NFSv4.1, four pairs: not more than 10% above main in the median.
+2. Cold Doctor run on NFSv4.1 whose disk waits for flushes (DATA=none): faster than main in all three pairs, and the smallest gain is
+   larger than the spread (slowest minus fastest) of main's own three cold runs. The first pair was made with 1e490b1c493, before the
+   memory fix, and was known when this was written (main 2,118 s, the change 1,347 s); two more follow, the change first in one of them.
+
+## When a flushing-disk pair does not count (written 2026-12-27, 02:58 JST, before the second pair started)
+
+The figure is "host load" of summarize.py: the mean of the host's one-minute load average over one cold run, sampled every 10 s. The
+host has 20 threads, other work runs on it, and in the first pair the two sides had 6.3 and 6.2.
+
+- A pair does not count when the two sides differ by more than 3.0, or when one side is above 12.0.
+- Such a pair is repeated in the same order, whichever side the load favoured, and is still reported with its numbers.
+- A pair in which a run did not end by itself with exit code 0 is no pair; it is repeated in the same order and reported too.
+- No other reason removes a pair. The first pair counts by the same rule.
+- A pair starts only when the five-minute load average of the host is at most 9.0.
+=== FILE acceptance-rule-before.md
 # Acceptance rule
 
 First written on 2026-12-25 at 15:52 JST, before any run. Changed twice on the same day: at 22:08, before the first run of the
@@ -118,16 +198,16 @@ truncate -s 4G vm/src.img; mkfs.ext4 -q -d vm/src vm/src.img; rm -rf vm/src
 skip=; for d in home proc sys dev run tmp s w var/cache/apt usr/share/doc usr/lib/firmware; do skip="$skip --exclude=./$d"; done
 tar -C / --one-file-system $skip -cf - . | tar -C vm/root -xf -
 mkdir -p vm/root/{proc,sys,dev,run,tmp,srv,out,w} vm/root/home/claw/base/{npm,home}
-cp -r guest.sh restore.sh compare.mjs demo-plugin vm/root/w/; chmod -R a+rX vm/root/w; chmod +x vm/root/w/guest.sh
+cp -r guest.sh restore.sh compare.mjs memmark.mjs demo-plugin vm/root/w/; chmod -R a+rX vm/root/w; chmod +x vm/root/w/guest.sh
 cp -a /home/claw/npm-* vm/root/home/claw/; chown claw:claw vm/root/home/claw vm/root/home/claw/base vm/root/home/claw/base/*
 printf '127.0.0.1 localhost vm\n' > vm/root/etc/hosts; : > vm/root/etc/resolv.conf
 chroot vm/root usermod -aG users claw # a second group for compare.mjs
-truncate -s 10G vm/root.img; mkfs.ext4 -q -d vm/root vm/root.img; rm -rf vm/root; ls -la vm
+truncate -s 12G vm/root.img; mkfs.ext4 -q -d vm/root vm/root.img; rm -rf vm/root; ls -la vm
 === FILE run-vm.sh
 #!/bin/bash
 # run-vm.sh <name> <plan>   boots a copy of root.img (see build-image.sh), runs the plan of guest.sh and collects its results
 # in vm/run-<name>/out. FS and VERS are passed to the guest. The load average of the host is sampled beside it.
-# The disks ignore flushes (cache=unsafe), so a sync costs a round trip to the NFS server but no wait for a real disk.
+# The disks ignore flushes (cache=unsafe; DATA=none gives the disk behind the NFS server real flushes), so a sync costs a round trip to the NFS server but no wait for a real disk.
 cd "$(dirname "$0")/vm" || exit 1
 W=run-$1; rm -rf $W; mkdir -p $W/out; cp --sparse=always root.img $W/root.img
 truncate -s 12G $W/data.img; truncate -s 4G $W/out.img
@@ -135,7 +215,7 @@ truncate -s 12G $W/data.img; truncate -s 4G $W/out.img
 disk(){ echo "-drive file=$1,if=virtio,format=raw,$2"; }
 timeout ${T:-7200} qemu-system-x86_64 -enable-kvm -cpu host -smp 6 -m 6144 -nographic -no-reboot \
   -kernel $(ls /boot/vmlinuz-*) -initrd $(ls /boot/initrd.img-*) \
-  $(disk $W/root.img cache=unsafe) $(disk $W/data.img cache=unsafe) $(disk src.img readonly=on) $(disk $W/out.img cache=unsafe) \
+  $(disk $W/root.img cache=unsafe) $(disk $W/data.img cache=${DATA:-unsafe}) $(disk src.img readonly=on) $(disk $W/out.img cache=unsafe) \
   -append "root=/dev/vda rw console=ttyS0 quiet init=/w/guest.sh PLAN=$2 FS=$FS VERS=$VERS panic=1" > $W/console.txt 2>&1
 kill $L; debugfs -R "rdump / $W/out" $W/out.img 2> /dev/null; rm -f $W/*.img
 grep -aE "^(==|rc=|ok=|fs=|MOUNTFAIL)" $W/console.txt
@@ -143,23 +223,25 @@ grep -aE "^(==|rc=|ok=|fs=|MOUNTFAIL)" $W/console.txt
 #!/bin/bash
 # PID 1 of a throwaway VM. Runs PLAN=kind:build:n,... one after the other; builds are /home/claw/npm-<build>.
 #   doctor   HOME on NFS: a cold Doctor run, then a warm one (second run, same HOME, same mount)
+#   cold     as doctor, the cold run only
 #   gateway  HOME on NFS: a cold Gateway start until /readyz answers, a stop, a warm start and stop,
 #            and a third start that is left alone for 20 s before the stop
 #   space    HOME on a local $FS (btrfs or xfs): one Doctor run, extra disk space sampled every 0.5 s
 #   profile  as doctor, cold only, with node --cpu-prof in every process
-#   calls    HOME on local ext4: one Doctor run under strace, counting the calls that set metadata
+#   calls    HOME on a local $FS (ext4 unless set): one Doctor run under strace, counting the calls that set metadata
 #   restore  HOME on a local $FS: a plugin reload that fails, with a small file of mode 2750 (restore.sh)
+#   mem      as doctor, cold only, with the memory of every node process every 0.25 s and at each plugin copy (memmark.mjs)
 #   warmup   one Doctor run on local ext4 that is not counted: the first run in a new VM is slower
 #   compare  the plugin copy of the build on single files with unusual metadata (compare.mjs)
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin:/usr/local/bin
 mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev 2>/dev/null; mkdir -p /dev/pts /dev/shm
 mount -t tmpfs t /run; mount -t tmpfs t /tmp; chmod 1777 /tmp; mount -t tmpfs t /dev/shm
 exec >/dev/ttyS0 2>&1
-ip link set lo up; hostname vm
+ip link set lo up; hostname vm; uname -r > /run/kernel
 for m in virtio_blk nfsd nfsv4 btrfs xfs; do modprobe $m; done
 H=/home/claw/base/home
 mkdir -p /srv/x /srv/src /out $H /home/claw/base/npm
-mount -o ro /dev/vdc /srv/src; mkfs.ext4 -q /dev/vdd; mount /dev/vdd /out
+mount -o ro /dev/vdc /srv/src; mkfs.ext4 -q /dev/vdd; mount /dev/vdd /out; cp /run/kernel /out/
 
 fresh(){ # an empty data disk with a new copy of the prepared HOME, and no caches
   mountpoint -q /srv/x && umount /srv/x
@@ -211,7 +293,12 @@ run(){ # kind build n
   mountpoint -q /home/claw/base/npm && umount /home/claw/base/npm
   mount --bind /home/claw/npm-$2 /home/claw/base/npm
   case $1 in
+    cold) fresh ext4; nfs_up; doctor $D/cold; nfs_down;;
     doctor|gateway) fresh ext4; nfs_up; $1 $D/cold; $1 $D/warm; [ $1 = doctor ] || gateway $D/idle 20; nfs_down;;
+    mem)
+      fresh ext4; nfs_up; mkdir -p $D/mem; chmod 777 $D/mem; : > $D/mem/samples
+      ( while sleep 0.25; do for p in $(pgrep -u claw); do awk -v t=$(now) -v p=$p '/^(VmHWM|RssAnon|RssFile|Threads):/{v[$1]=$2} END{if("RssAnon:" in v)print t,p,v["RssAnon:"],v["RssFile:"],v["VmHWM:"],v["Threads:"]}' /proc/$p/status 2>/dev/null; done; done >> $D/mem/samples ) & S=$!
+      PRE="MEMDIR=$D/mem NODE_OPTIONS='--import /w/memmark.mjs'"; doctor $D/cold; kill $S; nfs_down;;
     profile)
       fresh ext4; nfs_up; mkdir -p $D/prof; chmod 777 $D/prof
       PRE="NODE_OPTIONS='--cpu-prof --cpu-prof-dir=$D/prof'"; doctor $D/cold; nfs_down;;
@@ -223,7 +310,7 @@ run(){ # kind build n
       ( cd /srv/x/home; find . -printf '%y %m %U:%G %s %p\n' | sort -k5 ) | gzip > $D/tree.gz; umount $H;;
     warmup) fresh ext4; mount --bind /srv/x/home $H; doctor $D/cold; umount $H;;
     calls)
-      fresh ext4; mount --bind /srv/x/home $H
+      fresh ${FS:-ext4}; mount --bind /srv/x/home $H
       PRE="strace -f --seccomp-bpf -qq -c -U name,calls,errors -S calls -e trace=fchmod,chmod,fchmodat,fchown,ftruncate,utimensat,copy_file_range -o $D/calls"
       doctor $D/cold; cat $D/calls; umount $H;;
     restore)
@@ -372,6 +459,8 @@ def requests(folder):
             match = inside and re.match(r"\s+([A-Z_]+): (\d+) ", line)
             if match:
                 ops[match[1]] = int(match[2])
+            if inside and line.strip().startswith("bytes:"):
+                ops["bytes written"] = int(line.split()[6])
         return ops
 
     before, after = read("stats0"), read("stats1")
@@ -408,7 +497,8 @@ for root in roots:
             row |= {"peak extra MB": float(space["extra_mb"]), "left MB": float(space["left_mb"])}
         else:
             ops = requests(folder)
-            row |= {"NFS requests": sum(ops.values()), "SETATTR": ops["SETATTR"]}
+            row |= {"written MB": ops.pop("bytes written") / 1e6}
+            row |= {"NFS requests": sum(ops.values()), "SETATTR": ops["SETATTR"], "COPY": ops.get("COPY", 0)}
         host = [one for t, one in load(root, start) if t <= start + length]
         row["host load"] = statistics.mean(host) if host else math.nan
         runs.setdefault(state, {}).setdefault(build, []).append(row)
@@ -437,37 +527,6 @@ for state, builds in runs.items():
         change = statistics.median(new) / statistics.median(main) - 1 if statistics.median(main) else 0
         lower = sum(b < a for a, b in zip(main, new))
         print(f"  {key:16}{text[0]:>38}{text[1]:>38}{change:>+9.1%}{show(p95(main)):>11}{show(p95(new)):>11}  {lower} of {len(main)}")
-=== FILE hotpath.py
-#!/usr/bin/env python3
-"""hotpath.py <folder with .cpuprofile files>   self time by function over all processes and threads of one Doctor run,
-and the time spent below the plugin copy (copyPluginRecoveryFiles, cpSync, fs.promises.cp)."""
-import collections, json, pathlib, sys
-
-own, copy, total, idle, files = collections.Counter(), collections.Counter(), 0.0, 0.0, 0
-COPY = {"copyPluginRecoveryFiles", "cpSync", "cp", "cpFn", "cpSyncCopyDir", "tryWriteFile", "canShareBlocks", "cpSyncFn"}
-for path in pathlib.Path(sys.argv[1]).glob("*.cpuprofile"):
-    profile = json.loads(path.read_text())
-    files += 1
-    nodes = {node["id"]: node for node in profile["nodes"]}
-    parent = {child: node["id"] for node in profile["nodes"] for child in node.get("children", [])}
-    for sample, delta in zip(profile["samples"], profile["timeDeltas"]):
-        name, ms = nodes[sample]["callFrame"]["functionName"] or "(anonymous)", delta / 1000
-        if name in ("(idle)", "(program)"):
-            idle += ms
-            continue
-        total += ms
-        own[name] += ms
-        at = sample
-        while at in parent:
-            if nodes[at]["callFrame"]["functionName"] in COPY:
-                copy[name] += ms
-                break
-            at = parent[at]
-print(f"{files} profiles, busy {total / 1000:.1f} s, idle or native {idle / 1000:.1f} s, below the plugin copy {sum(copy.values()) / 1000:.1f} s")
-for title, counter in (("all code, self time", own), ("below the plugin copy, self time", copy)):
-    print(f"  {title}")
-    for name, ms in counter.most_common(14):
-        print(f"    {ms / 1000:7.2f} s  {name}")
 === FILE upgrade.sh
 #!/bin/bash
 # upgrade.sh <package> <label>   as the user claw in a disposable container: published 2026.12.21 with six plugins, `openclaw update` to the
