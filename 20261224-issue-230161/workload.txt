@@ -42,10 +42,11 @@ set; then each sync waits for the host's NVMe disk. The request counts are stead
 
 Which commit was measured: the plans cold and flush (pairs 2 and 3) and compare41 at 0e88a27106a; the plans doctor, gateway, v42 and
 calls, and the first flush pair, at 1e490b1c493. Between the two only the buffer for small files and one size check changed. The head,
-26501a64a97, changes what happens when a direct write fails (Node's copy takes the file over) and skips the mount check outside Linux; the
-calls for a successful write are the same. The plan failures ran at the head.
+18687018882, changes what happens when a direct write fails (Node's copy takes the file over), leaves files with special mode
+bits to Node from the start and skips the mount check outside Linux; the calls for a successful write are the same. The plan failures ran at
+cd1a588344c; the head adds one test row to it.
 One cold run for the request counts and the upgrade ran at ff473c90424; apart from tests, the head differs from it only in how
-it removes a new file.
+it removes a new file and in files with special mode bits.
 A commit between them, cddf777adc6, was measured in four cold pairs on the disk that ignores flushes: peak memory 1,828 to 1,833 MB
 (+0.3%), requests 1,827,232 to 1,557,773 (-14.7%). It left empty files to the tree copy; 0e88a27106a writes them too, and four pairs were
 measured again. Its runs are in before.txt and after.txt as well. Single runs made to find the memory growth and the files left to the
@@ -503,8 +504,10 @@ const cases = {
   },
   "unreadable source": () => fs.chmodSync(path.join(source, "05.js"), 0),
   "existing file": (to) => { fs.mkdirSync(to, { recursive: true }); fs.writeFileSync(path.join(to, "05.js"), "previous copy", { mode: 0o400 }); },
-  // The direct path refuses 05.js for its setgid bit and then has to remove what it created; the folder is read-only for that one call.
+  // In the next two cases the folder is read-only for the one call that removes a new 05.js. The direct path leaves the setgid file to Node
+  // from the start; the file of another group it creates, refuses and has to remove.
   "refused file cannot be removed": () => fs.chmodSync(path.join(source, "05.js"), 0o2750),
+  "file of another group cannot be removed": () => fs.chownSync(path.join(source, "05.js"), process.getuid(), 100),
   "no failure": () => {},
 };
 if (!process.argv[4]) {
@@ -512,7 +515,7 @@ if (!process.argv[4]) {
     if (name === "existing file" && way === "copy worker") continue; // it always copies into a new folder
     for (const dir of [...fs.readdirSync(root).filter((e) => e !== "lost+found").map((e) => path.join(root, e)), source, small]) fs.rmSync(dir, { recursive: true, force: true });
     spawnSync(process.execPath, [process.argv[1], root, server, name, way], { stdio: "inherit",
-      env: name === "refused file cannot be removed" ? { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=data:text/javascript,${encodeURIComponent(readOnlyRemoval)}` } : process.env });
+      env: name.endsWith("cannot be removed") ? { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=data:text/javascript,${encodeURIComponent(readOnlyRemoval)}` } : process.env });
   }
 } else {
   const [name, way] = process.argv.slice(4);
