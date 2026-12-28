@@ -55,7 +55,7 @@ gateway, warm: every run; in each pair the build that ran first comes first
      2 main             37.7             2.9           186.6         368,220          74,991             0.0             6.3
      3 main             53.5             4.3           186.6         372,956          74,576             0.0             5.8
 
-  12 first starts in turn; new is f9d05864f3f, ctl is main installed a second time, as a control (rule: the last addition in acceptance-rule.md)
+  12 first starts in turn; new is f9d05864f3f, ctl is main installed a second time, as a control (rule: the addition of 14:53 in acceptance-rule.md)
 
   no. build   ready s  config-plan s  CPU of the VM s  host load at the start  mean host load
     1 ctl       45.46           4.49             47.0                    1.83            2.07
@@ -174,6 +174,22 @@ doctor, cold: every run; in each pair the build that ran first comes first
 doctor, warm: every run; in each pair the build that ran first comes first
   pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
      1 main            126.5           131.7            69.5           110.9           1,961           217.1       1,663,390         358,114          42,421             4.4
+
+  Four more pairs beside other work, for the peak memory (rule: the last addition in acceptance-rule.md)
+
+doctor, cold: every run; in each pair the build that ran first comes first
+  pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
+     1 main            206.3           214.1           110.2           191.3           1,866           198.9       1,850,314         364,851          43,548             8.2
+     2 main            167.5           173.4            87.8           147.5           1,942           198.9       1,845,179         365,291          43,548             6.6
+     3 main            179.7           186.0            97.6           166.8           1,914           198.9       1,867,178         365,350          43,548             7.0
+     4 main            195.3           201.7           106.8           182.2           1,774           198.9       1,856,025         365,020          43,548             6.8
+
+doctor, warm: every run; in each pair the build that ran first comes first
+  pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
+     1 main            223.0           230.0           113.8           196.7           1,991           217.1       1,686,407         356,555          42,421            12.0
+     2 main            139.7           145.6            75.2           125.3           2,007           217.1       1,674,101         358,009          42,421             5.9
+     3 main            150.2           156.0            80.7           136.1           1,932           217.1       1,671,287         357,855          42,421             6.6
+     4 main            181.2           188.7           100.0           170.6           1,900           217.1       1,693,450         357,414          42,421             7.4
 
 6. What a small copied file keeps (umask 022, fs.cpSync)
 
@@ -320,7 +336,54 @@ doctor, warm: every run; in each pair the build that ran first comes first
     no error
     files left 0:
 
-8. A copy that fails and whose unfinished file cannot be deleted: 9 files of 20,000 bytes onto a tmpfs with 88,000 bytes left, shown to the copy step as NFSv4.1; in both builds no file in the folder can be deleted (full.mjs with keep-unfinished.c)
+8. When a copy fails: 3 files of 20,000 bytes onto a tmpfs shown to the copy step as NFSv4.1, in "full disk" with 50,000 bytes left (failed-copies.mjs, refuse.c). The full disk is real; refused calls, a source that vanishes and the single EIO are simulated
 
-ENOSPC | ENOSPC: no space left on device, copyfile '/home/claw/trial/src/02.js' -> '/dev/shm/t946/copy/02.js'
-left 02.js:4096 04.js:20000 05.js:20000 06.js:20000 08.js:20000
+  full disk
+    ENOSPC | ENOSPC: no space left on device, copyfile 'SRC/01.js' -> 'DST/01.js'
+    left 00.js:20000 02.js:20000
+  full disk, no deletion
+    ENOSPC | ENOSPC: no space left on device, copyfile 'SRC/01.js' -> 'DST/01.js'
+    left 00.js:20000 01.js:8192 02.js:20000
+  full disk, closing the file fails too (EIO)
+    ENOSPC | ENOSPC: no space left on device, copyfile 'SRC/01.js' -> 'DST/01.js'
+    left 00.js:20000 02.js:20000
+  full disk, read-only source
+    ENOSPC | ENOSPC: no space left on device, copyfile 'SRC/01.js' -> 'DST/01.js'
+    left 00.js:20000 02.js:20000
+  full disk, read-only source, no mode change
+    EPERM | EPERM: operation not permitted, copyfile 'SRC/02.js' -> 'DST/02.js'
+    left nothing
+  full disk, source gone after the first failure
+    ENOSPC | ENOSPC: no space left on device, copyfile 'SRC/01.js' -> 'DST/01.js'
+    left 00.js:20000 02.js:20000
+  source gone before the copy
+    ENOENT | ENOENT: no such file or directory, copyfile 'SRC/02.js' -> 'DST/02.js'
+    left nothing
+  source gone once the target exists
+    ENOENT | ENOENT: no such file or directory, copyfile 'SRC/02.js' -> 'DST/02.js'
+    left nothing
+  mode to correct, refused
+    EPERM | EPERM: operation not permitted, copyfile 'SRC/02.js' -> 'DST/02.js'
+    left nothing
+  first write fails once (EIO), then works
+    EIO | EIO: i/o error, write
+    left nothing
+
+9. What `openclaw doctor --fix` shows when the n-th plugin copy of the run hits a full disk and its folder cannot be removed either; both failures are injected, HOME on a local disk (message.sh, fault.cjs)
+
+  copy 1 fails: exit 0, 1 removal refused
+  - Pre-repair recovery copy was unavailable: EACCES: permission denied, rm 'captures/Bb7Dk2'.
+  copy 5 fails: exit 1, 1 removal refused
+  EACCES: permission denied, rm 'captures/Ln5O57'
+  copy 19 fails: exit 1, 1 removal refused
+  [plugins] perplexity failed during load from /home/claw/base/home/.openclaw/npm/projects/openclaw-perplexity-plugin-9e59921123/node_modules/@openclaw/perplexity-plugin/dist/index.js: Error: EACCES: permission denied, rm 'captures/ySQhY4'
+  - Plugin perplexity: plugin failed during load: Error: EACCES: permission denied, rm 'captures/ySQhY4' [EACCES] (/home/claw/base/home/.openclaw/npm/projects/openclaw-perplexity-plugin-9e59921123/node_modules/@openclaw/perplexity-plugin/dist/index.js)
+  copy 21 fails: exit 1, 1 removal refused
+  │  Plugin session repair did not settle: EACCES: permission denied, rm │
+  Failing check plugin-doctor-post-session-state (step-refused): Plugin session repair did not settle: EACCES: permission denied, rm [redacted-path]
+  Failing check plugin-doctor-post-session-state (step-refused): Plugin session repair did not settle: EACCES: permission denied, rm [redacted-path]
+  copy 25 fails: exit 0, 1 removal refused
+  - Doctor could not complete Write config: EACCES: permission denied, rm 'captures/9tL8cs'
+  copy 28 fails: exit 1, 1 removal refused
+  [plugins] perplexity failed during load from /home/claw/base/home/.openclaw/npm/projects/openclaw-perplexity-plugin-9e59921123/node_modules/@openclaw/perplexity-plugin/dist/index.js: Error: EACCES: permission denied, rm 'captures/qO0aJz'
+  - Plugin perplexity: plugin failed during load: Error: EACCES: permission denied, rm 'captures/qO0aJz' [EACCES] (/home/claw/base/home/.openclaw/npm/projects/openclaw-perplexity-plugin-9e59921123/node_modules/@openclaw/perplexity-plugin/dist/index.js)
