@@ -7,9 +7,10 @@ This file holds all scripts, each after a line "=== FILE name". To unpack them i
 
 Everything runs inside a disposable Debian 13 container with /dev/kvm; the measured system is a virtual machine in it (6 CPUs, 6 GB).
 
-1. Build two packages from source: main 5980525d833 ("main") and this change on top of it ("new"): f9d05864f3f for
-   doctor-1 and gateway-1 of 2026-12-28, compare41, the failures, direct.sh, full.mjs and the upgrade; its version before, 97dba973aa5,
-   for all other runs. The head of the pull request adds one repair to f9d05864f3f, after a failed direct write; it was not packed.
+1. Build two packages from source: main 5980525d833 ("main") and this change on top of it ("new"): the head 309ee454c36 for
+   the failures and failed-copies.mjs; 415552d25ce for message.sh; f9d05864f3f for doctor-1 and gateway-1 of 2026-12-28, v42-m1 to
+   v42-m4, compare41, direct.sh and the upgrade; 97dba973aa5 for all other runs. The head differs from f9d05864f3f only after a failed write or removal,
+   so no run that succeeds was repeated with it.
 2. In the container, as the user "claw", with Node 24.24.0:
      bash setup-home.sh ./openclaw-main.tgz 2026.12.21     (six plugins, mock provider, throwaway token)
      cp -a base/home prepared; mv base/npm npm-main        (in /home/claw)
@@ -26,9 +27,9 @@ Everything runs inside a disposable Debian 13 container with /dev/kvm; the measu
      VERS=4.1 bash run-vm.sh gateway-1 $W,gateway:new:1,gateway:main:1               gateway-2 the same, gateway-3 with main first
      VERS=4.1 bash run-vm.sh first-starts $W,warmup:ctl:0,gstart:ctl:1,gstart:main:2,gstart:new:3,...   12 first Gateway starts, in the order
                                                                           of the rule; ctl is main installed a second time as npm-ctl
-     VERS=4.2 bash run-vm.sh v42-1     $W,doctor:main:1,doctor:new:1                 one pair only
+     VERS=4.2 bash run-vm.sh v42-1     $W,doctor:main:1,doctor:new:1                 v42-m1 to v42-m4 the same for f9d05864f3f, 1 and 3 with new first
      VERS=4.1 bash run-vm.sh compare41 compare:main:1,compare:new:1
-     VERS=4.1 bash run-vm.sh failures-main failures:main:1       then failures-new failures:new:1, and diff the two nfs.txt
+     VERS=4.1 bash run-vm.sh failures-main failures:main:1       then failures-new failures:new:1, and compare the two nfs.txt
    guest.sh knows more plans; they were not used here.
 5. python3 summarize.py cold vm/run-flush-*/out    (doctor vm/run-doctor-*/out, gateway vm/run-gateway-*/out, doctor vm/run-v42-*/out)
    python3 first-starts.py vm/run-first-starts
@@ -36,11 +37,12 @@ Everything runs inside a disposable Debian 13 container with /dev/kvm; the measu
    The copy step alone, in the container: node copy-step.mjs npm-main npm-new <folder of an installed plugin> 60
 6. Which copy call Doctor and the Gateway use, in the same container, without a virtual machine and without NFS:
      bash count-copies.sh
-   How many files this change writes directly there, with every mount shown as NFSv4.1, and a copy onto a full tmpfs of the container
-   (direct.sh, direct.cjs, full.mjs and keep-unfinished.c are expected in /home/claw/trial):
+   How many files this change writes directly there, with every mount shown as NFSv4.1 (direct.sh and direct.cjs are expected in
+   /home/claw/trial):
      bash direct.sh npm-new
-     cc -shared -fPIC -o keep-unfinished.so keep-unfinished.c -ldl
-     LD_PRELOAD=$PWD/keep-unfinished.so node full.mjs /home/claw/npm-main/lib/node_modules/openclaw/dist     (then npm-new)
+   Copies that fail on a tmpfs of the container, and what Doctor shows when a copy and its removal fail (four files in one folder):
+     cc -shared -fPIC -o refuse.so refuse.c -ldl; node failed-copies.mjs /home/claw
+     AT="1 5 19 21 25 28" bash message.sh; V=npm-new AT="9 13 17" bash message.sh
 7. Upgrade from the published release, in a container with Node 24.24.0:
      bash upgrade.sh /path/openclaw-raised.tgz raised
    The package is the build of this change with only its version number raised to 2026.12.23 in package.json, build-info.json,
@@ -153,6 +155,23 @@ to 4.8 s, 4.2 to 5.1 s). The second start was faster with this change each time.
   the higher one of them by more than the measure of chance. Then the work stops and the cause is looked for.
 - Otherwise it counts as not slower. The text then still gives all runs, the three pairs above included.
 - No run is left out for its load. A start that never becomes ready is reported, and the run is then without a result.
+
+## Addition of 2026-12-28, 19:26 JST: is the higher peak memory on NFS 4.2 repeated?
+
+Known when this was written: the one pair on NFS 4.2 (v42-1, 97dba973aa5, main first): first Doctor run 1,869 to 2,035 MiB (+8.9%),
+second 1,961 to 1,968 MiB (+0.4%). On NFS 4.1 the first run was higher in all four pairs (+1.6% in the median of the quiet ones).
+
+- Four more pairs, v42-m1 to v42-m4, main against f9d05864f3f, NFSv4.2, disk that ignores flushes, set up like v42-1: each pair in a new
+  virtual machine after one uncounted run of each build, first and second Doctor run of each build. Order: new first, main first, new
+  first, main first.
+- The number is the peak memory (maxrss_kb) of the Doctor process. First and second runs are judged apart, from the four new pairs only.
+  The old pair is shown beside them; it gave the reason for this test and does not decide.
+- "The increase repeats": this change is higher in at least 3 of the 4 pairs and the median of the four differences is 5% or more.
+- "A smaller increase repeats": higher in at least 3 of 4, and the median difference is above 0 and below 5%.
+- "No repeated increase": everything else.
+- The range of the four runs of main is given beside it, as the measure of how much one build varies.
+- No pair is left out for its load. A Doctor run that does not exit 0 is reported and its pair is run once more. These are the last
+  pairs, whatever they show.
 === FILE acceptance-rule-before.md
 # Acceptance rule
 
@@ -573,31 +592,86 @@ if (!process.argv[4]) {
   console.log(error ? `  code ${error.code} errno ${error.errno} syscall ${error.syscall}\n  path ${plain(error.path)}\n  dest ${plain(error.dest)}\n  message ${plain(error.message)}` : "  no error");
   const left = list(way === "copy worker" ? state : to); console.log(`  files left ${left.length}: ${left.join(" ")}`);
 }
-=== FILE full.mjs
-// full.mjs <dist> : a really full /dev/shm; run it with LD_PRELOAD=keep-unfinished.so, and in both builds no file in the folder can be deleted
-import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
-const dist = process.argv[2], S = "/dev/shm/t946", src = "/home/claw/trial/src";
-const chunk = fs.readdirSync(dist, { recursive: true }).find((f) => /plugin-recovery-source-copy-[^/]*\.m?js$/.test(f));
-const copy = Object.values(await import(pathToFileURL(path.join(dist, chunk)))).find((v) => v?.name === "copyPluginRecoveryFiles");
-fs.rmSync(S, { recursive: true, force: true }); fs.rmSync(src, { recursive: true, force: true }); fs.mkdirSync(S + "/copy", { recursive: true }); fs.mkdirSync(src);
-for (let i = 0; i < 9; i++) fs.writeFileSync(`${src}/0${i}.js`, Buffer.alloc(20000, 65), { mode: i === 4 ? 0o400 : 0o600 }); fs.chmodSync(`${src}/04.js`, Number(process.argv[3]) ? 0o400 : 0o600);
-const s = fs.statfsSync(S); fs.writeFileSync(S + "/fill", Buffer.alloc(s.bavail * s.bsize - 88_000));
-const read = fs.readFileSync;
-fs.readFileSync = (f, ...o) => String(f) === "/proc/self/mountinfo" ? read(f, "utf8").replace(/ - \S+ \S+ \S+/g, " - nfs4 x rw,vers=4.1") : read(f, ...o);
-const steps = copy({ rootDir: src, boundaryRoot: src, measureBytes: false }, S + "/copy", true);
-try { for (let x = steps.next(); !x.done; x = steps.next()) fs.cpSync(...x.value); console.log("no error"); } catch (e) { console.log(e.code, "|", e.message); }
-console.log("left", fs.readdirSync(S + "/copy").map((f) => `${f}:${fs.statSync(`${S}/copy/${f}`).size}`).join(" ")); fs.rmSync(src, { recursive: true });
-=== FILE keep-unfinished.c
-// cc -shared -fPIC -o keep-unfinished.so keep-unfinished.c -ldl
-// LD_PRELOAD for full.mjs: no file in /dev/shm/t946/copy can be deleted, whichever build asks
+=== FILE failed-copies.mjs
+// failed-copies.mjs <dir with npm-main and npm-new> : what a failed copy says and leaves, main and this change, on a tmpfs shown as NFSv4.1.
+// Run it with umask 022. The full tmpfs is real. refuse.so (refuse.c, beside this file) refuses deletions, mode changes or a close; the vanished source and the single EIO are simulated here
+import fs from "node:fs"; import path from "node:path"; import { spawnSync } from "node:child_process"; import { pathToFileURL } from "node:url";
+const base = process.argv[2], here = import.meta.dirname, S = "/dev/shm/t946", src = "/home/claw/trial/failed-src";
+const chunk = (b) => { const d = `${base}/npm-${b}/lib/node_modules/openclaw/dist/native-resource-private`; return path.join(d, fs.readdirSync(d).find((f) => f.startsWith("plugin-recovery-source-copy-"))); };
+const CASES = {
+  "full disk": {}, "full disk, no deletion": { KEEP: 1 }, "full disk, closing the file fails too (EIO)": { CLOSE: 1 }, "full disk, read-only source": { RO: 1 }, "full disk, read-only source, no mode change": { RO: 1, MODE: 1 },
+  "full disk, source gone after the first failure": { GONE: "fail" }, "source gone before the copy": { ROOM: 1, GONE: "open" }, "source gone once the target exists": { ROOM: 1, GONE: "created" },
+  "mode to correct, refused": { ROOM: 1, WIDE: 1, MODE: 1 }, "first write fails once (EIO), then works": { ROOM: 1, ONCE: 1 },
+};
+if (process.argv[3]) {
+  const E = process.env, copy = Object.values(await import(pathToFileURL(process.argv[3]))).find((v) => v?.name === "copyPluginRecoveryFiles"), keep = E.KEEP;
+  delete E.KEEP; fs.rmSync(S, { recursive: true, force: true }); fs.rmSync(src, { recursive: true, force: true }); fs.mkdirSync(S + "/copy", { recursive: true }); fs.mkdirSync(src); if (keep) E.KEEP = keep;
+  const mode = E.WIDE ? 0o666 : E.RO ? 0o400 : 0o600; for (let i = 0; i < 3; i++) { fs.writeFileSync(`${src}/0${i}.js`, Buffer.alloc(20000, 65)); fs.chmodSync(`${src}/0${i}.js`, mode); }
+  if (!E.ROOM) { const s = fs.statfsSync(S); fs.writeFileSync(S + "/fill", Buffer.alloc(s.bavail * s.bsize - 50_000)); }
+  const { readFileSync: read, openSync: open, writeFileSync: write, copyFileSync: cf } = fs; let once = E.ONCE; const gone = (f) => fs.rmSync(f, { force: true });
+  fs.readFileSync = (f, ...o) => String(f) === "/proc/self/mountinfo" ? read(f, "utf8").replace(/ - \S+ \S+ \S+/g, " - nfs4 x rw,vers=4.1") : read(f, ...o);
+  let last; const from = (to) => `${src}/${path.basename(to)}`;
+  fs.openSync = (f, ...r) => { const s = String(f); if (E.GONE === "open" && s.startsWith(src + "/")) gone(s); const fd = open(f, ...r); if (r[0] === "wx") { last = s; if (E.GONE === "created") gone(from(s)); } return fd; };
+  const fail = () => { throw Object.assign(new Error("EIO: i/o error, write"), { code: "EIO" }); };
+  fs.writeFileSync = (f, ...r) => { if (typeof f !== "number") return write(f, ...r); if (once) { once = 0; fail(); } try { return write(f, ...r); } catch (e) { if (E.GONE === "fail") gone(from(last)); throw e; } };
+  fs.copyFileSync = (a, b, ...r) => { if (E.GONE === "open" || (E.GONE === "created" && !last)) gone(a); if (once) { once = 0; fail(); } return cf(a, b, ...r); };
+  const { syncBuiltinESMExports } = await import("node:module"); syncBuiltinESMExports();
+  const steps = copy({ rootDir: src, boundaryRoot: src, measureBytes: false }, S + "/copy", true);
+  try { for (let x = steps.next(); !x.done; x = steps.next()) fs.cpSync(...x.value); console.log("copied"); } catch (e) { console.log(`${e.code} | ${e.message}`.replaceAll(src, "SRC").replaceAll(S + "/copy", "DST")); }
+  console.log("    left " + (fs.readdirSync(S + "/copy").map((f) => `${f}:${fs.statSync(`${S}/copy/${f}`).size}`).join(" ") || "nothing")); delete E.KEEP; fs.rmSync(S, { recursive: true }); fs.rmSync(src, { recursive: true, force: true });
+} else {
+  const made = { main: chunk("main"), new: chunk("new") };
+  for (const [c, env] of Object.entries(CASES)) { console.log(`\n${c}`); for (const [n, f] of Object.entries(made)) { const r = spawnSync(process.execPath, [import.meta.filename, base, f], { env: { ...process.env, ...env, LD_PRELOAD: here + "/refuse.so" }, encoding: "utf8" }); console.log(`  ${n.padEnd(5)}${r.stdout.trim()}${r.status ? r.stderr.slice(0, 400) : ""}`); } }
+}
+=== FILE refuse.c
+// cc -shared -fPIC -o refuse.so refuse.c -ldl ; KEEP=1: files in /dev/shm/t946/copy cannot be deleted; MODE=1: their mode cannot be changed; CLOSE=1: closing one shorter than 20,000 bytes fails (EIO)
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <errno.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
-static int kept(const char *p) { return p && !strncmp(p, "/dev/shm/t946/copy/", 19); }
-int unlink(const char *p) { if (kept(p)) { errno = EACCES; return -1; } return ((int (*)(const char *))dlsym(RTLD_NEXT, "unlink"))(p); }
-int remove(const char *p) { if (kept(p)) { errno = EACCES; return -1; } return ((int (*)(const char *))dlsym(RTLD_NEXT, "remove"))(p); }
-int unlinkat(int d, const char *p, int f) { if (kept(p)) { errno = EACCES; return -1; } return ((int (*)(int, const char *, int))dlsym(RTLD_NEXT, "unlinkat"))(d, p, f); }
+#include <sys/stat.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+static int in(const char *p) { return p && !strncmp(p, "/dev/shm/t946/copy/", 19); }
+static int no(const char *v, const char *p, int e) { if (getenv(v) && in(p)) { errno = e; return 1; } return 0; }
+#define NEXT(f, t) ((t)dlsym(RTLD_NEXT, f))
+int unlink(const char *p) { return no("KEEP", p, EACCES) ? -1 : NEXT("unlink", int (*)(const char *))(p); }
+int chmod(const char *p, mode_t m) { return no("MODE", p, EPERM) ? -1 : NEXT("chmod", int (*)(const char *, mode_t))(p, m); }
+static char *of(int fd) { static _Thread_local char p[512]; char l[64]; snprintf(l, 64, "/proc/self/fd/%d", fd); ssize_t n = readlink(l, p, 511); p[n < 0 ? 0 : n] = 0; return p; }
+int fchmod(int fd, mode_t m) { return no("MODE", of(fd), EPERM) ? -1 : NEXT("fchmod", int (*)(int, mode_t))(fd, m); }
+// libuv closes files with syscall(SYS_close, fd)
+long syscall(long n, ...) {
+  va_list v; long a[6]; va_start(v, n); for (int i = 0; i < 6; i++) a[i] = va_arg(v, long); va_end(v);
+  struct stat s; int bad = n == SYS_close && getenv("CLOSE") && in(of(a[0])) && !fstat(a[0], &s) && s.st_size < 20000;
+  long r = NEXT("syscall", long (*)(long, ...))(n, a[0], a[1], a[2], a[3], a[4], a[5]); if (bad) { errno = EIO; return -1; } return r;
+}
+=== FILE fault.cjs
+// fault.cjs: preload; one plugin copy (the FAULT_AT-th of the process tree, 28 in a first Doctor run) made with fs.cpSync fails with ENOSPC, and its folder cannot be removed
+const fs = require("fs"), wt = require("worker_threads"); const out = process.env.FAULT_OUT;
+if (out) {
+  const cp = fs.cpSync, rm = fs.rmSync; let bad;
+  fs.cpSync = function (a, b, o, ...r) {
+    if (!bad && o?.filter && /plugin/.test(String(b))) { fs.appendFileSync(out + ".n", "x"); const at = fs.statSync(out + ".n").size;
+      if (at === Number(process.env.FAULT_AT)) { bad = String(b); fs.appendFileSync(out, `${wt.isMainThread ? "main thread" : "worker"} copy ${at} fails: ${new Error().stack.split("\n").map((l) => (/at (?:async )?(\w+)/.exec(l) ?? [])[1]).filter(Boolean).slice(1, 9).join(" < ")}\n`); throw Object.assign(new Error(`ENOSPC: no space left on device, copyfile '${a}/index.js' -> '${b}/index.js'`), { code: "ENOSPC", errno: -28, syscall: "copyfile" }); } }
+    return cp.call(this, a, b, o, ...r); };
+  fs.rmSync = function (p, ...r) { if (bad && process.env.FAULT_KEEP && (bad + "/").startsWith(String(p) + "/")) { fs.appendFileSync(out, "removal refused\n"); throw Object.assign(new Error(`EACCES: permission denied, rm '${p}'`), { code: "EACCES", errno: -13, syscall: "rm" }); } return rm.call(this, p, ...r); };
+  require("module").syncBuiltinESMExports();
+}
+=== FILE message.sh
+#!/bin/bash
+# message.sh: what `openclaw doctor --fix` shows when one plugin copy hits a full disk and its folder cannot be removed either (fault.cjs, beside this file, makes both fail).
+# HOME is on a local disk. V: installations in /home/claw, AT: which of the copies fails
+set -u; B=/home/claw/base; H=$(dirname "$(readlink -f "$0")"); umask 022
+for v in ${V:-npm-main npm-new}; do
+  find $B/npm -mindepth 1 -delete; cp -a /home/claw/$v/. $B/npm/
+  for at in ${AT:-5}; do find $B/home -mindepth 1 -delete; cp -a /home/claw/prepared/. $B/home/
+    o=$H/m-$v-$at; rm -rf $o $o.n $o.txt; export FAULT_AT=$at
+    HOME=$B/home PATH=$B/npm/bin:$PATH NO_COLOR=1 FAULT_OUT=$o FAULT_KEEP=1 NODE_OPTIONS="--require $H/fault.cjs" openclaw doctor --fix --non-interactive --yes > $o.txt 2>&1; echo "$v, copy $at fails: exit $?, $(grep -c refused $o) removal refused"; grep -E "ENOSPC|EACCES|free space" $o.txt | cut -c1-1500
+  done
+done
 === FILE direct.sh
 #!/bin/bash
 # direct.sh <npm dir>: Doctor once and a first Gateway start of one build on the local disk, every mount shown as NFSv4.1
