@@ -7,66 +7,99 @@ This file holds all scripts, each after a line "=== FILE name". To unpack them i
 
 Everything runs inside a disposable Debian 13 container with /dev/kvm; the measured system is a virtual machine in it (6 CPUs, 6 GB).
 
-1. Build two packages from source: main 0029e943e3a ("main") and this change ("new").
+1. Build two packages from source: main 5980525d833 ("main") and this change, 97dba973aa5, on top of it ("new").
 2. In the container, as the user "claw", with Node 24.24.0:
-     bash setup-home.sh ./openclaw-main.tgz 2026.12.19     (six plugins, mock provider, throwaway token)
+     bash setup-home.sh ./openclaw-main.tgz 2026.12.21     (six plugins, mock provider, throwaway token)
      cp -a base/home prepared; mv base/npm npm-main        (in /home/claw)
    Then install the other package at the same place (npm_config_prefix=/home/claw/base/npm npm i -g ./openclaw-new.tgz) and
    move it to npm-new.
 3. As root: bash build-image.sh
-4. Run the plans, one at a time. W is the uncounted warm-up; even pairs start with "new":
+4. Run the plans, one at a time. W is the uncounted warm-up:
      W=warmup:main:0,warmup:new:0
-     VERS=4.1 bash run-vm.sh cold-1 $W,cold:main:1,cold:new:1             and so on to cold-4
-     DATA=none T=10800 VERS=4.1 bash run-vm.sh flush-2 $W,cold:new:2,cold:main:2     a disk that waits for flushes, about an hour;
-                                                                          flush-3 with main first
-     VERS=4.1 bash run-vm.sh doctor-1  $W,doctor:main:1,doctor:new:1      and so on to doctor-4
-     VERS=4.1 bash run-vm.sh gateway-1 $W,gateway:main:1,gateway:new:1    and so on to gateway-3
-     VERS=4.2 bash run-vm.sh v42-1     $W,doctor:main:1,doctor:new:1      and v42-2
-     FS=ext4 bash run-vm.sh calls-ext4 calls:main:1,calls:new:1           the same with FS=btrfs and FS=xfs
-     VERS=4.1 bash run-vm.sh compare41 compare:main:1,compare:new:1       and compare42 with VERS=4.2
-     VERS=4.1 bash run-vm.sh failures-main failures:main:1                then failures-new failures:new:1, and diff the two nfs.txt
-   guest.sh also knows plans for disk space, a failed plugin reload and a CPU profile; they are not used for this head.
-5. python3 summarize.py cold vm/run-cold-*/out             (also vm/run-flush-*/out)
-   python3 summarize.py doctor vm/run-doctor-*/out         (also vm/run-v42-*/out; gateway vm/run-gateway-*/out)
-6. Upgrade from the published release, in a container with Node 24.24.0:
+     DATA=none T=10800 VERS=4.1 bash run-vm.sh flush-1 $W,cold:main:1,cold:new:1     a disk that waits for flushes, about an hour;
+                                                                          flush-2 and flush-q1 with new first
+     VERS=4.1 bash run-vm.sh doctor-1  $W,doctor:main:1,doctor:new:1                 first and second Doctor run;
+                                                                          doctor-q1 with new first, doctor-q2 with main first
+     VERS=4.1 bash run-vm.sh gateway-q1 $W,gateway:main:3,gateway:new:3              gateway-q2 with new first
+     VERS=4.2 bash run-vm.sh v42-1     $W,doctor:main:1,doctor:new:1                 one pair only
+     VERS=4.1 bash run-vm.sh compare41 compare:main:1,compare:new:1
+     VERS=4.1 bash run-vm.sh failures-main failures:main:1       then failures-new failures:new:1, and diff the two nfs.txt
+   first.mjs was run in the place of failures.mjs, once on each kind of disk. guest.sh knows more plans; they were not used here.
+5. python3 summarize.py cold vm/run-flush-*/out    (doctor vm/run-doctor-*/out, gateway vm/run-gateway-*/out, doctor vm/run-v42-*/out)
+6. Which copy call Doctor and the Gateway use, in the same container, without a virtual machine and without NFS:
+     bash count-copies.sh
+7. Upgrade from the published release, in a container with Node 24.24.0:
      bash upgrade.sh /path/openclaw-raised.tgz raised
-   The package is the build of this change with only its version number raised to 2026.12.22 in package.json, build-info.json,
-   channel-catalog.json and npm-shrinkwrap.json; the unchanged package (2026.12.19) shows how OpenClaw refuses newer plugins.
+   The package is the build of this change with only its version number raised to 2026.12.23 in package.json, build-info.json,
+   channel-catalog.json and npm-shrinkwrap.json; the unchanged package (2026.12.21) was run in the same way.
    The repository's own lane, in a checkout:
      OPENCLAW_CURRENT_PACKAGE_TGZ=/path/openclaw-new.tgz OPENCLAW_UPGRADE_SURVIVOR_PUBLISHED_BASELINE=1 \
-     OPENCLAW_UPGRADE_SURVIVOR_BASELINE_SPEC=openclaw@2026.12.21 OPENCLAW_UPGRADE_SURVIVOR_SCENARIO=configured-plugin-installs \
+     OPENCLAW_UPGRADE_SURVIVOR_BASELINE_SPEC=openclaw@2026.12.22 OPENCLAW_UPGRADE_SURVIVOR_SCENARIO=configured-plugin-installs \
      bash scripts/e2e/upgrade-survivor-docker.sh
 
+The pairs with a q ran on 2026-12-28 between 03:00 and 04:26 JST, while the other work on the host paused. The others ran beside it.
+Pair numbers in before.txt and after.txt: flush-1, flush-2 and flush-q1 are 1 to 3; doctor-1, doctor-q1 and doctor-q2 are 1, 3 and 4;
+gateway-q1 and gateway-q2 are 3 and 4.
+
 The seconds depend on the host. The NFS server and the client are in the same machine. The disk ignores flushes unless DATA=none is
-set; then each sync waits for the host's NVMe disk. The request counts are steady between runs on the disk that ignores flushes.
+set; then each sync waits for the host's NVMe disk.
 
-Which commit was measured: the plans cold and flush (pairs 2 and 3) and compare41 at 0e88a27106a; the plans doctor, gateway, v42 and
-calls, and the first flush pair, at 1e490b1c493. Between the two only the buffer for small files and one size check changed. The head,
-18687018882, changes what happens when a direct write fails (Node's copy takes the file over), leaves files with special mode
-bits to Node from the start and skips the mount check outside Linux; the calls for a successful write are the same. The plan failures ran at
-cd1a588344c; the head adds one test row to it.
-One cold run for the request counts and the upgrade ran at ff473c90424; apart from tests, the head differs from it only in how
-it removes a new file and in files with special mode bits.
-A commit between them, cddf777adc6, was measured in four cold pairs on the disk that ignores flushes: peak memory 1,828 to 1,833 MB
-(+0.3%), requests 1,827,232 to 1,557,773 (-14.7%). It left empty files to the tree copy; 0e88a27106a writes them too, and four pairs were
-measured again. Its runs are in before.txt and after.txt as well. Single runs made to find the memory growth and the files left to the
-tree copy are not listed.
-The first flush pair was run with the plan doctor, so one warm run of main lies between its two cold runs.
-Its virtual machine was stopped from outside 27 s after the last Doctor run had ended with exit code 0, before the request counters
-of that run were on disk; the other figures of the run come from the console.
-
-The rule is missed in three points: requests of the first Doctor run (-17.2%, limit 18%), requests of the first Gateway start (-3.2%,
-limit 10%), and the Gateway stop 20 s after the third start, which is worse in the median (4.6 to 4.8 s) and in all three pairs, by 0.1
-to 0.2 s (at 1e490b1c493).
-On NFSv4.2 the warm Doctor run took longer in both pairs (188.6 to 222.6 s in the median). The cause is not known: the requests did not
-rise (-0.3% in the median), and the host load was about the same (10.3 and 11.5, 8.0 and 8.8). The rule compares only the counts there.
-
-acceptance-rule.md is the rule of these runs with its two additions. acceptance-rule-before.md is the rule of the head before
-(a1be7ede8d9). Changed: the number of pairs, "worse in every pair" in place of 5 of 6 and 6 of 8 pairs, the checks on NFSv4.2 and
-local disks, and the machine. The runs of the earlier heads were made on Debian 12 with Linux 6.1; the earlier versions of this
-file, before.txt and after.txt called it Debian 13 by mistake.
+acceptance-rule.md is the rule of these runs, written before the first of them. acceptance-rule-before.md is the rule of the versions
+before, which were measured on main 0029e943e3a; none of their runs is used here, except in the comparison with copyFileSync.
 
 === FILE acceptance-rule.md
+# Acceptance rule
+
+Written on 2026-12-27 at 21:49 JST, before the first run of this version. acceptance-rule-before.md is the rule of the versions before.
+
+Known before these runs: the earlier versions also changed how the first copy of each plugin file sets its mode, and sent 16.1% fewer
+requests for the first Doctor run. That part is gone, because main changed the same place (pull request 234000). About 13 to 14% was
+expected, so the 18% limit below is likely to be missed again. It stays as it is.
+
+Builds: main 5980525d833 and this change on top of it. Same six plugins, same prepared HOME, serial runs. Each pair runs in its own
+virtual machine (Debian 13, Linux 6.12.122) after two Doctor runs that are not counted. Main goes first in the first pair of a kind,
+this change in the second. Each run starts from a fresh copy of the HOME and empty caches.
+
+| Flow, HOME on NFS | Pairs |
+| --- | --- |
+| first `openclaw doctor --fix --non-interactive --yes`, NFSv4.1, disk that waits for flushes | 2 |
+| first and second Doctor run, NFSv4.1, disk that ignores flushes | 2 |
+| Gateway: first start until `/readyz` answers, NFSv4.1, disk that ignores flushes | 2 |
+| first and second Doctor run, NFSv4.2, disk that ignores flushes | 1 |
+
+A third pair of a kind is run when the two pairs disagree about which build is better on a point that the text states.
+
+Win: fewer requests in every pair, the median at least 18% lower for the first Doctor run and 10% lower for the first Gateway start; the
+first Doctor run on the disk that waits is faster in every pair.
+
+Regression: a median time, CPU time or peak memory that is worse. Every one is named in the text with its number, also a small one. More
+than 20% for a time or CPU time, more than 10% for peak memory or more than 1% for a count is a failure. On NFSv4.2 the COPY requests and
+the data written stay within 1% of main.
+
+A pair on the disk that waits does not count when the host load of the two runs differs by more than 3.0 or is above 12.0 (mean of the
+one-minute load average over the run, 20 threads); it is repeated in the same order and still reported. A run that does not end by itself
+with exit code 0 is repeated and reported too. No other reason removes a pair.
+
+## Addition of 2026-12-28, 00:58 JST: quiet pairs
+
+Known when this was written: the first pair on the disk that ignores flushes, on a busy host (load 6 to 8): first Doctor run 169.1 to
+144.7 s (-14.4%) and 16.5% fewer requests, second run 156.4 to 149.6 s (-4.3%) and 15.0% fewer. The first pair on the disk that waits was
+running; its results were not known. Pairs beside other work say little about time, so further pairs run on 2026-12-28 between 03:00 and
+04:50 JST, while the other work on the host pauses. In this order:
+
+1. flush-q1: first Doctor run, disk that waits, this change first. One pair, because it takes about an hour.
+2. doctor-q1 (this change first) and doctor-q2 (main first): first and second Doctor run, disk that ignores flushes.
+3. gateway-q1 (main first) and gateway-q2 (this change first), each only if it can end by 04:50; otherwise they run later, with their load.
+
+- The busy pairs doctor-1, flush-1 and flush-2 stay in the files and in the counts of requests. They do not decide a time.
+- A quiet pair is one in which the mean host load of both runs is at most 5.0 and differs by at most 1.5. One that is not is reported
+  as a busy pair. No quiet pair is repeated.
+- The time that decides is Doctor's exit in the first run. The gain is about 10% or more when flush-q1 and the median of doctor-q1 and
+  doctor-q2 both reach 10%. If one of them does not, that is the result, and no further pair is run.
+- Two pairs agree when both are faster or both are slower with this change. When doctor-q1 and doctor-q2 do not agree, the text says
+  that the time on that disk shows no clear change.
+- A second Doctor run or a Gateway start whose median is worse than main in the quiet pairs is named in the text.
+=== FILE acceptance-rule-before.md
 # Acceptance rule
 
 First written on 2026-12-25 at 15:52 JST, before any run. For this head it was changed on 2026-12-26, after the code changed and before
@@ -122,54 +155,6 @@ host has 20 threads, other work runs on it, and in the first pair the two sides 
 - A pair in which a run did not end by itself with exit code 0 is no pair; it is repeated in the same order and reported too.
 - No other reason removes a pair. The first pair counts by the same rule.
 - A pair starts only when the five-minute load average of the host is at most 9.0.
-=== FILE acceptance-rule-before.md
-# Acceptance rule
-
-First written on 2026-12-25 at 15:52 JST, before any run. Changed twice on the same day: at 22:08, before the first run of the
-head measured here, the limit for peak memory (after an earlier version had broken the first one, see below); at 22:40, before
-the first Doctor and Gateway runs on NFS of that head, the order of the runs and the number of Doctor pairs. The runs of earlier
-heads are not part of these results.
-
-Builds: main 0029e943e3a and the candidate, same six plugins, same prepared HOME. Serial runs. Each pair runs in its own virtual
-machine, after two Doctor runs that are not counted, and main goes first in every other pair: the first runs in a new machine
-are slower, whichever build they use (73, 64, 57 and 50 s for four Doctor runs on XFS, new, main, new, main). Each pair uses a
-fresh copy of the HOME; "cold" is the first run after mounting with empty caches, "warm" the second run on the same HOME and
-mount. Other work ran on the host between the pairs and beside them; its load average is recorded every 10 s. No finished run is
-left out; a run whose mount failed is repeated and named.
-
-| Flow | Pairs | Counts | Times, CPU and memory |
-| --- | --- | --- | --- |
-| `openclaw doctor --fix --non-interactive --yes`, HOME on NFSv4.1 | 6 cold, 6 warm | NFS requests, SETATTR | last output, exit, CPU, peak memory |
-| Gateway start until `/readyz` answers, HOME on NFSv4.1 | 8 cold, 8 warm, 8 idle | NFS requests, SETATTR | ready, stop |
-| Doctor, HOME on btrfs and on XFS | 3 each | peak extra disk space, space left in use | last output, exit, CPU, peak memory |
-
-"Idle" is a third start on the same HOME that is left alone for 20 s after `/readyz` answers, so that its stop does not include
-startup work that is still running.
-
-Win: in every cold pair the candidate sends fewer NFS requests, the median falls by at least 18% for Doctor and 10% for the
-Gateway start, and the median time to Doctor's last output falls.
-
-Regression: a count whose median rises by more than 1%; a time or CPU median that is worse by 20%; or a time or CPU time that is
-worse in the median and also in at least 5 of 6 (Gateway: 6 of 8) pairs. A smaller rise is named in the text. On btrfs and XFS the
-candidate copies as main does: median peak and remaining space within 5% of main. These space runs were made before the order was
-changed, always main first, so their times are not compared. Two further balanced pairs on each show the times.
-
-Peak memory (the largest process) is a regression from 10% in the median. Medians, ranges and pair counts of both builds are
-reported whatever they are.
-
-Why this limit changed: an earlier version of this change (f953f045014) used more CPU time in all ten Doctor pairs and more peak
-memory in all five cold pairs (+9.9% in the median). The CPU time led to the last commit. I then changed the memory limit from
-"worse in the median and in at least 4 of 5 pairs" to 10% in the median, because one build alone seemed to move by about 8%
-from run to run. In the runs of the head measured here, two consecutive runs of one build differ by 7 to 12% cold and 3 to 4%
-warm on average. By the first limit the warm run of the head measured here would still
-count as worse: +1.4%, higher in 5 of 6 pairs.
-
-For that earlier version the warm Gateway stop also counted as worse: 3.2 s on main and 3.4 s with the change, longer in 6 of 8
-pairs. That is why there is an "idle" start now. A second series for that version was ended after one pair to free the
-machine; the raw files of that pair were not kept (the change was faster there: 3.3 against 4.1 s warm, 3.7 against 4.4 s idle).
-Then the code changed and everything was measured again.
-
-p95 is the nearest rank. With 6 or 8 samples that is the slowest run, so it says little about the tail.
 === FILE setup-home.sh
 #!/bin/bash
 # setup-home.sh <openclaw spec> <plugin version>   prepares the HOME all runs start from: six installed plugins, a mock provider.
@@ -204,7 +189,7 @@ truncate -s 4G vm/src.img; mkfs.ext4 -q -d vm/src vm/src.img; rm -rf vm/src
 skip=; for d in home proc sys dev run tmp s w var/cache/apt usr/share/doc usr/lib/firmware; do skip="$skip --exclude=./$d"; done
 tar -C / --one-file-system $skip -cf - . | tar -C vm/root -xf -
 mkdir -p vm/root/{proc,sys,dev,run,tmp,srv,out,w} vm/root/home/claw/base/{npm,home}
-cp -r guest.sh restore.sh compare.mjs failures.mjs memmark.mjs demo-plugin vm/root/w/; chmod -R a+rX vm/root/w; chmod +x vm/root/w/guest.sh
+cp -r guest.sh restore.sh compare.mjs failures.mjs first.mjs demo-plugin vm/root/w/; chmod -R a+rX vm/root/w; chmod +x vm/root/w/guest.sh
 cp -a /home/claw/npm-* vm/root/home/claw/; chown claw:claw vm/root/home/claw vm/root/home/claw/base vm/root/home/claw/base/*
 printf '127.0.0.1 localhost vm\n' > vm/root/etc/hosts; : > vm/root/etc/resolv.conf
 chroot vm/root usermod -aG users claw # a second group for compare.mjs
@@ -333,6 +318,7 @@ run(){ # kind build n
     compare)
       for f in ext4 btrfs nfs; do
         if [ $f = nfs ]; then fresh ext4 empty; nfs_up; else fresh $f empty; mount --bind /srv/x/home $H; fi
+        for i in 0 1 2 3; do yes "some text" | head -100 > $H/foreign-$i; touch -d 2020-02-02T02:02:02.123Z $H/foreign-$i; done
         asuser "node /w/compare.mjs $H > $D/$f.txt 2>&1"; cat $D/$f.txt
         if [ $f = nfs ]; then nfs_down; else umount $H; fi
       done;;
@@ -364,6 +350,7 @@ kill $G; wait $G 2> /dev/null; echo "Gateway stopped"
 === FILE compare.mjs
 // compare.mjs <dir>   copies one small file of each unusual kind with the plugin copy of the installed build, through
 // fs.cpSync (Doctor) and fs.promises.cp (Gateway), and prints everything stat, getfattr, getfacl and lsattr show.
+// The copy is called with the arguments of the build's own caller. "owner that cannot be set" is a file of root, made by guest.sh.
 // Run it once for each build and diff the outputs. "kept" and "new" say whether a time is the source's from before the copy.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -388,6 +375,7 @@ const sh = (command, ...args) => {
 };
 const old = new Date("2020-02-02T02:02:02.123Z");
 const gid = Number(sh("id", "-G").trim().split(" ").at(-1));
+let foreign = 0;
 const text = "some text\n".repeat(100);
 const cases = {
   plain: () => {},
@@ -405,6 +393,7 @@ const cases = {
   "user attribute": (file) => sh("setfattr", "-n", "user.note", "-v", "x", file),
   "ACL entry": (file) => sh("setfacl", "-m", "u:nobody:r", file),
   "nodump flag": (file) => sh("chattr", "+d", file),
+  "owner that cannot be set": (file) => (fs.rmSync(file), fs.renameSync(path.join(root, "..", `foreign-${foreign++}`), file)),
   "target folder with a default ACL": (_file, target) => sh("setfacl", "-d", "-m", "u:nobody:rwx", target),
   "target folder with setgid and another group": (_file, target) => {
     fs.chownSync(target, process.getuid(), gid);
@@ -433,10 +422,10 @@ for (const umask of [0o022, 0o077]) {
       }
       prepare(path.join(source, "a.txt"), target);
       for (const file of ["a.txt", "b.txt"]) {
-        fs.utimesSync(path.join(source, file), old, old);
+        if (fs.statSync(path.join(source, file)).uid === process.getuid()) fs.utimesSync(path.join(source, file), old, old);
       }
       console.log(`umask ${umask.toString(8)} | ${name} | ${mode}`);
-      const steps = copy({ rootDir: source, boundaryRoot: source, measureBytes: false }, target);
+      const steps = copy({ rootDir: source, boundaryRoot: source, measureBytes: false }, target, mode === "cpSync");
       try {
         for (let step = steps.next(); !step.done; step = steps.next()) {
           await (mode === "cpSync" ? fs.cpSync(...step.value) : fs.promises.cp(...step.value));
@@ -479,7 +468,7 @@ const free = () => { execFileSync("sync"); const s = fs.statfsSync(server); retu
 const list = (dir) => !fs.existsSync(dir) ? ["(no folder)"] : fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
   .map((e) => path.join(e.parentPath, e.name)).map((f) => { const s = fs.lstatSync(f); return `${path.basename(f)}:${s.size}:${(s.mode & 0o7777).toString(8)}`; }).toSorted();
 const plain = (text) => String(text).replaceAll(/openclaw-plugin-[a-z]+-\w{6}|plugin-preparation-\w{6}/g, "CAPTURE").replaceAll(/[0-9a-f]{8}-[0-9a-f-]{27}/g, "ID");
-const direct = async (to, copyOne) => { const steps = copy({ rootDir: source, boundaryRoot: source, measureBytes: false }, to); for (let s = steps.next(); !s.done; s = steps.next()) await copyOne(...s.value); };
+const direct = async (to, copyOne) => { const steps = copy({ rootDir: source, boundaryRoot: source, measureBytes: false }, to, copyOne === fs.cpSync); for (let s = steps.next(); !s.done; s = steps.next()) await copyOne(...s.value); };
 const ways = {
   "fs.cpSync": async (to, prepare) => { prepare(); await direct(to, fs.cpSync); },
   "fs.promises.cp": async (to, prepare) => { prepare(); await direct(to, fs.promises.cp); },
@@ -504,10 +493,10 @@ const cases = {
   },
   "unreadable source": () => fs.chmodSync(path.join(source, "05.js"), 0),
   "existing file": (to) => { fs.mkdirSync(to, { recursive: true }); fs.writeFileSync(path.join(to, "05.js"), "previous copy", { mode: 0o400 }); },
-  // In the next two cases the folder is read-only for the one call that removes a new 05.js. The direct path leaves the setgid file to Node
-  // from the start; the file of another group it creates, refuses and has to remove.
-  "refused file cannot be removed": () => fs.chmodSync(path.join(source, "05.js"), 0o2750),
-  "file of another group cannot be removed": () => fs.chownSync(path.join(source, "05.js"), process.getuid(), 100),
+  // In the next two cases the folder is read-only for the one call that removes a new 05.js. Neither file has to be removed: the direct
+  // path leaves the setgid file to Node from the start and sets the group itself (0e88a27106a and cd1a588344c refused such files).
+  "setgid file, removing fails": () => fs.chmodSync(path.join(source, "05.js"), 0o2750),
+  "file of another group, removing fails": () => fs.chownSync(path.join(source, "05.js"), process.getuid(), 100),
   "no failure": () => {},
 };
 if (!process.argv[4]) {
@@ -515,7 +504,7 @@ if (!process.argv[4]) {
     if (name === "existing file" && way === "copy worker") continue; // it always copies into a new folder
     for (const dir of [...fs.readdirSync(root).filter((e) => e !== "lost+found").map((e) => path.join(root, e)), source, small]) fs.rmSync(dir, { recursive: true, force: true });
     spawnSync(process.execPath, [process.argv[1], root, server, name, way], { stdio: "inherit",
-      env: name.endsWith("cannot be removed") ? { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=data:text/javascript,${encodeURIComponent(readOnlyRemoval)}` } : process.env });
+      env: name.endsWith("removing fails") ? { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=data:text/javascript,${encodeURIComponent(readOnlyRemoval)}` } : process.env });
   }
 } else {
   const [name, way] = process.argv.slice(4);
@@ -528,6 +517,23 @@ if (!process.argv[4]) {
   if (way !== "copy worker") console.error(`${name} | ${way}: files opened by the direct path ${count}`);
   console.log(error ? `  code ${error.code} errno ${error.errno} syscall ${error.syscall}\n  path ${plain(error.path)}\n  dest ${plain(error.dest)}\n  message ${plain(error.message)}` : "  no error");
   const left = list(way === "copy worker" ? state : to); console.log(`  files left ${left.length}: ${left.join(" ")}`);
+}
+=== FILE first.mjs
+// the first copy of a plugin file as main makes it, and without its chmod: how often the two times are equal afterwards,
+// so that main's new check (#234000) sets the times once more. SETATTR per file = chmod + times.
+import fs from "node:fs"; import path from "node:path";
+const base = process.argv[2]; fs.mkdirSync(base, { recursive: true }); const N = 1000, bytes = Buffer.alloc(3000, 7);
+const nfs = () => { const m = /^\s*SETATTR: (\d+)/m.exec(fs.readFileSync("/proc/self/mountstats", "utf8")); return m ? Number(m[1]) : 0; };
+for (const round of [1, 2]) for (const build of ["main", "without chmod"]) {
+  const d = path.join(base, `${build.replace(" ", "-")}-${round}`); fs.mkdirSync(d); let equal = 0; const before = nfs(), t = performance.now();
+  for (let i = 0; i < N; i++) {
+    const fd = fs.openSync(path.join(d, `f${i}`), "wx+", 0o600); fs.fstatSync(fd, { bigint: true }); fs.writeSync(fd, bytes);
+    if (build === "main") fs.fchmodSync(fd, 0o600);
+    const s = fs.fstatSync(fd, { bigint: true });
+    if (s.mtimeNs === s.ctimeNs) { equal++; fs.futimesSync(fd, s.atime, (Number(s.mtimeMs) - 1) / 1000); fs.fstatSync(fd, { bigint: true }); }
+    fs.closeSync(fd);
+  }
+  console.log(`${build}, round ${round}: ${N} files, times equal ${equal}, SETATTR ${nfs() - before}, ${Math.round(performance.now() - t)} ms`);
 }
 === FILE summarize.py
 #!/usr/bin/env python3
@@ -619,13 +625,46 @@ for state, builds in runs.items():
         change = statistics.median(new) / statistics.median(main) - 1 if statistics.median(main) else 0
         lower = sum(b < a for a, b in zip(main, new))
         print(f"  {key:16}{text[0]:>38}{text[1]:>38}{change:>+9.1%}{show(p95(main)):>11}{show(p95(new)):>11}  {lower} of {len(main)}")
+=== FILE count-copies.sh
+#!/bin/bash
+# count-copies.sh   which of the two copy calls Doctor and the Gateway use for the plugin copies, and how many small files each copies.
+# As the user of the container, on its local disk, without NFS: npm-main and prepared from step 2. count-copies.cjs counts and changes nothing.
+set -u; W=$(cd "$(dirname "$0")" && pwd); B=/home/claw/base; R=/home/claw/counts; mkdir -p $R $B/npm $B/home
+export HOME=$B/home PATH=$B/npm/bin:$PATH NO_COLOR=1 NODE_OPTIONS="--require $W/count-copies.cjs"
+[ -e $B/npm/lib ] || cp -a /home/claw/npm-main/. $B/npm/; cp -a /home/claw/prepared/. $B/home/
+step(){ export ROUTE_OUT=$R/$1; : > $ROUTE_OUT; }
+show(){ node -e 'let g={};for(const l of require("fs").readFileSync(process.argv[1],"utf8").split("\n").filter(Boolean)){const c=JSON.parse(l),k=c.kind+(c.to.startsWith("/tmp/")?", into /tmp":", into the state folder"),r=g[k]??=[0,0,0];r[0]++;r[1]+=c.files;r[2]+=c.eligible}
+  console.log(`  ${process.argv[2]}`);if(!Object.keys(g).length)console.log("    no copies");for(const k in g)console.log(`    ${k}: ${g[k][0]} copies, ${g[k][1]} files, ${g[k][2]} of them small`)' $ROUTE_OUT "$1"; }
+start(){ openclaw gateway --port 18999 --allow-unconfigured > $R/gateway.txt 2>&1 & G=$!; for i in $(seq 1200); do curl -sf -m 2 http://127.0.0.1:18999/readyz > /dev/null && break; sleep 0.2; done; sleep 20; }
+for n in 1 2; do step doctor$n; openclaw doctor --fix --non-interactive --yes > $R/doctor.txt 2>&1 || echo "doctor failed"; show "Doctor, run $n"; done
+find $B/home -mindepth 1 -delete; cp -a /home/claw/prepared/. $B/home/
+step start1; start; show "Gateway, first start"; step stop1; kill $G; wait $G
+step start2; start; show "Gateway, second start"
+openclaw config set gateway.port 18999 > /dev/null 2>&1; : > $ROUTE_OUT; openclaw plugins reload slack > $R/reload.txt 2>&1 || echo "reload failed"; sleep 15; show "Reload of one plugin (slack)"
+: > $ROUTE_OUT; kill $G; wait $G; show "Gateway stop"
+=== FILE count-copies.cjs
+// counts the plugin tree copies of a process tree by call (cpSync or promises.cp) and caller; changes nothing
+const fs = require("fs"), wt = require("worker_threads"), path = require("path"); Error.stackTraceLimit = 40;
+const out = process.env.ROUTE_OUT; const S = 65536;
+if (out) {
+  const wrap = (kind, run) => function (from, to, opt, ...r) {
+    const c = { kind, t: Date.now(), pid: process.pid, ppid: process.ppid, th: wt.threadId, argv: process.argv.slice(1, 4).map((a) => a.replace(/.*\//, "")), files: 0, eligible: 0, empty: 0, big: 0, special: 0, bytes: 0, from: String(from), to: String(to),
+      stack: new Error().stack.split("\n").slice(2).map((l) => l.trim().replace(/file:\/\/\S*\/dist\//, "").replace(/^at /, "")).filter((l) => !/node:/.test(l)).slice(0, 14) };
+    if (!opt?.filter || !/plugin/.test(String(to))) return run.call(this, from, to, opt, ...r);
+    const o = { ...opt, filter: (a, b) => { const k = opt.filter(a, b); if (k === true) { const s = fs.lstatSync(a); if (s.isFile()) { c.files++; c.bytes += s.size; if (s.size > S) c.big++; else if (s.mode & 0o7000) c.special++; else { c.eligible++; if (!s.size) c.empty++; } } } return k; } };
+    const done = () => { c.ms = Date.now() - c.t; fs.appendFileSync(out, JSON.stringify(c) + "\n"); };
+    const v = run.call(this, from, to, o, ...r); if (v?.then) return v.then((x) => (done(), x), (e) => { c.err = e.code; done(); throw e; }); done(); return v;
+  };
+  fs.cpSync = wrap("cpSync", fs.cpSync); fs.promises.cp = wrap("promises.cp", fs.promises.cp);
+  require("module").syncBuiltinESMExports();
+}
 === FILE upgrade.sh
 #!/bin/bash
-# upgrade.sh <package> <label>   as the user claw in a disposable container: published 2026.12.21 with six plugins, `openclaw update` to the
+# upgrade.sh <package> <label>   as the user claw in a disposable container: published 2026.12.22 with six plugins, `openclaw update` to the
 # package, one Gateway start that activates the update, `openclaw doctor --fix` twice, one more Gateway start
 S=$(cd "$(dirname "$0")" && pwd)
 O=/home/claw/out-$2; rm -rf $O /home/claw/up; mkdir -p $O
-bash $S/upgrade-setup.sh up openclaw@2026.12.21 2026.12.21 > $O/setup.txt 2>&1
+bash $S/upgrade-setup.sh up openclaw@2026.12.22 2026.12.22 > $O/setup.txt 2>&1
 B=/home/claw/up; export HOME=$B/home PATH=$B/npm/bin:$PATH npm_config_prefix=$B/npm npm_config_cache=/home/claw/npmcache NO_COLOR=1; cd /home/claw
 CLI=openclaw
 look(){ echo "$1: $($CLI --version)"; $CLI plugins list --json 2>/dev/null | node -e '
