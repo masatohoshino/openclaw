@@ -1,129 +1,58 @@
-OpenClaw build: upstream main 0029e943e3a
-Six official plugins 2026.12.19 (acpx, brave, discord, feishu, perplexity, slack), Node 24.24.0, Debian 13, Linux 6.12.122+deb13-amd64, kernel NFS server
-(sync export on ext4) and client in one virtual machine whose disk ignores flushes, except in section 2. Runs are serial, after two uncounted runs in each new machine; the build that goes first alternates.
+OpenClaw build: upstream main 5980525d833
+Six official plugins 2026.12.21 (acpx, brave, discord, feishu, perplexity, slack), Node 24.24.0, Debian 13, Linux 6.12.122+deb13-amd64, kernel NFS server
+(sync export on ext4) and client in one virtual machine. Runs are serial, after two uncounted runs in each new machine; the build that goes first alternates. Other work ran on the host (load in every row).
 How each part was run, and the acceptance rule: workload.txt.
 
-1. Doctor cold with HOME on NFSv4.1: `openclaw doctor --fix --non-interactive --yes`, four pairs of runs. Do not read the times: other work on the host weighed on some runs and not on others
+1. First Doctor run with HOME on NFSv4.1, disk that waits for flushes: `openclaw doctor --fix --non-interactive --yes`. Pairs 1 and 2 ran beside other work on the host, pair 3 in the quiet window
 
 cold, cold: every run; in each pair the build that ran first comes first
   pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
-     1 main            235.0           241.8           127.7           216.9           1,675           757.6       1,827,536         326,653             0.0            10.1
-     2 main            167.2           173.6            92.0           156.6           1,918           757.6       1,847,741         326,645             0.0             5.8
-     3 main            224.1           228.7           113.4           191.6           1,881           757.6       1,841,669         326,651             0.0             8.4
-     4 main            193.3           194.4           105.0           175.7           1,716           757.6       1,809,898         326,648             0.0            10.5
+     1 main            2,424           2,673           175.0           366.4           1,738           758.2       1,923,680         333,581             0.0             6.3
+     2 main            1,960           2,129           147.1           304.5           1,821           757.9       1,935,813         342,877             0.0             4.4
+     3 main            1,609           1,718           148.7           303.6           1,773           757.7       1,897,498         348,227             0.0             1.8
 
-2. The same on a disk that waits for flushes (DATA=none). Requests were counted in pairs 2 and 3; the counters of pair 1 were lost for this change, because the virtual machine was stopped from outside 27 s after Doctor had ended
-
-  pair  last output s     exit s      CPU s  peak memory MB  host load
-  1             1,960      2,118      150.2           1,720        6.3  main first; the change at 1e490b1c493, before the memory fix; one warm run of main (2,426 s) ran between the two
-  2 *           1,858      1,961      157.3           1,776        2.9  the change first; NOT COUNTED: unlike host load; repeated
-  2             1,624      1,695      148.7           1,798        2.1  the change first; the repeat
-  3             1,677      1,779      154.2           1,797        2.1  main first
-
-cold, cold: every run; in each pair the build that ran first comes first
-  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
-     2 main            1,624           1,695           148.7           308.6           1,798           758.1       1,870,491         326,827             0.0             2.1
-     3 main            1,677           1,779           154.2           317.0           1,797           758.2       1,881,222         326,833             0.0             2.1
-
-3. As section 1, but at cddf777adc6, an earlier commit, which left empty files to the tree copy
-
-cold, cold: every run; in each pair the build that ran first comes first
-  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
-     1 main            183.9           186.8            98.9           163.7           1,912           757.6       1,845,763         326,645             0.0             6.7
-     2 main            175.8           182.1            94.4           160.3           2,019           757.6       1,829,779         326,647             0.0             7.1
-     3 main            232.1           232.4           123.5           209.3           1,744           757.6       1,824,684         326,652             0.0            10.0
-     4 main            207.0           214.3           113.5           194.7           1,742           757.6       1,821,508         326,651             0.0             8.4
-
-4. Doctor cold and warm with HOME on NFSv4.1, four pairs, at 1e490b1c493 (before the memory fix)
+2. First (cold) and second (warm) Doctor run with HOME on NFSv4.1, disk that ignores flushes. Pair 1 ran beside other work, pairs 3 and 4 in the quiet window
 
 doctor, cold: every run; in each pair the build that ran first comes first
   pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
-     1 main            395.5           402.5           188.1           317.3           1,781           757.7       1,834,341         326,672             0.0            22.5
-     2 main            341.6           351.4           150.7           262.2           1,731           757.7       1,805,863         326,668             0.0            17.1
-     3 main            188.1           193.9           102.6           171.1           1,745           757.6       1,828,113         326,647             0.0             8.1
-     4 main            156.2           162.3            86.0           145.0           1,768           757.6       1,821,906         326,643             0.0             5.1
+     1 main            163.3           169.1            90.5           148.4           1,930           757.2       1,879,406         365,463             0.0             6.2
+     3 main            137.2           142.3            75.7           121.9           1,881           757.2       1,836,982         365,747             0.0             4.4
+     4 main            137.9           143.2            77.2           123.7           1,855           757.2       1,843,041         365,824             0.0             3.9
 
 doctor, warm: every run; in each pair the build that ran first comes first
   pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
-     1 main            319.0           319.6           144.2           252.9           1,766           765.1       1,647,870         319,078             0.0            22.2
-     2 main            285.9           294.7           131.3           223.1           1,841           765.1       1,651,777         319,075             0.0            19.8
-     3 main            144.9           151.2            79.2           132.8           2,023           765.1       1,649,994         319,057             0.0             7.1
-     4 main            156.1           162.1            84.8           145.3           1,975           765.1       1,639,513         319,057             0.0             5.9
+     1 main            150.2           156.4            82.4           138.7           1,993           764.7       1,686,842         357,821             0.0             6.4
+     3 main            126.7           132.0            70.5           112.3           1,954           764.7       1,682,294         358,230             0.0             4.8
+     4 main            127.1           132.5            69.8           112.6           2,045           764.7       1,692,872         358,170             0.0             4.6
 
-  Notices: 'still stopping' in 3 of 8 runs
-  Notices: 'still alive' in 2 of 8 runs
-
-5. Gateway start with HOME on NFSv4.1, until /readyz answers, and a stop right after it (idle: a stop 20 s after it); three pairs, at 1e490b1c493
+3. Gateway start with HOME on NFSv4.1 until /readyz answers, and a stop: first start (cold), second (warm), third with a stop 20 s later (idle). Both pairs ran in the quiet window. Only the first start copies plugin files (section 7)
 
 gateway, cold: every run; in each pair the build that ran first comes first
   pair build         ready s          stop s      written MB    NFS requests         SETATTR            COPY       host load
-     1 main             63.2             4.2           213.3         488,964          61,681             0.0             8.3
-     2 main             61.5             7.6           213.3         487,961          61,681             0.0             8.1
-     3 main             93.6            14.1           213.4         475,817          61,685             0.0            11.7
+     3 main             43.3             3.0           213.1         508,542          86,413             0.0             2.1
+     4 main             43.0             3.2           213.1         508,928          86,419             0.0             3.0
 
 gateway, idle: every run; in each pair the build that ran first comes first
   pair build         ready s          stop s      written MB    NFS requests         SETATTR            COPY       host load
-     1 main             32.9             4.6           186.7         342,652          51,522             0.0             7.6
-     2 main             46.0             3.9           186.6         342,274          51,522             0.0            12.1
-     3 main             60.6             5.6           186.7         348,052          51,524             0.0            12.3
+     3 main             32.2             3.0           186.6         363,507          75,109             0.0             3.7
+     4 main             32.3             3.1           186.6         363,297          75,143             0.0             4.1
 
 gateway, warm: every run; in each pair the build that ran first comes first
   pair build         ready s          stop s      written MB    NFS requests         SETATTR            COPY       host load
-     1 main             47.1             3.3           186.7         350,231          51,523             0.0             8.8
-     2 main             54.1             4.5           186.7         357,098          51,522             0.0            13.4
-     3 main             75.4             5.5           186.7         352,278          51,526             0.0            13.5
+     3 main             32.2             2.8           186.6         363,566          75,155             0.0             3.1
+     4 main             32.5             2.7           186.6         363,950          75,105             0.0             3.9
 
-  Notices: 'still stopping' in 2 of 9 starts
-
-6. Doctor with HOME on NFSv4.2, whose server copies files itself (COPY); two pairs, for the counts, at 1e490b1c493
+4. Doctor with HOME on NFSv4.2, whose server copies files itself (COPY)
 
 doctor, cold: every run; in each pair the build that ran first comes first
   pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
-     1 main            416.9           418.4           186.0           320.9           1,808           199.2       1,820,196         326,677          43,548            23.5
-     2 main            198.0           204.8           108.6           184.2           1,735           199.1       1,806,357         326,649          43,548             7.7
+     1 main            135.8           141.0            76.5           121.3           1,869           198.9       1,814,647         365,818          43,548             3.4
 
 doctor, warm: every run; in each pair the build that ran first comes first
   pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
-     1 main            182.9           189.2           100.0           169.9           1,872           217.3       1,616,630         319,061          42,421            10.3
-     2 main            180.8           188.1            98.0           169.7           1,960           217.3       1,647,550         319,061          42,421             8.0
+     1 main            126.5           131.7            69.5           110.9           1,961           217.1       1,663,390         358,114          42,421             4.4
 
-7. System calls that set metadata or copy data, one Doctor run on a local disk, strace, at 1e490b1c493
-
-  ext4
-    syscall              calls    errors
-    ---------------- --------- ---------
-    fchmod              141016          
-    chmod                65720          
-    ftruncate            60368          
-    utimensat            60330          
-    fchown               60325          
-    copy_file_range      57330       597
-    ---------------- --------- ---------
-    total               445089       597
-  btrfs
-    syscall              calls    errors
-    ---------------- --------- ---------
-    fchmod              141768          
-    chmod                65721          
-    ftruncate            60370          
-    utimensat            60332          
-    fchown               60325          
-    copy_file_range      55834       597
-    ---------------- --------- ---------
-    total               444350       597
-  xfs
-    syscall              calls    errors
-    ---------------- --------- ---------
-    fchmod              141762          
-    chmod                65720          
-    ftruncate            60368          
-    utimensat            60332          
-    fchown               60325          
-    copy_file_range      55834       597
-    ---------------- --------- ---------
-    total               444341       597
-
-8. What a small copied file keeps (umask 022, fs.cpSync). NFSv4.1 at 0e88a27106a, the others at 1e490b1c493
+5. What a small copied file keeps (umask 022, fs.cpSync)
 
   NFSv4.1
     plain                                          mode 644   owner 1001:1001  size 1000   modified new   accessed kept
@@ -137,28 +66,11 @@ doctor, warm: every run; in each pair the build that ran first comes first
     64 KiB + 1                                     mode 644   owner 1001:1001  size 65537  modified new   accessed kept
     sparse                                         mode 644   owner 1001:1001  size 40000  modified new   accessed kept
     other group                                    mode 644   owner 1001:100   size 1000   modified new   accessed kept
-    hard link                                      mode 644   owner 1001:1001  size 1000   modified new   accessed new
+    hard link                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     user attribute                                 mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     ACL entry                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     nodump flag                                    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
-    target folder with a default ACL               mode 644   owner 1001:1001  size 1000   modified new   accessed kept
-    target folder with setgid and another group    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
-  NFSv4.2
-    plain                                          mode 644   owner 1001:1001  size 1000   modified new   accessed kept
-    mode 0400                                      mode 400   owner 1001:1001  size 1000   modified new   accessed kept
-    mode 0777                                      mode 777   owner 1001:1001  size 1000   modified new   accessed kept
-    setgid                                         mode 2750  owner 1001:1001  size 1000   modified new   accessed kept
-    setuid                                         mode 4755  owner 1001:1001  size 1000   modified new   accessed kept
-    sticky                                         mode 1644  owner 1001:1001  size 1000   modified new   accessed kept
-    empty                                          mode 644   owner 1001:1001  size 0      modified kept  accessed kept
-    64 KiB                                         mode 644   owner 1001:1001  size 65536  modified new   accessed kept
-    64 KiB + 1                                     mode 644   owner 1001:1001  size 65537  modified new   accessed kept
-    sparse                                         mode 644   owner 1001:1001  size 40000  modified new   accessed kept
-    other group                                    mode 644   owner 1001:100   size 1000   modified new   accessed kept
-    hard link                                      mode 644   owner 1001:1001  size 1000   modified new   accessed new
-    user attribute                                 mode 644   owner 1001:1001  size 1000   modified new   accessed kept
-    ACL entry                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
-    nodump flag                                    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    owner that cannot be set                       mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     target folder with a default ACL               mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     target folder with setgid and another group    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
   ext4
@@ -177,6 +89,7 @@ doctor, warm: every run; in each pair the build that ran first comes first
     user attribute                                 mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     ACL entry                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     nodump flag                                    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    owner that cannot be set                       mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     target folder with a default ACL               mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     target folder with setgid and another group    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
   btrfs
@@ -195,10 +108,11 @@ doctor, warm: every run; in each pair the build that ran first comes first
     user attribute                                 mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     ACL entry                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     nodump flag                                    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
+    owner that cannot be set                       mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     target folder with a default ACL               mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     target folder with setgid and another group    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
 
-9. When a copy fails: NFSv4.1 on a disk of 1.4 GB, 40 files of 20,000 bytes, the copy run through fs.cpSync, fs.promises.cp and the copy worker (failures.mjs), main. A file is shown as name:size:mode
+6. When a copy fails: NFSv4.1 on a disk of 1.4 GB, 40 files of 20,000 bytes, the copy run through fs.cpSync, fs.promises.cp and the copy worker (failures.mjs). A file is shown as name:size:mode
 
   disk full | fs.cpSync
     295 KB free for the small files
@@ -249,24 +163,24 @@ doctor, warm: every run; in each pair the build that ran first comes first
   existing file | fs.promises.cp
     no error
     files left 40: 00.js to 39.js (40 files, 20000:600)
-  refused file cannot be removed | fs.cpSync
+  setgid file, removing fails | fs.cpSync
     no error
     files left 40: 00.js to 04.js (5 files, 20000:600) 05.js:20000:2750 06.js to 39.js (34 files, 20000:600)
-  refused file cannot be removed | fs.promises.cp
+  setgid file, removing fails | fs.promises.cp
     no error
     files left 40: 00.js to 04.js (5 files, 20000:600) 05.js:20000:2750 06.js to 39.js (34 files, 20000:600)
-  refused file cannot be removed | copy worker
+  setgid file, removing fails | copy worker
     the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
     before the release 00.js to 04.js (5 files, 20000:600) 05.js:20000:2750 06.js to 39.js (34 files, 20000:600) owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
     no error
     files left 0: 
-  file of another group cannot be removed | fs.cpSync
+  file of another group, removing fails | fs.cpSync
     no error
     files left 40: 00.js to 39.js (40 files, 20000:600)
-  file of another group cannot be removed | fs.promises.cp
+  file of another group, removing fails | fs.promises.cp
     no error
     files left 40: 00.js to 39.js (40 files, 20000:600)
-  file of another group cannot be removed | copy worker
+  file of another group, removing fails | copy worker
     the worker copies below STATE/tmp/plugin-captures/ID/captures/CAPTURE
     before the release 00.js to 39.js (40 files, 20000:600) owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
     no error
@@ -282,5 +196,3 @@ doctor, warm: every run; in each pair the build that ran first comes first
     before the release 00.js to 39.js (40 files, 20000:600) owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
     no error
     files left 0:
-
-  Files the direct path tried to open, the same for fs.cpSync and fs.promises.cp (not counted in the worker): disk full 0, unreadable source 0, existing file 0, refused file cannot be removed 0, file of another group cannot be removed 0, no failure 0
