@@ -7,7 +7,9 @@ This file holds all scripts, each after a line "=== FILE name". To unpack them i
 
 Everything runs inside a disposable Debian 13 container with /dev/kvm; the measured system is a virtual machine in it (6 CPUs, 6 GB).
 
-1. Build two packages from source: main 5980525d833 ("main") and this change, 97dba973aa5, on top of it ("new").
+1. Build two packages from source: main 5980525d833 ("main") and this change on top of it ("new"): f9d05864f3f for
+   doctor-1 and gateway-1 of 2026-12-28, compare41, the failures, direct.sh, full.mjs and the upgrade; its version before, 97dba973aa5,
+   for all other runs. The head of the pull request adds one repair to f9d05864f3f, after a failed direct write; it was not packed.
 2. In the container, as the user "claw", with Node 24.24.0:
      bash setup-home.sh ./openclaw-main.tgz 2026.12.21     (six plugins, mock provider, throwaway token)
      cp -a base/home prepared; mv base/npm npm-main        (in /home/claw)
@@ -20,14 +22,25 @@ Everything runs inside a disposable Debian 13 container with /dev/kvm; the measu
                                                                           flush-2 and flush-q1 with new first
      VERS=4.1 bash run-vm.sh doctor-1  $W,doctor:main:1,doctor:new:1                 first and second Doctor run;
                                                                           doctor-q1 with new first, doctor-q2 with main first
-     VERS=4.1 bash run-vm.sh gateway-q1 $W,gateway:main:3,gateway:new:3              gateway-q2 with new first
+     VERS=4.1 bash run-vm.sh doctor-1  $W,doctor:main:1,doctor:new:1                 once more for f9d05864f3f
+     VERS=4.1 bash run-vm.sh gateway-1 $W,gateway:new:1,gateway:main:1               gateway-2 the same, gateway-3 with main first
+     VERS=4.1 bash run-vm.sh first-starts $W,warmup:ctl:0,gstart:ctl:1,gstart:main:2,gstart:new:3,...   12 first Gateway starts, in the order
+                                                                          of the rule; ctl is main installed a second time as npm-ctl
      VERS=4.2 bash run-vm.sh v42-1     $W,doctor:main:1,doctor:new:1                 one pair only
      VERS=4.1 bash run-vm.sh compare41 compare:main:1,compare:new:1
      VERS=4.1 bash run-vm.sh failures-main failures:main:1       then failures-new failures:new:1, and diff the two nfs.txt
-   first.mjs was run in the place of failures.mjs, once on each kind of disk. guest.sh knows more plans; they were not used here.
+   guest.sh knows more plans; they were not used here.
 5. python3 summarize.py cold vm/run-flush-*/out    (doctor vm/run-doctor-*/out, gateway vm/run-gateway-*/out, doctor vm/run-v42-*/out)
+   python3 first-starts.py vm/run-first-starts
+   Which changed places a first Gateway start runs: bash coverage.sh; node changed-lines.cjs coverage <dist folder of npm-new>
+   The copy step alone, in the container: node copy-step.mjs npm-main npm-new <folder of an installed plugin> 60
 6. Which copy call Doctor and the Gateway use, in the same container, without a virtual machine and without NFS:
      bash count-copies.sh
+   How many files this change writes directly there, with every mount shown as NFSv4.1, and a copy onto a full tmpfs of the container
+   (direct.sh, direct.cjs, full.mjs and keep-unfinished.c are expected in /home/claw/trial):
+     bash direct.sh npm-new
+     cc -shared -fPIC -o keep-unfinished.so keep-unfinished.c -ldl
+     LD_PRELOAD=$PWD/keep-unfinished.so node full.mjs /home/claw/npm-main/lib/node_modules/openclaw/dist     (then npm-new)
 7. Upgrade from the published release, in a container with Node 24.24.0:
      bash upgrade.sh /path/openclaw-raised.tgz raised
    The package is the build of this change with only its version number raised to 2026.12.23 in package.json, build-info.json,
@@ -38,8 +51,9 @@ Everything runs inside a disposable Debian 13 container with /dev/kvm; the measu
      bash scripts/e2e/upgrade-survivor-docker.sh
 
 The pairs with a q ran on 2026-12-28 between 03:00 and 04:26 JST, while the other work on the host paused. The others ran beside it.
-Pair numbers in before.txt and after.txt: flush-1, flush-2 and flush-q1 are 1 to 3; doctor-1, doctor-q1 and doctor-q2 are 1, 3 and 4;
-gateway-q1 and gateway-q2 are 3 and 4.
+Pair numbers of 97dba973aa5 in before.txt and after.txt: flush-1, flush-2 and flush-q1 are 1 to 3; doctor-1, doctor-q1 and doctor-q2
+are 1, 3 and 4. The runs of f9d05864f3f are in sections of their own: one Doctor pair, three Gateway pairs and the 12 first starts. The Gateway pairs of 97dba973aa5 are left out: it
+copied files in another way at a Gateway start, f9d05864f3f does not.
 
 The seconds depend on the host. The NFS server and the client are in the same machine. The disk ignores flushes unless DATA=none is
 set; then each sync waits for the host's NVMe disk.
@@ -99,6 +113,46 @@ running; its results were not known. Pairs beside other work say little about ti
 - Two pairs agree when both are faster or both are slower with this change. When doctor-q1 and doctor-q2 do not agree, the text says
   that the time on that disk shows no clear change.
 - A second Doctor run or a Gateway start whose median is worse than main in the quiet pairs is named in the text.
+
+## Addition of 2026-12-28, 12:12 JST: one more pair of each kind for the version that limits the direct write to Doctor
+
+All results above were known when this was written; they were measured at 97dba973aa5. The new version, f9d05864f3f, writes the same
+files directly in Doctor, copies as main does at a Gateway start, and handles a failed write in another way. Its runs:
+
+- doctor-1: first and second Doctor run, NFSv4.1, disk that ignores flushes, main first. It agrees with the earlier pairs when the first
+  run ends sooner than main and sends 12.5 to 17.5% fewer requests. If it does not, the earlier runs do not stand for the new version.
+- gateway-1: three Gateway starts, this change first. The copies are main's again, so requests within 1% of main are expected; more than
+  that is named.
+- The comparison of failed copies and of what a copied file keeps, and the upgrade from the latest stable release, are repeated.
+
+The pair is quiet by the limits above or it is reported as busy; it is repeated once if it is busy. All runs are reported.
+
+## Addition of 2026-12-28, 12:57 JST: a third Gateway pair
+
+gateway-1 was busy (load 6 to 7) and was repeated as gateway-2, whose first starts were quiet and whose other starts were busy. This change
+went first in both. Its first start was slower in both (56.8 against 49.9 s, 54.7 against 51.4 s), its second start faster in both, its
+third slower in one and faster in the other; requests differ by at most 1.6%. gateway-3 runs with main first, to see whether the order
+makes the difference of the first start. It is the last one, and all three are reported. When this change is slower there in the first
+start as well, the text names it as slower.
+
+## Addition of 2026-12-28, 14:53 JST: does the first Gateway start take longer?
+
+Known when this was written: in gateway-1, gateway-2 and gateway-3 the first start was slower with this change each time (49.9 to 56.8 s,
+51.4 to 54.7 s, 48.0 to 57.4 s until ready), and so was the phase cli.bootstrap.state-upgrade.config-plan inside it (4.5 to 6.2 s, 3.9
+to 4.8 s, 4.2 to 5.1 s). The second start was faster with this change each time. No reason was found in the code, and in the quiet pairs of
+97dba973aa5 both builds took 43 s. One more run, first-starts, decides. It is the last one whatever it shows.
+
+- Three installations: main; this change, f9d05864f3f (new); and the same main package installed a second time (ctl), as the control.
+- One virtual machine, NFSv4.1, disk that ignores flushes. One Doctor run of each installation that is not counted, then 12 first starts,
+  each on a fresh copy of the HOME with empty caches, 4 of each installation, in four rounds:
+  ctl main new, main new ctl, new ctl main, ctl new main. Each installation is at every place of a round and follows each of the others.
+- Two numbers: the time until /readyz answers, and the phase config-plan. The host load at each start and its mean are recorded.
+- The measure of chance, for each number: the larger one of (a) the difference between the medians of main and ctl, and (b) the median of
+  the four differences between main and ctl in the same round.
+- This change counts as slower when, on at least one of the two numbers, its median is above the medians of both main and ctl, and above
+  the higher one of them by more than the measure of chance. Then the work stops and the cause is looked for.
+- Otherwise it counts as not slower. The text then still gives all runs, the three pairs above included.
+- No run is left out for its load. A start that never becomes ready is reported, and the run is then without a result.
 === FILE acceptance-rule-before.md
 # Acceptance rule
 
@@ -270,13 +324,13 @@ doctor(){ # result directory
   echo "rc=$rc start=$s last=$(minus $(stat -c %.Y $R/out.txt) $s) end=$(minus $e $s) $(tail -1 $R/time) vm_cpu=$c" | tee $R/summary
 }
 gateway(){ # result directory, seconds between ready and the stop
-  R=$1; mkdir -p $R; chmod 777 $R; cat /proc/self/mountstats > $R/stats0; s=$(now); ok=no
+  R=$1; mkdir -p $R; chmod 777 $R; cat /proc/self/mountstats > $R/stats0; c=$(ticks); s=$(now); ok=no
   asuser "exec openclaw gateway --port 18999 --allow-unconfigured > $R/out.txt 2>&1" &
   for i in $(seq 3000); do curl -sf -m 2 http://127.0.0.1:18999/readyz > /dev/null && { ok=yes; break; }; sleep 0.1; done
-  e=$(now); cat /proc/self/mountstats > $R/stats1; sleep ${2:-0}
+  e=$(now); c=$(minus $(ticks) $c); cat /proc/self/mountstats > $R/stats1; sleep ${2:-0}
   pkill -TERM -u claw; t=$(now); for i in $(seq 600); do pgrep -u claw > /dev/null || break; sleep 0.1; done
   z=$(now); pkill -KILL -u claw; wait
-  echo "ok=$ok start=$s ready=$(minus $e $s) stop=$(minus $z $t)" | tee $R/summary
+  echo "ok=$ok start=$s ready=$(minus $e $s) stop=$(minus $z $t) vm_cpu=$c" | tee $R/summary
 }
 used(){ df -B1 --output=used /srv/x | tail -1; }
 
@@ -300,6 +354,7 @@ run(){ # kind build n
       doctor $D/cold; kill $S; sync
       echo "fs=$FS extra_mb=$(awk "BEGIN{print ($(sort -n $D/samples | tail -1)-$b)/1e6}") left_mb=$(awk "BEGIN{print ($(used)-$b)/1e6}")" | tee $D/space
       ( cd /srv/x/home; find . -printf '%y %m %U:%G %s %p\n' | sort -k5 ) | gzip > $D/tree.gz; umount $H;;
+    gstart) fresh ext4; nfs_up; gateway $D/cold; nfs_down;;
     warmup) fresh ext4; mount --bind /srv/x/home $H; doctor $D/cold; umount $H;;
     calls)
       fresh ${FS:-ext4}; mount --bind /srv/x/home $H
@@ -518,22 +573,54 @@ if (!process.argv[4]) {
   console.log(error ? `  code ${error.code} errno ${error.errno} syscall ${error.syscall}\n  path ${plain(error.path)}\n  dest ${plain(error.dest)}\n  message ${plain(error.message)}` : "  no error");
   const left = list(way === "copy worker" ? state : to); console.log(`  files left ${left.length}: ${left.join(" ")}`);
 }
-=== FILE first.mjs
-// the first copy of a plugin file as main makes it, and without its chmod: how often the two times are equal afterwards,
-// so that main's new check (#234000) sets the times once more. SETATTR per file = chmod + times.
-import fs from "node:fs"; import path from "node:path";
-const base = process.argv[2]; fs.mkdirSync(base, { recursive: true }); const N = 1000, bytes = Buffer.alloc(3000, 7);
-const nfs = () => { const m = /^\s*SETATTR: (\d+)/m.exec(fs.readFileSync("/proc/self/mountstats", "utf8")); return m ? Number(m[1]) : 0; };
-for (const round of [1, 2]) for (const build of ["main", "without chmod"]) {
-  const d = path.join(base, `${build.replace(" ", "-")}-${round}`); fs.mkdirSync(d); let equal = 0; const before = nfs(), t = performance.now();
-  for (let i = 0; i < N; i++) {
-    const fd = fs.openSync(path.join(d, `f${i}`), "wx+", 0o600); fs.fstatSync(fd, { bigint: true }); fs.writeSync(fd, bytes);
-    if (build === "main") fs.fchmodSync(fd, 0o600);
-    const s = fs.fstatSync(fd, { bigint: true });
-    if (s.mtimeNs === s.ctimeNs) { equal++; fs.futimesSync(fd, s.atime, (Number(s.mtimeMs) - 1) / 1000); fs.fstatSync(fd, { bigint: true }); }
-    fs.closeSync(fd);
-  }
-  console.log(`${build}, round ${round}: ${N} files, times equal ${equal}, SETATTR ${nfs() - before}, ${Math.round(performance.now() - t)} ms`);
+=== FILE full.mjs
+// full.mjs <dist> : a really full /dev/shm; run it with LD_PRELOAD=keep-unfinished.so, and in both builds no file in the folder can be deleted
+import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
+const dist = process.argv[2], S = "/dev/shm/t946", src = "/home/claw/trial/src";
+const chunk = fs.readdirSync(dist, { recursive: true }).find((f) => /plugin-recovery-source-copy-[^/]*\.m?js$/.test(f));
+const copy = Object.values(await import(pathToFileURL(path.join(dist, chunk)))).find((v) => v?.name === "copyPluginRecoveryFiles");
+fs.rmSync(S, { recursive: true, force: true }); fs.rmSync(src, { recursive: true, force: true }); fs.mkdirSync(S + "/copy", { recursive: true }); fs.mkdirSync(src);
+for (let i = 0; i < 9; i++) fs.writeFileSync(`${src}/0${i}.js`, Buffer.alloc(20000, 65), { mode: i === 4 ? 0o400 : 0o600 }); fs.chmodSync(`${src}/04.js`, Number(process.argv[3]) ? 0o400 : 0o600);
+const s = fs.statfsSync(S); fs.writeFileSync(S + "/fill", Buffer.alloc(s.bavail * s.bsize - 88_000));
+const read = fs.readFileSync;
+fs.readFileSync = (f, ...o) => String(f) === "/proc/self/mountinfo" ? read(f, "utf8").replace(/ - \S+ \S+ \S+/g, " - nfs4 x rw,vers=4.1") : read(f, ...o);
+const steps = copy({ rootDir: src, boundaryRoot: src, measureBytes: false }, S + "/copy", true);
+try { for (let x = steps.next(); !x.done; x = steps.next()) fs.cpSync(...x.value); console.log("no error"); } catch (e) { console.log(e.code, "|", e.message); }
+console.log("left", fs.readdirSync(S + "/copy").map((f) => `${f}:${fs.statSync(`${S}/copy/${f}`).size}`).join(" ")); fs.rmSync(src, { recursive: true });
+=== FILE keep-unfinished.c
+// cc -shared -fPIC -o keep-unfinished.so keep-unfinished.c -ldl
+// LD_PRELOAD for full.mjs: no file in /dev/shm/t946/copy can be deleted, whichever build asks
+#define _GNU_SOURCE
+#include <dlfcn.h>
+#include <errno.h>
+#include <string.h>
+static int kept(const char *p) { return p && !strncmp(p, "/dev/shm/t946/copy/", 19); }
+int unlink(const char *p) { if (kept(p)) { errno = EACCES; return -1; } return ((int (*)(const char *))dlsym(RTLD_NEXT, "unlink"))(p); }
+int remove(const char *p) { if (kept(p)) { errno = EACCES; return -1; } return ((int (*)(const char *))dlsym(RTLD_NEXT, "remove"))(p); }
+int unlinkat(int d, const char *p, int f) { if (kept(p)) { errno = EACCES; return -1; } return ((int (*)(int, const char *, int))dlsym(RTLD_NEXT, "unlinkat"))(d, p, f); }
+=== FILE direct.sh
+#!/bin/bash
+# direct.sh <npm dir>: Doctor once and a first Gateway start of one build on the local disk, every mount shown as NFSv4.1
+set -u; B=/home/claw/base; T=/home/claw/trial; R=$T/$1; mkdir -p $R $B/npm $B/home
+fresh(){ find $B/home -mindepth 1 -delete; cp -a /home/claw/prepared/. $B/home/; }
+find $B/npm -mindepth 1 -delete; cp -a /home/claw/$1/. $B/npm/; fresh
+export HOME=$B/home PATH=$B/npm/bin:$PATH NO_COLOR=1 NODE_OPTIONS="--require $T/direct.cjs"
+sum(){ node -e 'const L=require("fs").readFileSync(process.argv[1],"utf8").split("\n").filter(Boolean).map(JSON.parse);const s=(k)=>L.reduce((a,c)=>a+c[k],0);console.log(process.argv[2],"copies",L.length,"in workers",L.filter(c=>c.worker).length,"| written directly",s("direct"),"| left to Node",s("node"))' $1 "$2"; }
+export DIRECT_OUT=$R/doctor; : > $DIRECT_OUT; openclaw doctor --fix --non-interactive --yes > $R/doctor.txt 2>&1; echo "$1 rc=$?"; sum $R/doctor "Doctor:"
+fresh; export DIRECT_OUT=$R/start; : > $DIRECT_OUT; openclaw gateway --port 18999 --allow-unconfigured > $R/gateway.txt 2>&1 & G=$!
+export DIRECT_OUT=; for i in $(seq 900); do curl -sf -m 2 http://127.0.0.1:18999/readyz > /dev/null && break; sleep 0.2; done; sleep 15; sum $R/start "Gateway, first start:"; kill $G; wait $G; echo "Gateway rc=$?"
+=== FILE direct.cjs
+// direct.cjs: preload; shows every mount as NFSv4.1 and logs for each fs.cpSync plugin copy how many files were written directly and how many were left to Node
+const fs = require("fs"), wt = require("worker_threads"); const out = process.env.DIRECT_OUT;
+if (out) {
+  let wx = 0; const read = fs.readFileSync, open = fs.openSync, cp = fs.cpSync, pcp = fs.promises.cp;
+  fs.readFileSync = (f, ...o) => String(f) === "/proc/self/mountinfo" ? String(read(f, "utf8")).replace(/ - \S+ \S+ \S+/g, " - nfs4 s:/x rw,vers=4.1") : read(f, ...o);
+  fs.openSync = (p, f, ...r) => { if (f === "wx") wx++; return open(p, f, ...r); };
+  const wrap = (kind, run) => function (a, b, o, ...r) { if (!o?.filter || !/plugin/.test(String(b))) return run.call(this, a, b, o, ...r);
+    const c = { kind, worker: !wt.isMainThread, direct: 0, node: 0 }, at = wx;
+    const v = run.call(this, a, b, { ...o, filter: (x, y) => { const k = o.filter(x, y); if (k && fs.lstatSync(x).isFile()) c.node++; return k; } }, ...r);
+    const done = () => { c.direct = wx - at; fs.appendFileSync(out, JSON.stringify(c) + "\n"); }; if (v?.then) return v.then((z) => (done(), z)); done(); return v; };
+  fs.cpSync = wrap("cpSync", cp); fs.promises.cp = wrap("promises.cp", pcp); require("module").syncBuiltinESMExports();
 }
 === FILE summarize.py
 #!/usr/bin/env python3
@@ -588,7 +675,7 @@ for root in roots:
             assert facts["rc"] == "0", folder
             row |= {"last output s": float(facts["last"]), "exit s": float(facts["end"]),
                     "CPU s": float(facts["cpu_user"]) + float(facts["cpu_sys"]), "CPU of the VM s": float(facts["vm_cpu"]),
-                    "peak memory MB": int(facts["maxrss_kb"]) / 1024}
+                    "peak memory MiB": int(facts["maxrss_kb"]) / 1024}
             length = row["exit s"]
         if kind == "space":
             space = pairs((folder.parent / "space").read_text())
@@ -625,6 +712,85 @@ for state, builds in runs.items():
         change = statistics.median(new) / statistics.median(main) - 1 if statistics.median(main) else 0
         lower = sum(b < a for a, b in zip(main, new))
         print(f"  {key:16}{text[0]:>38}{text[1]:>38}{change:>+9.1%}{show(p95(main)):>11}{show(p95(new)):>11}  {lower} of {len(main)}")
+=== FILE first-starts.py
+#!/usr/bin/env python3
+"""first-starts.py <run folder>   the 12 first Gateway starts of main, new and ctl (main installed a second time), by the rule in acceptance-rule.md"""
+import pathlib, re, statistics, sys
+root = pathlib.Path(sys.argv[1]); med = statistics.median
+load = [(int(t), float(one)) for t, one, *_ in (l.split() for l in (root / "load.txt").read_text().splitlines())]
+runs = []
+for f in root.glob("out/gstart-*/cold/summary"):
+    s = dict(re.findall(r"(\w+)=(\S+)", f.read_text())); assert s["ok"] == "yes", f
+    plan = float(re.search(r"state-upgrade\.config-plan ([\d.]+)ms", (f.parent / "out.txt").read_text(errors="replace"))[1]) / 1000
+    at, ready = float(s["start"]), float(s["ready"]); during = [one for t, one in load if at <= t <= at + ready]
+    runs.append((at, f.parent.parent.name.split("-")[1], ready, plan, float(s["vm_cpu"]), [one for t, one in load if t <= at][-1], statistics.mean(during)))
+runs.sort(); assert len(runs) == 12
+print("  no. build   ready s  config-plan s  CPU of the VM s  host load at the start  mean host load")
+for i, r in enumerate(runs, 1): print(f"  {i:>3} {r[1]:<5} {r[2]:>9.2f} {r[3]:>14.2f} {r[4]:>16.1f} {r[5]:>23.2f} {r[6]:>15.2f}")
+slower = False
+for name, k in (("ready", 2), ("config-plan", 3), ("CPU of the VM (not part of the rule)", 4)):
+    m = {b: [r[k] for r in runs if r[1] == b] for b in ("main", "new", "ctl")}; c = {b: med(v) for b, v in m.items()}
+    rounds = [runs[i:i + 3] for i in range(0, 12, 3)]
+    each = [abs(next(r[k] for r in q if r[1] == "main") - next(r[k] for r in q if r[1] == "ctl")) for q in rounds]
+    chance = max(abs(c["main"] - c["ctl"]), med(each)); over = c["new"] - max(c["main"], c["ctl"])
+    print(f"\n  {name}: median main {c['main']:.2f}, ctl {c['ctl']:.2f}, new {c['new']:.2f} s; new minus the higher main {over:+.2f} s; measure of chance {chance:.2f} s ({abs(c['main'] - c['ctl']):.2f} between the medians, {med(each):.2f} in a round)")
+    if k < 4: print("   ", "slower" if over > chance else "not slower"); slower |= over > chance
+print("\n  This change counts as", "slower" if slower else "not slower")
+=== FILE copy-step.mjs
+// copy-step.mjs <npm dir of main> <npm dir of new> <plugin folder> [rounds]   the copy step as a Gateway start calls it (no direct writes), both builds in turn on a local disk
+import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
+const [a, b, src, rounds = "40"] = process.argv.slice(2), out = fs.mkdtempSync(path.join(process.env.TMPDIR ?? "/tmp", "copy-step-"));
+async function load(npm) {
+  const dist = path.join(npm, "lib/node_modules/openclaw/dist"), chunk = fs.readdirSync(dist, { recursive: true }).find((f) => /plugin-recovery-source-copy-[^/]*\.m?js$/.test(f));
+  return Object.values(await import(pathToFileURL(path.join(dist, chunk)))).find((v) => v?.name === "copyPluginRecoveryFiles");
+}
+const builds = { main: await load(a), new: await load(b) }, ms = { main: [], new: [] }, calls = {}; let now;
+for (const k of Object.keys(fs)) if (k.endsWith("Sync") && typeof fs[k] === "function") { const f = fs[k]; fs[k] = function (...x) { if (now) { const c = (calls[now] ??= {}); c[k] = (c[k] ?? 0) + 1; } return f.apply(this, x); }; }
+function once(name, count) {
+  const to = path.join(out, "copy"); fs.mkdirSync(to); now = count ? name : undefined; const t = process.hrtime.bigint(), c = process.cpuUsage();
+  const steps = builds[name]({ rootDir: src, boundaryRoot: src, measureBytes: false }, to, undefined);
+  for (let x = steps.next(); !x.done; x = steps.next()) fs.cpSync(...x.value);
+  now = undefined; const d = Number(process.hrtime.bigint() - t) / 1e6, u = process.cpuUsage(c); fs.rmSync(to, { recursive: true }); return [d, (u.user + u.system) / 1e3];
+}
+once("main"); once("new"); once("main", true); once("new", true);
+for (let i = 0; i < Number(rounds); i++) for (const n of i % 2 ? ["new", "main"] : ["main", "new"]) ms[n].push(once(n));
+const med = (v) => v.toSorted((x, y) => x - y)[v.length >> 1]; const files = fs.readdirSync(src, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).length;
+console.log(`${files} files, ${rounds} copies by each build in turn`);
+for (const n of ["main", "new"]) console.log(`${n}: median ${med(ms[n].map((x) => x[0])).toFixed(1)} ms, CPU ${med(ms[n].map((x) => x[1])).toFixed(1)} ms; fs calls ${JSON.stringify(calls[n])}`);
+console.log("fs calls equal:", JSON.stringify(calls.main) === JSON.stringify(calls.new)); fs.rmSync(out, { recursive: true });
+=== FILE coverage.sh
+#!/bin/bash
+# coverage.sh: one first Gateway start of npm-new on the local disk with every mount shown as NFSv4.1; V8 counts how often each block runs (main thread and workers). No timing.
+set -u; B=/home/claw/base; T=/home/claw/trial; V=$T/coverage; rm -rf $V; mkdir -p $V $B/npm $B/home
+find $B/npm $B/home -mindepth 1 -delete; cp -a /home/claw/npm-new/. $B/npm/; cp -a /home/claw/prepared/. $B/home/
+export HOME=$B/home PATH=$B/npm/bin:$PATH NO_COLOR=1 NODE_OPTIONS="--require $T/direct.cjs" DIRECT_OUT=$T/coverage-copies NODE_V8_COVERAGE=$V; : > $DIRECT_OUT
+openclaw gateway --port 18999 --allow-unconfigured > $T/coverage-gateway.txt 2>&1 & G=$!
+for i in $(seq 1500); do NODE_V8_COVERAGE= NODE_OPTIONS= DIRECT_OUT= curl -sf -m 2 http://127.0.0.1:18999/readyz > /dev/null && break; sleep 0.2; done; sleep 10; kill $G; wait $G; echo "Gateway rc=$?"; wc -l < $DIRECT_OUT; ls $V | wc -l; du -sh $V
+=== FILE changed-lines.cjs
+// changed-lines.cjs <coverage folder> <dist folder>: how often V8 counted each changed place during one Gateway start, over the main thread and all workers
+const fs = require("fs"), path = require("path"); const [cov, dist] = process.argv.slice(2);
+const all = fs.readdirSync(dist, { recursive: true }).filter((f) => /\.m?js$/.test(f)); const text = new Map(), hits = new Map();
+for (const f of all) { const s = fs.readFileSync(path.join(dist, f), "utf8"); if (/pluginRecoveryDirectWrites|Plugin recovery copy failed|copyPluginRecoveryFiles|64\*1024\+1/.test(s)) text.set(f, s); }
+const files = fs.readdirSync(cov); let threads = 0;
+for (const c of files) { let j; try { j = JSON.parse(fs.readFileSync(path.join(cov, c))); } catch { console.log("unreadable", c); continue; } threads++;
+  for (const r of j.result) { const f = [...text.keys()].find((k) => r.url.endsWith("/dist/" + k)); if (f) (hits.get(f) ?? hits.set(f, []).get(f)).push(r); } }
+const count = (r, at) => { let best, n = 0; for (const fn of r.functions) for (const g of fn.ranges) if (g.startOffset <= at && at < g.endOffset && (!best || g.endOffset - g.startOffset <= best)) { best = g.endOffset - g.startOffset; n = g.count; } return n; };
+
+const show = (label, file, find) => { for (const [f, s] of text) { if (!f.includes(file)) continue; const m = new RegExp(find.source, "d").exec(s); if (!m) continue; const at = m.indices[1][0];
+  console.log(String((hits.get(f) ?? []).reduce((a, r) => a + count(r, at), 0)).padStart(7), " ", label, hits.has(f) ? "" : "(file never loaded)"); } };
+console.log(threads, "processes and threads left a record. Times each changed place ran:");
+const W = "plugins/plugin-generation-preparation.worker.js";
+show("doctor-health.ts: Doctor sets the flag", "doctor-health-", /(pluginRecoveryDirectWrites\.run\()/);
+show("plugin-source-capture-context.ts: the flag is created, empty (Gateway)", "plugin-source-capture-context-ByY", /(pluginRecoveryDirectWrites=new)/);
+show("plugin-generation-worker.ts: the empty flag goes into the request to the worker", "plugin-generation-worker-", /directWrites:(pluginRecoveryDirectWrites\.getStore)/);
+show("plugin-generation-preparation.worker.ts: the worker takes the empty flag over", W, /\w+\.run\((\w+\.directWrites),/);
+show("plugin-generation-source-lookup.ts: the empty flag goes to the copy step", W, /measureBytes:[^}]*\},\w+\.directory,(\w+\.getStore\(\))/);
+show("plugin-recovery-source-copy.ts: is the flag set?", W, /,l=(n)&&process\.platform===`linux`/);
+show("plugin-recovery-source-copy.ts:   yes: look for the kind of mount (/proc)", W, /&&(lacksServerCopy)\(t\)\?Buffer/);
+show("plugin-recovery-source-copy.ts:   yes: 64 KiB buffer", W, /lacksServerCopy\(t\)\?(Buffer\.allocUnsafe\(65537\))/);
+show("plugin-recovery-source-copy.ts: for each file or folder: is there a buffer?", W, /(return)!\(l&&a\.isFile\(\)/);
+show("plugin-recovery-source-copy.ts:   yes: test the file and write it directly", W, /return!\(l&&(a\.isFile\(\))/);
+show("plugin-generation-source-lookup.ts: error that names both reasons", W, /(throw) AggregateError\(\[\w+,\w+\],`Plugin recovery copy failed/);
 === FILE count-copies.sh
 #!/bin/bash
 # count-copies.sh   which of the two copy calls Doctor and the Gateway use for the plugin copies, and how many small files each copies.
