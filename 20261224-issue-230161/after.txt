@@ -1,4 +1,4 @@
-OpenClaw build: this change, f9d05864f3f, on main 5980525d833; sections 1, 2 and 5 its version before, 97dba973aa5. The head of the pull request adds one repair to f9d05864f3f, after a failed direct write (proof.md)
+OpenClaw build: this change, f9d05864f3f, on main 5980525d833; sections 1, 2 and the first pair of 5 its version before, 97dba973aa5; sections 7 and 8 the head, 309ee454c36, and 9 the version before it, 415552d25ce; both differ from f9d05864f3f only after a failed write or removal (proof.md)
 Six official plugins 2026.12.21 (acpx, brave, discord, feishu, perplexity, slack), Node 24.24.0, Debian 13, Linux 6.12.122+deb13-amd64, kernel NFS server
 (sync export on ext4) and client in one virtual machine. Runs are serial, after two uncounted runs in each new machine; the build that goes first alternates. Other work ran on the host (load in every row).
 How each part was run, and the acceptance rule: workload.txt.
@@ -55,7 +55,7 @@ gateway, warm: every run; in each pair the build that ran first comes first
      2 new              35.2             3.1           186.6         368,537          75,069             0.0             4.8
      3 new              41.6             3.5           186.6         369,516          74,791             0.0             6.9
 
-  12 first starts in turn; new is f9d05864f3f, ctl is main installed a second time, as a control (rule: the last addition in acceptance-rule.md)
+  12 first starts in turn; new is f9d05864f3f, ctl is main installed a second time, as a control (rule: the addition of 14:53 in acceptance-rule.md)
 
   no. build   ready s  config-plan s  CPU of the VM s  host load at the start  mean host load
     1 ctl       45.46           4.49             47.0                    1.83            2.07
@@ -175,6 +175,22 @@ doctor, warm: every run; in each pair the build that ran first comes first
   pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
      1 new             125.8           131.0            69.8           111.1           1,968           217.1       1,657,823         358,188          42,421             4.4
 
+  Four more pairs of f9d05864f3f beside other work, for the peak memory (rule: the last addition in acceptance-rule.md)
+
+doctor, cold: every run; in each pair the build that ran first comes first
+  pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
+     1 new             219.6           227.2           120.8           206.1           1,886           198.9       1,851,467         364,852          43,548             8.1
+     2 new             162.3           168.5            87.9           146.8           1,914           198.9       1,847,046         365,441          43,548             6.0
+     3 new             190.8           196.6           102.1           176.2           1,728           198.9       1,872,915         365,137          43,548             6.2
+     4 new             170.2           177.0            92.5           156.0           1,945           198.9       1,858,315         365,335          43,548             6.6
+
+doctor, warm: every run; in each pair the build that ran first comes first
+  pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
+     1 new             215.5           225.1           113.6           200.7           1,905           217.1       1,677,384         356,999          42,421             9.4
+     2 new             150.5           156.6            81.1           134.5           1,886           217.1       1,676,387         357,902          42,421             6.2
+     3 new             152.3           158.7            83.0           139.2           2,005           217.1       1,654,868         357,817          42,421             6.4
+     4 new             163.6           169.0            86.9           146.6           1,975           217.1       1,679,127         357,680          42,421             6.8
+
 6. What a small copied file keeps (umask 022, fs.cpSync)
 
   NFSv4.1
@@ -235,14 +251,14 @@ doctor, warm: every run; in each pair the build that ran first comes first
     target folder with a default ACL               mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     target folder with setgid and another group    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
 
-7. When a copy fails: NFSv4.1 on a disk of 1.4 GB, 40 files of 20,000 bytes, the copy run through fs.cpSync, fs.promises.cp and the copy worker (failures.mjs). The output is identical to that of main in before.txt. A file is shown as name:size:mode
+7. When a copy fails: NFSv4.1 on a disk of 1.4 GB, 40 files of 20,000 bytes, the copy run through fs.cpSync, fs.promises.cp and the copy worker (failures.mjs). The output is identical to that of main in before.txt, except for the first case. A file is shown as name:size:mode
 
   disk full | fs.cpSync
     295 KB free for the small files
-    code ENOSPC errno -28 syscall copyfile
-    path /tmp/failures-source/25.js
-    dest /home/claw/base/home/copy/25.js
-    message ENOSPC: no space left on device, copyfile '/tmp/failures-source/25.js' -> '/home/claw/base/home/copy/25.js'
+    code ENOSPC errno undefined syscall undefined
+    path undefined
+    dest undefined
+    message ENOSPC: no space left on device, close, copy '/tmp/failures-source/25.js' -> '/home/claw/base/home/copy/25.js'
     files left 14: 26.js to 39.js (14 files, 20000:600)
   disk full | fs.promises.cp
     295 KB free for the small files
@@ -320,12 +336,66 @@ doctor, warm: every run; in each pair the build that ran first comes first
     no error
     files left 0:
 
-8. A copy that fails and whose unfinished file cannot be deleted: 9 files of 20,000 bytes onto a tmpfs with 88,000 bytes left, shown to the copy step as NFSv4.1; in both builds no file in the folder can be deleted (full.mjs with keep-unfinished.c)
+8. When a copy fails: 3 files of 20,000 bytes onto a tmpfs shown to the copy step as NFSv4.1, in "full disk" with 50,000 bytes left (failed-copies.mjs, refuse.c). The full disk is real; refused calls, a source that vanishes and the single EIO are simulated
 
-ENOSPC | ENOSPC: no space left on device, copyfile '/home/claw/trial/src/02.js' -> '/dev/shm/t946/copy/02.js'
-left 02.js:4096 04.js:20000 05.js:20000 06.js:20000 08.js:20000
+  full disk
+    ENOSPC | ENOSPC: no space left on device, write, copy 'SRC/01.js' -> 'DST/01.js'
+    left 00.js:20000 02.js:20000
+  full disk, no deletion
+    ENOSPC | ENOSPC: no space left on device, write, copy 'SRC/01.js' -> 'DST/01.js'
+    left 00.js:20000 01.js:8192 02.js:20000
+  full disk, closing the file fails too (EIO)
+    ENOSPC | ENOSPC: no space left on device, write, copy 'SRC/01.js' -> 'DST/01.js'
+    left 00.js:20000 02.js:20000
+  full disk, read-only source
+    ENOSPC | ENOSPC: no space left on device, write, copy 'SRC/01.js' -> 'DST/01.js'
+    left 00.js:20000 02.js:20000
+  full disk, read-only source, no mode change
+    ENOSPC | ENOSPC: no space left on device, write, copy 'SRC/01.js' -> 'DST/01.js'
+    left 00.js:20000 02.js:20000
+  full disk, source gone after the first failure
+    ENOSPC | ENOSPC: no space left on device, write, copy 'SRC/01.js' -> 'DST/01.js'
+    left 00.js:20000 02.js:20000
+  source gone before the copy
+    ENOENT | ENOENT: no such file or directory, lstat 'SRC/02.js'
+    left nothing
+  source gone once the target exists
+    copied
+    left 00.js:20000 01.js:20000 02.js:20000
+  mode to correct, refused
+    EPERM | EPERM: operation not permitted, fchmod, copy 'SRC/02.js' -> 'DST/02.js'
+    left nothing
+  first write fails once (EIO), then works
+    EIO | EIO: i/o error, write, copy 'SRC/02.js' -> 'DST/02.js'
+    left nothing
 
-9. Which copy call Doctor and the Gateway use, and how many files each copies (small: up to 64 KiB, no special mode bits). Counted with main on a local disk, without NFS (count-copies.sh)
+9. What `openclaw doctor --fix` shows when the n-th plugin copy of the run hits a full disk and its folder cannot be removed either; both failures are injected, HOME on a local disk (message.sh, fault.cjs)
+
+  copy 1 fails: exit 0, 1 removal refused
+  - Pre-repair recovery copy was unavailable: Plugin recovery copy failed: Error: ENOSPC: no space left on device, copyfile 'captures/DdZDFb/index.js' -> 'captures/li5sPA/index.js'; cleanup failed: Error: EACCES: permission denied, rm 'captures/li5sPA'.
+  copy 5 fails: exit 1, 1 removal refused
+  Plugin recovery copy failed: Error: ENOSPC: no space left on device, copyfile 'captures/ntILPV/index.js' -> 'captures/NK2qts/index.js'; cleanup failed: Error: EACCES: permission denied, rm 'captures/NK2qts'
+  copy 19 fails: exit 1, 1 removal refused
+  [plugins] perplexity failed during load from /home/claw/base/home/.openclaw/npm/projects/openclaw-perplexity-plugin-9e59921123/node_modules/@openclaw/perplexity-plugin/dist/index.js: ENOSPC: no space left on device; free space on the filesystem used by the plugin load and rerun Doctor (AggregateError: Plugin recovery copy failed: Error: ENOSPC: no space left on device, copyfile 'captures/uMezOW/index.js' -> 'captures/RBHe2F/index.js'; cleanup failed: Error: EACCES: permission denied, rm 'captures/RBHe2F')
+  - Plugin perplexity: plugin failed during load: ENOSPC: no space left on device; free space on the filesystem used by the plugin load and rerun Doctor (AggregateError: Plugin recovery copy failed: Error: ENOSPC: no space left on device, copyfile 'captures/uMezOW/index.js' -> 'captures/RBHe2F/index.js'; cleanup failed: Error: EACCES: permission denied, rm 'captures/RBHe2F') [ENOSPC] (/home/claw/base/home/.openclaw/npm/projects/openclaw-perplexity-plugin-9e59921123/node_modules/@openclaw/perplexity-plugin/dist/index.js)
+  copy 21 fails: exit 1, 1 removal refused
+  │  Error: ENOSPC: no space left on device, copyfile │
+  │  cleanup failed: Error: EACCES: permission denied, rm │
+  Failing check plugin-doctor-post-session-state (step-refused): Permission denied; Plugin session repair did not settle: Plugin recovery copy failed: Error: ENOSPC: no space left on device, copyfile [redacted-path]
+  Failing check plugin-doctor-post-session-state (step-refused): Permission denied; Plugin session repair did not settle: Plugin recovery copy failed: Error: ENOSPC: no space left on device, copyfile [redacted-path]
+  copy 25 fails: exit 0, 1 removal refused
+  - Doctor could not complete Write config: Plugin recovery copy failed: Error: ENOSPC: no space left on device, copyfile 'captures/8dkeEj/index.js' -> '/home/cl...
+  copy 28 fails: exit 1, 1 removal refused
+  [plugins] perplexity failed during load from /home/claw/base/home/.openclaw/npm/projects/openclaw-perplexity-plugin-9e59921123/node_modules/@openclaw/perplexity-plugin/dist/index.js: ENOSPC: no space left on device; free space on the filesystem used by the plugin load and rerun Doctor (AggregateError: Plugin recovery copy failed: Error: ENOSPC: no space left on device, copyfile 'captures/H1q5Cl/index.js' -> 'captures/K13WTI/index.js'; cleanup failed: Error: EACCES: permission denied, rm 'captures/K13WTI')
+  - Plugin perplexity: plugin failed during load: ENOSPC: no space left on device; free space on the filesystem used by the plugin load and rerun Doctor (AggregateError: Plugin recovery copy failed: Error: ENOSPC: no space left on device, copyfile 'captures/H1q5Cl/index.js' -> 'captures/K13WTI/index.js'; cleanup failed: Error: EACCES: permission denied, rm 'captures/K13WTI') [ENOSPC] (/home/claw/base/home/.openclaw/npm/projects/openclaw-perplexity-plugin-9e59921123/node_modules/@openclaw/perplexity-plugin/dist/index.js)
+  copy 9 fails: exit 1, 1 removal refused
+  Plugin recovery copy failed: Error: ENOSPC: no space left on device, copyfile 'captures/1VeVTZ/index.js' -> 'captures/9rpCWX/index.js'; cleanup failed: Error: EACCES: permission denied, rm 'captures/9rpCWX'
+  copy 13 fails: exit 1, 1 removal refused
+  Plugin recovery copy failed: Error: ENOSPC: no space left on device, copyfile 'captures/SxyCMt/index.js' -> 'captures/7kBvH6/index.js'; cleanup failed: Error: EACCES: permission denied, rm 'captures/7kBvH6'
+  copy 17 fails: exit 1, 1 removal refused
+  Plugin recovery copy failed: Error: ENOSPC: no space left on device, copyfile 'captures/xDtrq6/index.js' -> 'captures/pZ4aic/index.js'; cleanup failed: Error: EACCES: permission denied, rm 'captures/pZ4aic'
+
+10. Which copy call Doctor and the Gateway use, and how many files each copies (small: up to 64 KiB, no special mode bits). Counted with main on a local disk, without NFS (count-copies.sh)
 
   Doctor, run 1
     cpSync, into /tmp: 4 copies, 13451 files, 13253 of them small
@@ -342,14 +412,14 @@ left 02.js:4096 04.js:20000 05.js:20000 06.js:20000 08.js:20000
   Gateway stop
     no copies
 
-10. How many files f9d05864f3f writes directly: Doctor once and a first Gateway start on a local disk, with every mount shown as NFSv4.1 (direct.sh)
+11. How many files f9d05864f3f writes directly: Doctor once and a first Gateway start on a local disk, with every mount shown as NFSv4.1 (direct.sh)
 
 Doctor's exit code: 0
 Doctor: copies 28 in workers 28 | written directly 59405 | left to Node 920
 Gateway, first start: copies 4 in workers 4 | written directly 0 | left to Node 1459
 Gateway's exit code: 0
 
-11. Smaller change that was tried on the earlier main 0029e943e3a: first Doctor run on NFSv4.1 and 4.2, one run each (main on NFSv4.1 two). All three builds other than main also left out the chmod of the first copy, which this change keeps
+12. Smaller change that was tried on the earlier main 0029e943e3a: first Doctor run on NFSv4.1 and 4.2, one run each (main on NFSv4.1 two). All three builds other than main also left out the chmod of the first copy, which this change keeps
 
   NFS  build                                                 requests  SETATTR    COPY  written MB
   4.1  main                                                 1,839,812  326,649       0         758
@@ -366,9 +436,9 @@ Gateway's exit code: 0
     setgid: main 2750, copyFileSync 750
     setuid: main 4755, copyFileSync 755
 
-12. Upgrade from the published 2026.12.22, the latest stable release
+13. Upgrade from the published 2026.12.22, the latest stable release
 
-All runs with the package of the head f9d05864f3f, started 2026-12-28T03:57:28Z, when 2026.12.22 was the latest stable release on npm.
+All runs with the package of f9d05864f3f, started 2026-12-28T03:57:28Z, when 2026.12.22 was the latest stable release on npm.
 
 a. The repository's lane published-upgrade-survivor, without a version override
 
@@ -440,7 +510,7 @@ c. The same without the override. 2026.12.21 is older than the installed plugins
   after Doctor run 2: OpenClaw 2026.12.21 (f9d0586)
   last Gateway start: ready after 7 s, running 2026.12.21
 
-13. Both builds side by side. p95 is the nearest rank: here always the slowest run
+14. Both builds side by side. p95 is the nearest rank: here always the slowest run
 
   Disk that waits for flushes, all three pairs of 97dba973aa5
   cold, cold
@@ -588,3 +658,29 @@ c. The same without the override. 2026.12.21 is older than the installed plugins
   SETATTR                   358,114 (358,114 to 358,114)          358,188 (358,188 to 358,188)    +0.0%    358,114    358,188  0 of 1
   COPY                         42,421 (42,421 to 42,421)             42,421 (42,421 to 42,421)    +0.0%     42,421     42,421  0 of 1
   host load                             4.4 (4.4 to 4.4)                      4.4 (4.4 to 4.4)    +0.7%        4.4        4.4  0 of 1
+
+  NFSv4.2, the four more pairs of f9d05864f3f
+  doctor, cold
+                                     main median (range)                    new median (range)   median   p95 main    p95 new  pairs where new is lower
+  last output s                   187.5 (167.5 to 206.3)                180.5 (162.3 to 219.6)    -3.7%      206.3      219.6  2 of 4
+  exit s                          193.9 (173.4 to 214.1)                186.8 (168.5 to 227.2)    -3.6%      214.1      227.2  2 of 4
+  CPU s                            102.2 (87.8 to 110.2)                  97.3 (87.9 to 120.8)    -4.8%      110.2      120.8  1 of 4
+  CPU of the VM s                 174.5 (147.5 to 191.3)                166.1 (146.8 to 206.1)    -4.8%      191.3      206.1  2 of 4
+  peak memory MiB                 1,890 (1,774 to 1,942)                1,900 (1,728 to 1,945)    +0.5%      1,942      1,945  2 of 4
+  written MB                      198.9 (198.9 to 198.9)                198.9 (198.9 to 198.9)    -0.0%      198.9      198.9  3 of 4
+  NFS requests        1,853,170 (1,845,179 to 1,867,178)    1,854,891 (1,847,046 to 1,872,915)    +0.1%  1,867,178  1,872,915  0 of 4
+  SETATTR                   365,156 (364,851 to 365,350)          365,236 (364,852 to 365,441)    +0.0%    365,350    365,441  1 of 4
+  COPY                         43,548 (43,548 to 43,548)             43,548 (43,548 to 43,548)    +0.0%     43,548     43,548  0 of 4
+  host load                             6.9 (6.6 to 8.2)                      6.4 (6.0 to 8.1)    -7.5%        8.2        8.1  4 of 4
+  doctor, warm
+                                     main median (range)                    new median (range)   median   p95 main    p95 new  pairs where new is lower
+  last output s                   165.7 (139.7 to 223.0)                158.0 (150.5 to 215.5)    -4.6%      223.0      215.5  2 of 4
+  exit s                          172.4 (145.6 to 230.0)                163.9 (156.6 to 225.1)    -4.9%      230.0      225.1  2 of 4
+  CPU s                             90.3 (75.2 to 113.8)                  85.0 (81.1 to 113.6)    -5.9%      113.8      113.6  2 of 4
+  CPU of the VM s                 153.3 (125.3 to 196.7)                142.9 (134.5 to 200.7)    -6.8%      196.7      200.7  1 of 4
+  peak memory MiB                 1,962 (1,900 to 2,007)                1,940 (1,886 to 2,005)    -1.1%      2,007      2,005  2 of 4
+  written MB                      217.1 (217.1 to 217.1)                217.1 (217.1 to 217.1)    -0.0%      217.1      217.1  2 of 4
+  NFS requests        1,680,254 (1,671,287 to 1,693,450)    1,676,886 (1,654,868 to 1,679,127)    -0.2%  1,693,450  1,679,127  3 of 4
+  SETATTR                   357,634 (356,555 to 358,009)          357,748 (356,999 to 357,902)    +0.0%    358,009    357,902  2 of 4
+  COPY                         42,421 (42,421 to 42,421)             42,421 (42,421 to 42,421)    +0.0%     42,421     42,421  0 of 4
+  host load                            7.0 (5.9 to 12.0)                      6.6 (6.2 to 9.4)    -5.9%       12.0        9.4  3 of 4
