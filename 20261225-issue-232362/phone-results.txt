@@ -1,0 +1,165 @@
+Android read marks on a phone: results, times and limits
+
+Tested at e22e184768c20159e38e2dda3157a766ec5f0e8a (base: main at 27b12ecfb1544e95ecf68a5ead9a3929c8936354)
+The pull request is one commit further, at 7498eba23398fd0b718ca189cf1b6cf9cbd15432. That commit changes one condition:
+a second tap on New chat holds a chat back only while the running creation is still leaving it. Of the situations
+below, only (3b) reaches that condition, and it is true there. The commit was checked with unit tests, not on the phone.
+
+Phone:    Redmi Note 11, Android 13, debug builds of the app, not changed for the test
+Before:   the base                     apk sha256 a94f7a6071f792bd04c1c33c5b01af11350f3ecff4d8bc78939ca53a3cf4aacd
+After:    this change, e22e184768c     apk sha256 ed73103359baa97704d862452ea346c2ad4c0c9ecd66ab0e1d3ec437e37611a5
+After':   this change, one commit      apk sha256 0db82567a7728ea89b30a984a996b9dc1da4b6bf5a949363a9d8e2734d587607
+          earlier (1bde4228950)
+          e22e184768c adds two things to it: the rule for Gateways older than 2026.8.1, and the second tap on
+          New chat (3b). The phone was connected to a current Gateway, where nothing else is different.
+Gateway:  isolated, built from this branch, which changes only the Android app; reached through a relay that logs
+          the requests and can hold one back. The answers came from a scripted stand-in for the Claude CLI.
+          Taps were automated, with the same script for all builds.
+
+"app marks A as read" is a sessions.patch request with unread=false. "Gateway: unread / read" was read with
+sessions.list. Times are UTC, 2026-12-26 to 2026-12-28.
+
+
+RESULTS
+
+                                                                   expected        Before        After and After'
+(1)  The answer comes while the phone is on the home screen         new             read  3 of 3  new   4 of 4
+     Then the app is opened again                                   read            read          read  4 of 4
+(2)  The answer comes on the screen, in a chat made with New chat   read            new   3 of 3  read  4 of 4
+(3)  The start chat has an unseen answer; New chat is tapped on     start chat      new   1 of 1  new   2 of 2
+     Overview, its creation is held back 1.5 seconds                stays new
+(3b) The same; New chat is tapped, then again during the creation,  start chat      not tried     new   1 of 1
+     which is held back 14 seconds                                  stays new
+(4)  Two chats have an unseen answer, the start chat is selected;   only the        right 1 of 1  right 2 of 2
+     tap on the notification of the other one                       other is read
+(5)  The same, with a chat from the list selected                   only the        both read     right 2 of 2
+                                                                    other is read         1 of 1
+(6)  The answer comes while another app is on top                   new             read  1 of 1  new   2 of 2
+(7)  The answer comes while the screen is off                       new             read  1 of 1  new   2 of 2
+(8)  The answer comes behind the system share sheet, which leaves   read, and       read  1 of 1  read  2 of 2
+     the chat in sight; then Home                                   stays read
+
+
+TIMES
+
+(1) The answer comes while the phone is on the home screen. Then the app is opened again.
+
+    Before   try 1   answer 07:27:18.482   app marks it as read 07:27:18.936   the app is still closed   <- wrong
+             try 2   answer 07:30:39.463   app marks it as read 07:30:39.802   the app is still closed   <- wrong
+             try 3   answer 07:33:58.507   app marks it as read 07:33:59.120   the app is still closed   <- wrong
+    After    try 1   answer 00:05:43.945   Gateway: unread at 00:05:53   app marks it as read 00:06:02.316, open again
+    After'   try 1   answer 16:03:40.048   Gateway: unread at 16:03:49   app marks it as read 16:03:58.497, open again
+             try 2   answer 16:19:06.392   Gateway: unread at 16:19:16   app marks it as read 16:19:24.398, open again
+             try 3   answer 16:22:27.061   Gateway: unread at 16:22:36   app marks it as read 16:22:44.413, open again
+
+
+(2) A chat made with New chat; the answer comes on the screen.
+
+    Before   try 1   answer 07:28:57.548   no request   Gateway: unread at 07:29:11   <- wrong
+             try 2   answer 07:32:18.894   no request   Gateway: unread at 07:32:31   <- wrong
+             try 3   answer 07:35:36.688   no request   Gateway: unread at 07:35:50   <- wrong
+    After    try 1   answer 00:07:24.296   app marks it as read 00:07:24.437
+    After'   try 1   answer 16:05:20.426   app marks it as read 16:05:20.904
+             try 2   answer 16:20:46.615   app marks it as read 16:20:46.962
+             try 3   answer 16:27:08.892   app marks it as read 16:27:09.114
+
+
+(3) The start chat has an answer that nobody has seen; the app shows Overview. New chat is tapped, and the relay
+    holds the creation back for 1.5 seconds. The app shows the start chat during that time.
+
+    Before   try 1   answer 07:25:09.459   creation 07:25:22.796 to 07:25:24.299   no request   Gateway: unread at 07:25:38
+    After    try 1   answer 00:23:23.195   creation 00:23:36.766 to 00:23:38.271   no request   Gateway: unread at 00:23:50
+    After'   try 1   answer 16:01:40.508   creation 16:01:53.204 to 16:01:54.708   no request   Gateway: unread at 16:02:08
+
+
+(3b) New chat is tapped on Overview, and the relay holds the creation back for 14 seconds. During that time the app
+    goes back to Overview, the answer to the start chat comes, and New chat is tapped again. The app shows the start
+    chat with its new answer for about 4 seconds, then the new chat.
+
+    After    try 1   creation 00:02:28.821 to 00:02:42.826, the only one   answer 00:02:33.317   no request
+                     Gateway: unread at 00:02:49
+
+
+(4) The start chat A is selected, the phone is on the home screen. A and another chat B get an answer that nobody
+    has seen. Tap on the notification of B.
+
+    Before   try 1   answer in B 07:19:19.968, in A 07:19:54.423   app marks B 07:20:20.096
+                     Gateway at 07:20:31: A is unread, B is read
+    After    try 1   answer in B 00:26:18.815, in A 00:26:51.719   app marks B 00:27:17.945, once
+                     Gateway at 00:27:29: A is unread, B is read
+    After'   try 1   answer in B 15:54:31.325, in A 15:55:02.458   app marks B 15:55:27.119, once
+                     Gateway at 15:55:38: A is unread, B is read
+
+
+(5) The same with a chat A that was opened from the list.
+
+    Before   try 1   answer in B 07:22:32.902, in A 07:23:05.968   app marks A 07:23:06.251, on the home screen   <- wrong
+                     app marks B 07:23:29.760
+                     Gateway at 07:23:41: A is read, B is read
+    After    try 1   answer in B 00:29:32.436, in A 00:30:05.310   app marks B 00:30:29.754, once
+                     Gateway at 00:30:40: A is unread, B is read
+    After'   try 1   answer in B 15:57:39.741, in A 15:58:12.504   app marks B 15:58:36.862, once
+                     Gateway at 15:58:47: A is unread, B is read
+
+
+(6) The answer comes while another app (the system settings) is on top. Then the app is opened again.
+
+    Before   try 1   answer 12:30:12.006   app marks it as read 12:30:12.385   the other app is still on top   <- wrong
+    After    try 1   answer 00:09:07.624   Gateway: unread at 00:09:17   app marks it as read 00:09:25.620, open again
+    After'   try 1   answer 16:10:01.396   Gateway: unread at 16:10:11   app marks it as read 16:10:19.747, open again
+
+
+(7) The answer comes while the screen is off. Then the screen is switched on.
+
+    Before   try 1   answer 12:32:02.992   app marks it as read 12:32:03.775   the screen is still off   <- wrong
+    After    try 1   answer 00:13:55.936   Gateway: unread at 00:14:05   app marks it as read 00:14:14.005, screen on
+    After'   try 1   answer 16:11:50.975   Gateway: unread at 16:12:00   app marks it as read 16:12:08.048, screen on
+
+
+(8) The answer comes behind the system share sheet, which leaves the chat in sight. Then Home. Android reports the app
+    as state=PAUSED, stopped=false. A permission question puts the app in the same state; it could not be shown,
+    because every permission the chat can ask for was already granted on this phone.
+
+    Before   try 1   answer 12:28:15.881   app marks it as read 12:28:16.039   Gateway after Home, 12:28:32: read
+    After    try 1   answer 00:16:15.686   app marks it as read 00:16:16.236   Gateway after Home, 00:16:31: read
+    After'   try 1   answer 16:14:10.458   app marks it as read 16:14:10.759   Gateway after Home, 16:14:26: read
+
+
+Not counted, because the script did not reach its situation:
+(3) with After' was stopped by hand at the first step, to free the phone, and repeated.
+(3b) was tried once with a second tap that came after the creation had ended. The start chat stayed new there too.
+(4) and (5) with After stopped before anything was asked, because the chat to tap had moved below the visible part of
+the list. The list was cleared of test chats and both were repeated.
+
+
+LIMITS
+
+Different from main:
+
+- An answer that reaches the previous chat while New chat (tapped on another page, or in the sidebar of a phone) or a
+  notification opens another one stays new, although the previous chat is on the screen for that moment. Main marks it
+  as read if that chat had been opened from the list.
+
+The same as on main, with the line there:
+
+- With a Gateway older than 2026.8.1 the reported problem stays. Such a Gateway does not say whether a mark was set by
+  hand, so the app keeps to the old rule there: it marks only chats that were opened from the list or a notification.
+  https://github.com/openclaw/openclaw/blob/27b12ecfb1544e95ecf68a5ead9a3929c8936354/apps/android/app/src/main/java/ai/openclaw/app/chat/ChatController.kt#L9251
+- While the sidebar is pulled only part of the way over the chat, and while the list of Gateways lies over part of it on
+  a wide screen, an answer counts as read.
+  https://github.com/openclaw/openclaw/blob/27b12ecfb1544e95ecf68a5ead9a3929c8936354/apps/android/app/src/main/java/ai/openclaw/app/chat/ChatController.kt#L9266
+- A mark set on another device just while the app marks the chat as read is not cleared by a tap on that chat, until
+  another chat was opened in between.
+  https://github.com/openclaw/openclaw/blob/27b12ecfb1544e95ecf68a5ead9a3929c8936354/apps/android/app/src/main/java/ai/openclaw/app/chat/ChatController.kt#L9266
+- A chat opened from the app's saved copy keeps a mark that was set before, until it is opened once more.
+  https://github.com/openclaw/openclaw/blob/27b12ecfb1544e95ecf68a5ead9a3929c8936354/apps/android/app/src/main/java/ai/openclaw/app/chat/ChatController.kt#L9252-L9265
+- If you ask in a new chat and leave it before it has finished loading, the answer stays new until you come back.
+  https://github.com/openclaw/openclaw/blob/27b12ecfb1544e95ecf68a5ead9a3929c8936354/apps/android/app/src/main/java/ai/openclaw/app/chat/ChatController.kt#L9251
+- If you switch to another agent and the list of its chats arrives late, the agent's main chat is on the screen for a
+  moment and is marked as read, although the app then opens the chat you had used last.
+  https://github.com/openclaw/openclaw/blob/27b12ecfb1544e95ecf68a5ead9a3929c8936354/apps/android/app/src/main/java/ai/openclaw/app/NodeRuntime.kt#L5950-L5979
+
+Checked in unit tests only, not on the phone: older Gateways, the sidebar, the search screen, the two dialogs, a creation
+that the Gateway refuses, coming back without a connection, and another chat picked between two taps on New chat.
+
+Not tried: a paired watch, a tablet, split screen, and a notification of a chat on another Gateway.
