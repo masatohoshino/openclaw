@@ -6,7 +6,7 @@ How each part was run, and the acceptance rule: workload.txt.
 1. First Doctor run with HOME on NFSv4.1, disk that waits for flushes: `openclaw doctor --fix --non-interactive --yes`. Pairs 1 and 2 ran beside other work on the host, pair 3 in the quiet window
 
 cold, cold: every run; in each pair the build that ran first comes first
-  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
+  pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
      1 main            2,424           2,673           175.0           366.4           1,738           758.2       1,923,680         333,581             0.0             6.3
      2 main            1,960           2,129           147.1           304.5           1,821           757.9       1,935,813         342,877             0.0             4.4
      3 main            1,609           1,718           148.7           303.6           1,773           757.7       1,897,498         348,227             0.0             1.8
@@ -14,45 +14,168 @@ cold, cold: every run; in each pair the build that ran first comes first
 2. First (cold) and second (warm) Doctor run with HOME on NFSv4.1, disk that ignores flushes. Pair 1 ran beside other work, pairs 3 and 4 in the quiet window
 
 doctor, cold: every run; in each pair the build that ran first comes first
-  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
+  pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
      1 main            163.3           169.1            90.5           148.4           1,930           757.2       1,879,406         365,463             0.0             6.2
      3 main            137.2           142.3            75.7           121.9           1,881           757.2       1,836,982         365,747             0.0             4.4
      4 main            137.9           143.2            77.2           123.7           1,855           757.2       1,843,041         365,824             0.0             3.9
 
 doctor, warm: every run; in each pair the build that ran first comes first
-  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
+  pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
      1 main            150.2           156.4            82.4           138.7           1,993           764.7       1,686,842         357,821             0.0             6.4
      3 main            126.7           132.0            70.5           112.3           1,954           764.7       1,682,294         358,230             0.0             4.8
      4 main            127.1           132.5            69.8           112.6           2,045           764.7       1,692,872         358,170             0.0             4.6
 
-3. Gateway start with HOME on NFSv4.1 until /readyz answers, and a stop: first start (cold), second (warm), third with a stop 20 s later (idle). Both pairs ran in the quiet window. Only the first start copies plugin files (section 7)
+3. The same, one more pair for f9d05864f3f of this change
+
+doctor, cold: every run; in each pair the build that ran first comes first
+  pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
+     1 main            138.9           144.3            78.2           125.5           1,870           757.2       1,856,685         365,747             0.0             3.9
+
+doctor, warm: every run; in each pair the build that ran first comes first
+  pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
+     1 main            129.1           134.4            71.2           114.5           2,041           764.7       1,681,597         358,137             0.0             5.1
+
+4. Gateway start with HOME on NFSv4.1 until /readyz answers, and a stop: first start (cold), second (warm), third with a stop 20 s later (idle). Three pairs beside other work, then 12 first starts in one virtual machine
 
 gateway, cold: every run; in each pair the build that ran first comes first
   pair build         ready s          stop s      written MB    NFS requests         SETATTR            COPY       host load
-     3 main             43.3             3.0           213.1         508,542          86,413             0.0             2.1
-     4 main             43.0             3.2           213.1         508,928          86,419             0.0             3.0
+     1 main             49.9             3.3           213.2         516,018          86,224             0.0             7.1
+     2 main             51.4             3.4           213.2         515,224          86,185             0.0             4.9
+     3 main             48.0             3.5           213.2         502,404          86,283             0.0             2.0
 
 gateway, idle: every run; in each pair the build that ran first comes first
   pair build         ready s          stop s      written MB    NFS requests         SETATTR            COPY       host load
-     3 main             32.2             3.0           186.6         363,507          75,109             0.0             3.7
-     4 main             32.3             3.1           186.6         363,297          75,143             0.0             4.1
+     1 main             35.6             4.1           186.6         363,603          75,056             0.0             7.3
+     2 main             41.8             3.6           186.6         368,009          74,897             0.0             6.5
+     3 main             58.7             3.2           186.6         365,147          74,360             0.0             8.1
 
 gateway, warm: every run; in each pair the build that ran first comes first
   pair build         ready s          stop s      written MB    NFS requests         SETATTR            COPY       host load
-     3 main             32.2             2.8           186.6         363,566          75,155             0.0             3.1
-     4 main             32.5             2.7           186.6         363,950          75,105             0.0             3.9
+     1 main             49.0             3.9           186.6         371,388          74,628             0.0             6.7
+     2 main             37.7             2.9           186.6         368,220          74,991             0.0             6.3
+     3 main             53.5             4.3           186.6         372,956          74,576             0.0             5.8
 
-4. Doctor with HOME on NFSv4.2, whose server copies files itself (COPY)
+  12 first starts in turn; new is f9d05864f3f, ctl is main installed a second time, as a control (rule: the last addition in acceptance-rule.md)
+
+  no. build   ready s  config-plan s  CPU of the VM s  host load at the start  mean host load
+    1 ctl       45.46           4.49             47.0                    1.83            2.07
+    2 main      44.67           3.81             46.4                    2.98            3.22
+    3 new       45.15           3.87             47.3                    3.10            3.22
+    4 main      44.53           3.90             46.6                    3.26            3.31
+    5 new       44.73           3.90             46.3                    3.08            3.33
+    6 ctl       44.47           3.78             46.4                    3.77            3.72
+    7 new       44.17           3.76             46.3                    3.74            3.58
+    8 ctl       44.40           3.85             46.0                    3.40            3.60
+    9 main      44.43           3.81             46.2                    3.65            3.61
+   10 ctl       44.39           3.80             45.7                    3.50            3.60
+   11 new       45.18           3.83             47.2                    4.48            4.00
+   12 main      44.39           3.81             45.9                    3.11            3.27
+
+  ready: median main 44.48, ctl 44.44, new 44.94 s; new minus the higher main +0.46 s; measure of chance 0.05 s (0.05 between the medians, 0.05 in a round)
+    slower
+
+  config-plan: median main 3.81, ctl 3.82, new 3.85 s; new minus the higher main +0.03 s; measure of chance 0.08 s (0.01 between the medians, 0.08 in a round)
+    not slower
+
+  CPU of the VM (not part of the rule): median main 46.27, ctl 46.20, new 46.75 s; new minus the higher main +0.48 s; measure of chance 0.21 s (0.08 between the medians, 0.21 in a round)
+
+  This change counts as slower
+
+  The copy step as a Gateway start calls it, both builds in turn on a local disk (copy-step.mjs)
+
+  == feishu
+  3900 files, 60 copies by each build in turn
+  main: median 148.6 ms, CPU 148.4 ms; fs calls {"cpSync":1,"lstatSync":12900,"opendirSync":399,"copyFileSync":3900,"chmodSync":4298,"mkdirSync":398,"readlinkSync":2,"statSync":1,"symlinkSync":1}
+  second: median 148.8 ms, CPU 148.1 ms; fs calls {"cpSync":1,"lstatSync":12900,"opendirSync":399,"copyFileSync":3900,"chmodSync":4298,"mkdirSync":398,"readlinkSync":2,"statSync":1,"symlinkSync":1}
+  fs calls equal: true
+  == acpx
+  30 files, 60 copies by each build in turn
+  main: median 1.3 ms, CPU 1.3 ms; fs calls {"cpSync":1,"lstatSync":117,"opendirSync":8,"mkdirSync":7,"copyFileSync":30,"chmodSync":37,"readlinkSync":2,"statSync":1,"symlinkSync":1}
+  second: median 1.3 ms, CPU 1.3 ms; fs calls {"cpSync":1,"lstatSync":117,"opendirSync":8,"mkdirSync":7,"copyFileSync":30,"chmodSync":37,"readlinkSync":2,"statSync":1,"symlinkSync":1}
+  fs calls equal: true
+  == control: main against main installed a second time
+  3900 files, 60 copies by each build in turn
+  main: median 147.8 ms, CPU 147.4 ms; fs calls {"cpSync":1,"lstatSync":12900,"opendirSync":399,"copyFileSync":3900,"chmodSync":4298,"mkdirSync":398,"readlinkSync":2,"statSync":1,"symlinkSync":1}
+  second: median 147.5 ms, CPU 147.1 ms; fs calls {"cpSync":1,"lstatSync":12900,"opendirSync":399,"copyFileSync":3900,"chmodSync":4298,"mkdirSync":398,"readlinkSync":2,"statSync":1,"symlinkSync":1}
+  fs calls equal: true
+
+  Which changed places a first Gateway start of f9d05864f3f runs, on a local disk with every mount shown as NFSv4.1 (coverage.sh, changed-lines.cjs)
+
+  58 processes and threads left a record. Times each changed place ran:
+        6   plugin-source-capture-context.ts: the flag is created, empty (Gateway) 
+       14   plugin-generation-worker.ts: the empty flag goes into the request to the worker 
+       34   plugin-generation-preparation.worker.ts: the worker takes the empty flag over 
+        4   plugin-generation-source-lookup.ts: the empty flag goes to the copy step 
+        4   plugin-recovery-source-copy.ts: is the flag set? 
+        0   plugin-recovery-source-copy.ts:   yes: look for the kind of mount (/proc) 
+        0   plugin-recovery-source-copy.ts:   yes: 64 KiB buffer 
+     1573   plugin-recovery-source-copy.ts: for each file or folder: is there a buffer? 
+        0   plugin-recovery-source-copy.ts:   yes: test the file and write it directly 
+        0   plugin-generation-source-lookup.ts: error that names both reasons
+
+  Where the time of the 12 starts goes, in seconds after the start, and their NFS requests
+
+                    main-2  main-4  main-9 main-12   ctl-1   ctl-6   ctl-8  ctl-10   new-3   new-5   new-7  new-11   med main  ctl  new
+  bootstrap           6.88    7.01    6.86    6.95    7.58    6.88    6.92    6.87    6.96    6.97    6.89    6.94      6.92   6.90   6.95
+  loading             7.91    8.03    7.87    7.98    8.60    7.92    7.97    7.91    8.01    8.00    7.93    7.99      7.95   7.95   7.99
+  http start          9.20    9.36    9.18    9.30    9.95    9.23    9.32    9.21    9.34    9.33    9.24    9.29      9.25   9.27   9.31
+  cron maint         14.84   15.00   14.81   14.95   15.58   14.86   14.97   14.86   15.01   14.98   14.88   14.92     14.89  14.91  14.95
+  log acpx           34.95   34.94   34.85   34.65   35.78   34.80   34.75   34.80   35.53   35.00   34.58   35.66     34.89  34.80  35.27
+  load acpx          24.96   24.78   24.89   24.54   25.02   24.80   24.64   24.78   25.41   24.86   24.56   25.59     24.83  24.79  25.13
+  prep acpx          14.39   14.45   14.50   14.29   14.39   14.27   14.18   14.19   14.96   14.48   14.35   15.00     14.42  14.23  14.72
+  log brave          34.96   34.94   34.86   34.65   35.79   34.81   34.75   34.80   35.54   35.01   34.58   35.66     34.90  34.81  35.27
+  load brave         24.97   24.78   24.89   24.55   25.03   24.81   24.65   24.78   25.42   24.87   24.57   25.59     24.84  24.80  25.14
+  prep brave         13.70   13.67   13.77   13.60   13.66   13.51   13.50   13.56   14.17   13.79   13.66   14.30     13.69  13.54  13.98
+  log discord        35.53   35.51   35.41   35.19   36.35   35.39   35.33   35.37   36.13   35.60   35.17   36.27     35.46  35.38  35.86
+  load discord       24.98   24.79   24.90   24.55   25.04   24.81   24.65   24.79   25.42   24.87   24.58   25.60     24.84  24.80  25.15
+  prep discord       20.21   20.08   20.27   19.96   20.14   20.00   19.98   20.02   20.61   20.16   20.02   20.67     20.14  20.01  20.38
+  log feishu         35.93   35.93   35.81   35.59   36.82   35.80   35.74   35.77   36.56   36.01   35.57   36.71     35.87  35.78  36.29
+  load feishu        25.55   25.36   25.45   25.09   25.60   25.39   25.23   25.36   26.02   25.46   25.16   26.21     25.41  25.38  25.74
+  prep feishu        24.89   24.71   24.81   24.47   24.96   24.73   24.57   24.71   25.35   24.79   24.49   25.52     24.76  24.72  25.07
+  log perplexity     43.92   43.83   43.73   43.66   44.75   43.76   43.68   43.70   44.45   44.01   43.48   44.49     43.78  43.73  44.23
+  load perplexity     7.98    7.90    7.92    8.06    7.93    7.96    7.93    7.92    7.88    8.00    7.91    7.78      7.95   7.93   7.90
+  prep perplexity     0.03    0.03    0.03    0.03    0.03    0.03    0.03    0.03    0.03    0.03    0.03    0.03      0.03   0.03   0.03
+  log slack          44.19   44.08   43.98   43.94   45.02   44.02   43.93   43.95   44.70   44.26   43.73   44.74     44.03  43.99  44.48
+  load slack          7.98    7.90    7.92    8.06    7.93    7.96    7.94    7.92    7.88    8.00    7.92    7.78      7.95   7.93   7.90
+  prep slack          7.97    7.89    7.91    8.05    7.92    7.95    7.92    7.91    7.87    7.99    7.90    7.77      7.94   7.92   7.89
+  listening          44.21   44.10   43.99   43.96   45.03   44.04   43.95   43.97   44.71   44.28   43.75   44.75     44.04  44.01  44.50
+  sidecars           44.25   44.13   44.03   43.99   45.07   44.07   43.99   44.00   44.75   44.31   43.78   44.79     44.08  44.04  44.53
+  outcomes           44.47   44.32   44.22   44.19   45.26   44.27   44.18   44.19   44.95   44.50   43.97   44.98     44.27  44.23  44.73
+  ready                nan   44.53   44.43   44.38   45.45   44.47   44.36   44.37   45.15   44.68   44.16   45.17     44.40  44.42  44.92
+  readyz             44.67   44.53   44.43   44.39   45.46   44.47   44.40   44.39   45.15   44.73   44.17   45.18     44.48  44.44  44.94
+  
+                       main-2    main-4    main-9   main-12     ctl-1     ctl-6     ctl-8    ctl-10     new-3     new-5     new-7    new-11
+  total               504,775   503,610   505,158   506,274   501,713   505,503   505,348   505,176   503,394   504,154   505,551   502,792
+  bytes written     213,157,952 213,154,920 213,155,096 213,156,338 213,156,600 213,154,932 213,159,328 213,156,314 213,157,954 213,156,300 213,158,228 213,159,332
+  GETATTR              91,575    89,641    92,031    92,394    87,472    91,995    91,835    91,746    88,049    90,281    92,039    88,021
+  SETATTR              86,356    86,370    86,319    86,373    86,373    86,363    86,369    86,393    86,352    86,360    86,407    86,369
+  CLOSE                80,269    80,495    80,220    80,441    80,377    80,469    80,415    80,280    80,942    80,435    80,387    80,703
+  DELEGRETURN          71,009    71,627    71,124    71,420    71,762    71,208    71,154    71,204    72,322    71,573    71,242    71,834
+  OPEN_NOATTR          50,640    50,866    50,591    50,812    50,748    50,840    50,786    50,651    51,315    50,806    50,758    51,074
+  READ                 34,310    34,288    34,310    34,310    34,310    34,310    34,310    34,310    34,310    34,310    34,288    34,310
+  OPEN                 29,772    29,772    29,772    29,772    29,772    29,772    29,772    29,772    29,772    29,772    29,772    29,772
+  WRITE                27,069    27,070    27,070    27,071    27,071    27,070    27,070    27,071    27,069    27,071    27,070    27,070
+  LOOKUP               12,335    12,286    12,273    12,379    12,244    12,227    12,315    12,340    12,310    12,308    12,233    12,440
+  ACCESS               12,004    11,759    12,010    11,866    12,148    11,811    11,884    11,973    11,516    11,800    11,917    11,761
+  CREATE                2,789     2,789     2,789     2,789     2,789     2,789     2,789     2,789     2,789     2,789     2,789     2,789
+  READDIR               2,388     2,388     2,389     2,388     2,388     2,389     2,389     2,388     2,388     2,389     2,389     2,389
+  REMOVE                2,196     2,196     2,197     2,196     2,196     2,197     2,197     2,196     2,196     2,197     2,197     2,197
+  LINK                    962       962       962       962       962       962       962       962       962       962       962       962
+  STATFS                  477       477       477       477       477       477       477       477       477       477       477       477
+  RENAME                  426       426       426       426       426       426       426       426       426       426       426       426
+  SYMLINK                 137       137       137       137       137       137       137       137       137       137       137       137
+
+5. Doctor with HOME on NFSv4.2, whose server copies files itself (COPY)
 
 doctor, cold: every run; in each pair the build that ran first comes first
-  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
+  pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
      1 main            135.8           141.0            76.5           121.3           1,869           198.9       1,814,647         365,818          43,548             3.4
 
 doctor, warm: every run; in each pair the build that ran first comes first
-  pair build   last output s          exit s           CPU s CPU of the VM s  peak memory MB      written MB    NFS requests         SETATTR            COPY       host load
+  pair build   last output s          exit s           CPU s CPU of the VM s peak memory MiB      written MB    NFS requests         SETATTR            COPY       host load
      1 main            126.5           131.7            69.5           110.9           1,961           217.1       1,663,390         358,114          42,421             4.4
 
-5. What a small copied file keeps (umask 022, fs.cpSync)
+6. What a small copied file keeps (umask 022, fs.cpSync)
 
   NFSv4.1
     plain                                          mode 644   owner 1001:1001  size 1000   modified new   accessed kept
@@ -85,7 +208,7 @@ doctor, warm: every run; in each pair the build that ran first comes first
     64 KiB + 1                                     mode 644   owner 1001:1001  size 65537  modified new   accessed kept
     sparse                                         mode 644   owner 1001:1001  size 40000  modified new   accessed kept
     other group                                    mode 644   owner 1001:100   size 1000   modified new   accessed kept
-    hard link                                      mode 644   owner 1001:1001  size 1000   modified new   accessed new
+    hard link                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     user attribute                                 mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     ACL entry                                      mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     nodump flag                                    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
@@ -112,7 +235,7 @@ doctor, warm: every run; in each pair the build that ran first comes first
     target folder with a default ACL               mode 644   owner 1001:1001  size 1000   modified new   accessed kept
     target folder with setgid and another group    mode 644   owner 1001:1001  size 1000   modified new   accessed kept
 
-6. When a copy fails: NFSv4.1 on a disk of 1.4 GB, 40 files of 20,000 bytes, the copy run through fs.cpSync, fs.promises.cp and the copy worker (failures.mjs). A file is shown as name:size:mode
+7. When a copy fails: NFSv4.1 on a disk of 1.4 GB, 40 files of 20,000 bytes, the copy run through fs.cpSync, fs.promises.cp and the copy worker (failures.mjs). A file is shown as name:size:mode
 
   disk full | fs.cpSync
     295 KB free for the small files
@@ -196,3 +319,8 @@ doctor, warm: every run; in each pair the build that ran first comes first
     before the release 00.js to 39.js (40 files, 20000:600) owner.sqlite-journal:512:644 owner.sqlite:0:644 small.js:1:600
     no error
     files left 0:
+
+8. A copy that fails and whose unfinished file cannot be deleted: 9 files of 20,000 bytes onto a tmpfs with 88,000 bytes left, shown to the copy step as NFSv4.1; in both builds no file in the folder can be deleted (full.mjs with keep-unfinished.c)
+
+ENOSPC | ENOSPC: no space left on device, copyfile '/home/claw/trial/src/02.js' -> '/dev/shm/t946/copy/02.js'
+left 02.js:4096 04.js:20000 05.js:20000 06.js:20000 08.js:20000
