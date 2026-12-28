@@ -1,13 +1,14 @@
 # Proof
 
-The head of this PR is `38fd1e6d37928b9c3548073655a0c7a486073bbd` (base `upstream/main` `5980525d833ee28d3ccc99cf803920afa7157f84`). The unit tests ran on it. The measurements ran on two versions before it:
+The head of this PR is `309ee454c362d8bfbd44c36de286ef8ae8fcbc0b` (base `upstream/main` `5980525d833ee28d3ccc99cf803920afa7157f84`). The unit tests and the failed copies below ran on it. The other runs used three versions before it:
 
 | Version | Measured with it | What the next version changed |
 | --- | --- | --- |
-| `97dba973aa5` | the Doctor pairs, except the last one; NFS 4.2 | Only Doctor writes files directly, no longer the Gateway. Node copies a file again when its direct write fails. The error names both reasons when a plugin copy fails and cannot be removed. |
-| `f9d05864f3f` | the last Doctor pair, the Gateway starts, failed copies, what a copied file keeps, the upgrade | When a direct write has failed and the mode of the unfinished file cannot be changed, Node's copy still runs. |
+| `97dba973aa5` | the Doctor pairs, except the last one; the first pair on NFS 4.2 | Only Doctor writes files directly, no longer the Gateway. When a plugin copy fails and cannot be removed, the error names both reasons. |
+| `f9d05864f3f` | the last Doctor pair, four more pairs on NFS 4.2, the Gateway starts, what a copied file keeps, the upgrade | A direct write that fails ends the copy with its own error, code and both paths; in `f9d05864f3f` Node copied the file again. The error that names both reasons carries the code of the copy error. |
+| `415552d25ce` | the messages of Doctor when a copy and its removal fail | After a failed direct write the unfinished file is removed, and an error while closing it no longer replaces the first error. |
 
-In Doctor both measured versions write the same files directly: 59,405, with 920 left to Node, counted with every mount shown as NFS 4.1 (section 10 of after.txt). What the head changes runs only after a failed write. Below, "this PR" is the version a part names.
+In Doctor `97dba973aa5` and `f9d05864f3f` write the same files directly: 59,405, with 920 left to Node, counted with every mount shown as NFS 4.1 (section 11 of after.txt). What the head changes runs only after a failed write or a failed removal, so the runs that succeed were not timed again. Below, "this PR" is the version a part names.
 
 All builds were packed from source and installed with npm. The times, requests and memory come from the real `openclaw doctor --fix --non-interactive --yes` or a real `openclaw gateway`, with six official plugins 2026.12.21 (acpx, brave, discord, feishu, perplexity, slack), Node 24.24.0 and HOME on NFS. The number of copied files was counted with HOME on a local disk, and the checks of failed copies and of what a copied file keeps come from scripts that call the copy step directly. The NFS server is the Linux 6.12.122 kernel server with a `sync` export on ext4; server and client share one Debian 13 virtual machine. The model provider is a mock. The network latency of a separate server is missing.
 
@@ -63,7 +64,20 @@ All pairs that were run. The last one is `f9d05864f3f`, the others are `97dba973
 | the same with the busy pair, median of three | 1,881 MiB | 1,904 MiB | +1.2%, higher in all three |
 | NFS 4.1, ignores flushes, the pair of `f9d05864f3f` | 1,870 MiB | 1,903 MiB | +1.8% |
 | NFS 4.1, waits for each write, three pairs, median | 1,773 MiB | 1,771 MiB | −0.1% |
-| NFS 4.2, one pair | 1,869 MiB | 2,035 MiB | +8.9% |
+| NFS 4.2, the first pair | 1,869 MiB | 2,035 MiB | +8.9% |
+| NFS 4.2, four more pairs, median | 1,890 MiB | 1,900 MiB | +0.5%, higher in two of four |
+
+The four more pairs ran because the first one gave the only large increase. The rule was written before them: an increase counts as repeated when this PR is higher in at least three of the four and the median difference is above 0. It was higher in two of four in the first run and in the second.
+
+| NFS 4.2 | First | First run, base | This PR | Change | Second run, base | This PR | Change |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `97dba973aa5` | base | 1,869 MiB | 2,035 MiB | +8.9% | 1,961 MiB | 1,968 MiB | +0.4% |
+| `f9d05864f3f` | this PR | 1,866 MiB | 1,886 MiB | +1.1% | 1,991 MiB | 1,905 MiB | −4.3% |
+| `f9d05864f3f` | base | 1,942 MiB | 1,914 MiB | −1.5% | 2,007 MiB | 1,886 MiB | −6.0% |
+| `f9d05864f3f` | this PR | 1,914 MiB | 1,728 MiB | −9.7% | 1,932 MiB | 2,005 MiB | +3.7% |
+| `f9d05864f3f` | base | 1,774 MiB | 1,945 MiB | +9.7% | 1,900 MiB | 1,975 MiB | +4.0% |
+
+The requests of the first run were higher in all five pairs: +0.7% in the first, +0.1 to +0.3% in the others. Those of the second run were lower in four of five. The four pairs ran beside other work on the host (load 5.9 to 12.0), so their times are not used; they are in section 5 of after.txt.
 
 ## Other runs
 
@@ -73,15 +87,15 @@ Disk that ignores flushes. The Doctor runs in the first, third and fourth row ar
 | --- | --- | --- | --- |
 | Second Doctor run, NFS 4.1 | 132.2 s | 115.3 s | −15.8% |
 | Second Doctor run, NFS 4.1, `f9d05864f3f`, one pair | 134.4 s | 117.5 s | −15.1% |
-| First Doctor run, NFS 4.2, one pair | 141.0 s | 139.7 s | +0.7% |
-| Second Doctor run, NFS 4.2, one pair | 131.7 s | 131.0 s | −0.3% |
+| First Doctor run, NFS 4.2, first pair | 141.0 s | 139.7 s | +0.7% |
+| Second Doctor run, NFS 4.2, first pair | 131.7 s | 131.0 s | −0.3% |
 | Gateway, first start until ready, median of three pairs | 49.9 s | 56.8 s | −1.2% |
 | Gateway, second start until ready, median of three pairs | 49.0 s | 35.2 s | −0.8% |
 | Gateway, third start until ready, median of three pairs | 41.8 s | 44.7 s | +0.3% |
 
-The requests of the first Doctor run on NFS 4.2 rose from 1,814,647 to 1,828,117. Its second run used 0.4% more CPU time (69.5 to 69.8 s) and 0.4% more memory (1,961 to 1,968 MiB). All medians, also the small ones that are worse and not named here, are in section 13 of after.txt.
+The text of this PR names a measured difference as worse where it repeated in all pairs: the peak memory on NFS 4.1 (all four pairs on the disk that ignores flushes), the requests of the first Doctor run on NFS 4.2 (all five; no rule was written for them before the runs) and the first Gateway start. It also names the two cleanup steps above, seen in one run only. The first rule asked for every median above the base in that text; this was narrowed after the runs, and the other differences are given here instead: on NFS 4.2 in the first pair 0.4% more CPU time in the second run (69.5 to 69.8 s), where the median of the four more pairs is 5.9% lower; at the second Gateway start 0.6% more SETATTR requests, higher in all three pairs, while all requests together were 0.8% lower; at the third start 0.3% more requests and 0.3% longer for the stop. All medians are at the end of after.txt.
 
-The three Gateway pairs ran beside other work, with a load of 2.0 to 8.1, and the same build varied by up to 23 seconds. The first start was slower with this PR in all three (49.9 to 56.8 s, 51.4 to 54.7 s, 48.0 to 57.4 s), the second faster in all three, the third slower in one (35.6 to 49.8 s) and faster in two (41.8 to 35.7 s, 58.7 to 44.7 s), which makes its median 2.9 s higher. So 12 first starts followed on a quiet host, in turn in one virtual machine, with the base installed a second time as a control. The rule for them was written before.
+The three Gateway pairs ran beside other work, with a load of 2.0 to 8.1, and the same build varied by up to 23 seconds. The first start was slower with this PR in all three (49.9 to 56.8 s, 51.4 to 54.7 s, 48.0 to 57.4 s), the second faster in all three, the third slower in one (35.6 to 49.8 s) and faster in two (41.8 to 35.7 s, 58.7 to 44.7 s), median 41.8 and 44.7 s. So 12 first starts followed on a quiet host, in turn in one virtual machine, with the base installed a second time as a control. The rule for them was written before.
 
 | 12 first Gateway starts | Base | Base, second installation | This PR |
 | --- | --- | --- | --- |
@@ -125,22 +139,39 @@ Counted with the base on a local disk. Only the copies that Doctor makes with `f
 
 ## When a copy fails, and what a copied file keeps
 
-- On NFS 4.1 with a full disk, a source file that cannot be read, a file that already exists or a file of another group, both builds print the same error and leave the same files (section 7 of before.txt and after.txt).
-- When the disk is full and the unfinished file cannot be deleted either, both builds report the full disk and leave the same files, the unfinished one among them (section 8). Both ran under the same condition: a small library refused every deletion in that folder. `97dba973aa5` reported only that the file could not be deleted.
-- When the direct write fails and the mode of the unfinished file cannot be changed, Node's copy runs all the same (a unit test at the head). One corner stays different from the base: if the source is also read-only, so is the unfinished file, and Node then reports that it may not write it, not the first reason.
-- When a copy fails and its folder cannot be removed, the error now names both reasons; the base names only the second. A unit test covers this, and the base fails it.
+Main against this PR at its head. A small tmpfs was really full; refused calls, a source that disappears and the write that fails once were simulated. It was presented to the copy step as NFS 4.1 (section 8 of the raw files).
+
+| Failure | Base | This PR |
+| --- | --- | --- |
+| full disk | `ENOSPC: no space left on device, copyfile 'SRC/01.js' -> 'DST/01.js'`; no unfinished file | `ENOSPC: no space left on device, write, copy 'SRC/01.js' -> 'DST/01.js'`; no unfinished file |
+| full disk, no deletion | `ENOSPC: no space left on device, copyfile 'SRC/01.js' -> 'DST/01.js'`; unfinished file stays | `ENOSPC: no space left on device, write, copy 'SRC/01.js' -> 'DST/01.js'`; unfinished file stays |
+| full disk, closing the file fails too (EIO) | `ENOSPC: no space left on device, copyfile 'SRC/01.js' -> 'DST/01.js'`; no unfinished file | `ENOSPC: no space left on device, write, copy 'SRC/01.js' -> 'DST/01.js'`; no unfinished file |
+| full disk, read-only source | `ENOSPC: no space left on device, copyfile 'SRC/01.js' -> 'DST/01.js'`; no unfinished file | `ENOSPC: no space left on device, write, copy 'SRC/01.js' -> 'DST/01.js'`; no unfinished file |
+| full disk, read-only source, no mode change | `EPERM: operation not permitted, copyfile 'SRC/02.js' -> 'DST/02.js'`; no unfinished file | `ENOSPC: no space left on device, write, copy 'SRC/01.js' -> 'DST/01.js'`; no unfinished file |
+| full disk, source gone after the first failure | `ENOSPC: no space left on device, copyfile 'SRC/01.js' -> 'DST/01.js'`; no unfinished file | `ENOSPC: no space left on device, write, copy 'SRC/01.js' -> 'DST/01.js'`; no unfinished file |
+| source gone before the copy | `ENOENT: no such file or directory, copyfile 'SRC/02.js' -> 'DST/02.js'`; no unfinished file | `ENOENT: no such file or directory, lstat 'SRC/02.js'`; no unfinished file |
+| source gone once the target exists | `ENOENT: no such file or directory, copyfile 'SRC/02.js' -> 'DST/02.js'`; no unfinished file | copied |
+| mode to correct, refused | `EPERM: operation not permitted, copyfile 'SRC/02.js' -> 'DST/02.js'`; no unfinished file | `EPERM: operation not permitted, fchmod, copy 'SRC/02.js' -> 'DST/02.js'`; no unfinished file |
+| first write fails once (EIO), then works | `EIO: i/o error, write`; no unfinished file | `EIO: i/o error, write, copy 'SRC/02.js' -> 'DST/02.js'`; no unfinished file |
+
+- Both builds report the first error and remove the unfinished file, unless deleting is refused. A file that was at the target before is never removed by the direct write: it stops there and leaves that file to Node's copy (unit test).
+- After a failure that passes, both builds stop. An earlier version of this PR copied the file a second time and succeeded there. Nobody produced such a failure on a real NFS.
+- On a full disk on NFS 4.1 this PR also ends with `ENOSPC`. With an unreadable source, an existing target, a setgid file and a file of another group, both builds give the same output, also for `fs.promises.cp` and the copy worker (section 7).
+- When a copy fails and its folder cannot be removed either (both injected into Doctor), the base shows only `EACCES: permission denied, rm ...`. The error of this PR names both reasons. A first Doctor run makes 28 plugin copies, and each was made to fail once: 9 of them with `415552d25ce`, whose code for this is that of the head, the other 19 only with an earlier build patched to carry the same error code. The failed copy is named for all 28; for 24 to 27 Doctor shortens the line, so the refused removal is cut off. For the two that load a plugin (19 and 28), Doctor adds `free space on the filesystem used by the plugin load and rerun Doctor`; for the other 26 it does not. Section 9 has these 9 and 6 of the base.
+
 - 18 kinds of file, among them special mode bits, another group, an owner that cannot be set, empty and sparse files, were copied by both builds with two umasks. Content, mode, owner, group, size, links, extended attributes and ACLs are equal on NFS 4.1, ext4 and btrfs. On NFS 4.1 the access time of a file written directly and the modification time of an empty one are new; the base keeps them.
 - `pluginSourceStatIdentity` (`plugin-source-file.ts`) and `sameOpenedFileMetadata` (`plugin-runtime-artifact-fingerprint.ts`) can check such a copy by its modification time. Both compare a file with an earlier look at the same file, never a copy with its source.
 
 ## Upgrade
 
-From the published 2026.12.22 with six plugins, the repository's `published-upgrade-survivor` lane passes. In a second test, `openclaw update`, a Gateway start and `openclaw doctor --fix` twice exit 0 and the plugins stay enabled and loaded. There the version number of this build was raised from 2026.12.21 to 2026.12.23, because an OpenClaw older than the plugins does not load them (section 12 of after.txt).
+From the published 2026.12.22 with six plugins, the repository's `published-upgrade-survivor` lane passes. In a second test, `openclaw update`, a Gateway start and `openclaw doctor --fix` twice exit 0 and the plugins stay enabled and loaded. There the version number of this build was raised from 2026.12.21 to 2026.12.23, because an OpenClaw older than the plugins does not load them (section 13 of after.txt).
 
 ## Not covered
 
 - An NFS server on another machine.
 - A whole Doctor run on a disk that fills up; only the copy step was run.
-- `f9d05864f3f` and the head on the disk that waits and on NFS 4.2, any timing of the head itself, and a second Doctor run or a Gateway start on the disk that waits.
+- `f9d05864f3f` on the disk that waits, any timing of the head itself, and a second Doctor run or a Gateway start on the disk that waits.
+- A write on a real NFS that fails once and would then succeed.
 - NFS 3 and 4.0, which only a unit test with a simulated mount table reaches.
 - macOS, and Doctor on Windows or on Bun.
 
