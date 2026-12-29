@@ -1,0 +1,119 @@
+OpenClaw built from 2110a99ac44e32433c1b6de4902bdb91c3fcf8a9 (main, without the change)
+Linux, Node 24.24. Each block is one conversation, read with chat.history. Seconds count from the person's message.
+
+== Real model: Ollama 0.40.21, qwen3.5:9b, agents.defaults.subagents.runTimeoutSeconds = 60, tools.deny = sessions_create, ask_user
+   Person: Call sessions_spawn with the task "Write a detailed 3000-word travel guide to Kyoto". Do not wait for it. Tell me when it is done or if it fails, and do not start it again.
+
+-- run 1
+  +194s small notice row: 'Task update saved.'   (from the later re-read; it came before the reply below, while the model was still busy)
+  +197s assistant: "I've spawned a subagent to write the 3000-word Kyoto travel guide. The task is running in the background. I'll wait for completion before providing you with a final reply, so please don't start another instance of this task."
+  messages from the assistant after its promise, 100s watched: 0
+
+-- run 2
+  + 44s assistant: 'The task is dispatched to a subagent. I’ll wait for its completion event and report the result.'
+  +115s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 100s watched: 0
+
+-- run 3
+  +  9s assistant: "I've spawned a subagent to write the travel guide. The task has been accepted and is running in an isolated context. I'll wait for it to complete and will let you know when it's done."
+  + 85s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 100s watched: 0
+
+-- run 4
+  +268s assistant: "Done. The session has been spawned successfully. It's running now to write your 3000-word travel guide to Kyoto and will reply once complete."
+  +344s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 100s watched: 0
+
+== Scripted model (the same answers on both sides), limit set per sub-agent
+
+-- one sub-agent, 5 s limit, model still answering, run 1
+  +  5s assistant: 'I started a helper and will tell you when it is done.'
+  + 29s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 45s watched: 0
+
+-- the same, run 2
+  +  4s assistant: 'I started a helper and will tell you when it is done.'
+  + 27s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 45s watched: 0
+
+-- the same, run 3
+  +  4s assistant: 'I started a helper and will tell you when it is done.'
+  + 28s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 45s watched: 0
+
+-- the same, run 4
+  +  3s assistant: 'I started a helper and will tell you when it is done.'
+  + 26s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 45s watched: 0
+
+-- the same, run 5
+  +  3s assistant: 'I started a helper and will tell you when it is done.'
+  + 27s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 60s watched: 0
+
+-- one sub-agent that had already written some text and used a tool, 5 s limit
+  +  4s assistant: 'I started a helper and will tell you when it is done.'
+  + 27s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 75s watched: 0
+
+-- three at once, 5 s limit, model still answering
+  + 14s assistant: 'I started a helper and will tell you when it is done.'
+  + 51s [the assistant is told about the sub-agent]
+  + 52s assistant: 'UPDATE FOR YOU: the helper ended.'
+  messages from the assistant after its promise, 70s watched: 1
+
+  + 12s assistant: 'I started a helper and will tell you when it is done.'
+  + 34s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 70s watched: 0
+
+  + 11s assistant: 'I started a helper and will tell you when it is done.'
+  + 33s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 70s watched: 0
+
+-- three at once, 5 s limit, a command still running
+  +  5s assistant: 'I started a helper and will tell you when it is done.'
+  + 27s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 70s watched: 0
+
+  +  6s assistant: 'I started a helper and will tell you when it is done.'
+  + 29s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 70s watched: 0
+
+  +  7s assistant: 'I started a helper and will tell you when it is done.'
+  + 39s [the assistant is told about the sub-agent]
+  + 40s assistant: 'UPDATE FOR YOU: the helper ended.'
+  messages from the assistant after its promise, 70s watched: 1
+
+-- the parent is still working when the limit is reached, 5 s limit
+  + 48s assistant: 'My own part is done.'
+  + 58s small notice row: 'Task update saved.'
+  messages from the assistant after its promise, 100s watched: 0
+
+-- the parent waits with sessions_yield, 5 s limit
+  +184s assistant: 'HELPER RESULT model.'
+  (woken 65 s after the message with the status "timed out"; the scripted model then took 120 s to answer)
+
+-- the parent waits with sessions_yield, the sub-agent finishes
+  +  9s assistant: 'UPDATE FOR YOU: the helper ended.'
+
+-- two at once, both finish
+  +  6s assistant: 'I started a helper and will tell you when it is done.'
+  + 28s [the assistant is told about the sub-agent]
+  + 30s assistant: 'UPDATE FOR YOU: the helper ended.'
+  messages from the assistant after its promise, 50s watched: 1
+
+  + 10s assistant: 'I started a helper and will tell you when it is done.'
+  + 28s [the assistant is told about the sub-agent]
+  + 30s assistant: 'UPDATE FOR YOU: the helper ended.'
+  messages from the assistant after its promise, 50s watched: 1
+
+-- two at once, both fail
+  +  7s assistant: 'I started a helper and will tell you when it is done.'
+  + 27s [the assistant is told about the sub-agent]
+  + 30s assistant: 'UPDATE FOR YOU: the helper ended.'
+  messages from the assistant after its promise, 50s watched: 1
+
+  +  9s assistant: 'I started a helper and will tell you when it is done.'
+  + 27s [the assistant is told about the sub-agent]
+  + 30s assistant: 'UPDATE FOR YOU: the helper ended.'
+  messages from the assistant after its promise, 50s watched: 1
