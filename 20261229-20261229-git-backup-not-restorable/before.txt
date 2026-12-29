@@ -1,0 +1,51 @@
+main at 779bf7173cb, built from source. Linux (Ubuntu 24.04, WSL2), Node 24. Unrelated doctor lines are cut.
+
+== old computer, base, OpenClaw 2026.12.23 (779bf71), 2026-12-29T11:32:08Z
+[exit 0]
+$ openclaw gateway run --port <port>
+Gateway ready
+-- 1 doctor, nothing backed up
+◇  Backups ─────────────────────────────────────────────────────────────╮
+│                                                                       │
+│  No successful backup is recorded.                                    │
+│  Create one now with openclaw backup create.                          │
+│  Schedule versioned backups with openclaw backup enable --repository  │
+│  <dir>.                                                               │
+│                                                                       │
+├───────────────────────────────────────────────────────────────────────╯
+$ openclaw backup git init --repository ~/Backups/openclaw-git
+Git backup repository ready: ~/Backups/openclaw-git
+[exit 0]
+-- 2 schedule
+$ openclaw backup enable --repository ~/Backups/openclaw-git
+Scheduled Git backups enabled: every 24h to ~/Backups/openclaw-git
+[exit 0]
+  "ok": true,
+  "status": "ok",
+    "status": "ok",
+[exit 0]
+-- 3 doctor, only Git backups so far
+(doctor: no backup note)
+-- 4 verify
+$ openclaw backup git verify --repository ~/Backups/openclaw-git --global
+Git backup verified: 57956981d34935fda22b00ca20bdd1a661f5ea9c
+[exit 0]
+$ openclaw backup git verify --repository ~/Backups/openclaw-git --agent main
+Git backup verified: 57956981d34935fda22b00ca20bdd1a661f5ea9c
+[exit 0]
+json keys: manifest targetPath tables excludedTables excludedConfigStateKeyPrefixes commit
+[exit 0]
+$ openclaw backup sqlite verify ~/Backups/openclaw-sqlite/2026-12-29T11-33-46-388Z-4074572b-52af-4c46-acfe-4e3653152f0e/
+SQLite snapshot verified: ~/Backups/openclaw-sqlite/2026-12-29T11-33-46-388Z-4074572b-52af-4c46-acfe-4e3653152f0e (global)
+[exit 0]
+-- 5 full archive
+[exit 0]
+(doctor: no backup note)
+-- 6 later: an automation, then only a newer Git backup
+[exit 0]
+  "ok": true,
+  "status": "ok",
+    "status": "ok",
+[exit 0]
+(doctor: no backup note)
+(Gateway stopped)
