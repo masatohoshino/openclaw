@@ -1,6 +1,6 @@
-This PR at 53c3554624f, built from source. Linux (Ubuntu 24.04, WSL2), Node 24. Unrelated doctor lines are cut.
+This PR at 12deb574091, built from source. Linux (Ubuntu 24.04, WSL2), Node 24. Unrelated doctor lines are cut.
 
-== old computer, this PR, OpenClaw 2026.12.23 (53c3554), 2026-12-29T14:46:58Z
+== old computer, this PR, OpenClaw 2026.12.23 (12deb57), 2026-12-29T17:11:22Z
 [exit 0]
 $ openclaw gateway run --port <port>
 Gateway ready
@@ -32,21 +32,21 @@ These backups hold only databases. With the default SQLite storage, you also nee
 (doctor: no backup note)
 -- 4 verify
 $ openclaw backup git verify --repository ~/Backups/openclaw-git --global
-Git backup verified: 83fc860db93831ced37193e5c08ce197904c4992
-This check covers only the database. With the default SQLite storage, you also need a full archive from openclaw backup create to start the Gateway on another computer with the restored shared database.
+Git backup verified: e8cfbbe7a5d50884e406c8f502bb703f5b028791
+This check covers only the database. If OpenClaw 2026.11.5 or later made this backup, you also need a full archive from openclaw backup create to start the Gateway on another computer with the restored shared database.
 [exit 0]
 $ openclaw backup git verify --repository ~/Backups/openclaw-git --agent main
-Git backup verified: 83fc860db93831ced37193e5c08ce197904c4992
+Git backup verified: e8cfbbe7a5d50884e406c8f502bb703f5b028791
 [exit 0]
 json keys: manifest targetPath tables excludedTables excludedConfigStateKeyPrefixes commit
 [exit 0]
-$ openclaw backup sqlite verify ~/Backups/sqlite--global/2026-12-29T14-48-22-382Z-099ace61-230b-4fac-8cb3-d6331db7918e/
-SQLite snapshot verified: ~/Backups/sqlite--global/2026-12-29T14-48-22-382Z-099ace61-230b-4fac-8cb3-d6331db7918e (global)
-This check covers only the database. With the default SQLite storage, you also need a full archive from openclaw backup create to start the Gateway on another computer with the restored shared database.
+$ openclaw backup sqlite verify ~/Backups/sqlite--global/2026-12-29T17-12-48-223Z-1eb3833a-f0d2-4def-80be-ebab3db6fba8/
+SQLite snapshot verified: ~/Backups/sqlite--global/2026-12-29T17-12-48-223Z-1eb3833a-f0d2-4def-80be-ebab3db6fba8 (global)
+This check covers only the database. If OpenClaw 2026.11.5 or later made this backup, you also need a full archive from openclaw backup create to start the Gateway on another computer with the restored shared database.
 [exit 0]
 [exit 0]
-$ openclaw backup sqlite verify ~/Backups/sqlite--agentmain/2026-12-29T14-48-28-096Z-de4fc428-0862-4fe7-8173-154a63f015cd/
-SQLite snapshot verified: ~/Backups/sqlite--agentmain/2026-12-29T14-48-28-096Z-de4fc428-0862-4fe7-8173-154a63f015cd (agent:main)
+$ openclaw backup sqlite verify ~/Backups/sqlite--agentmain/2026-12-29T17-12-52-734Z-63368385-9cc8-45a2-adc8-9ccf232ce44b/
+SQLite snapshot verified: ~/Backups/sqlite--agentmain/2026-12-29T17-12-52-734Z-63368385-9cc8-45a2-adc8-9ccf232ce44b (agent:main)
 [exit 0]
 -- 5 an automation, then a full archive
 [exit 0]
@@ -65,13 +65,13 @@ openclaw-backup-sched
 The full archive holds the automation "Old reminder". After it, that one was removed, "Water the plants" was added, and only a Git backup was made.
 
 ----- only the Git backup -----
-== git  2026-12-29T14:49:42Z  OpenClaw 2026.12.23 (53c3554) 
+== git  2026-12-29T17:14:08Z  OpenClaw 2026.12.23 (12deb57) 
 [exit 0]
 (onboarded, the fresh Gateway starts)
 (Gateway stopped)
-Git backup restored: ~/restored/openclaw.sqlite (cedd6d28bb828ce0df96d87c7b1ca68649d570f7)
+Git backup restored: ~/restored/openclaw.sqlite (53378ebd6e254b5e80ee184772773326402bdb68)
 [exit 0]
-Git backup restored: ~/restored/main.sqlite (cedd6d28bb828ce0df96d87c7b1ca68649d570f7)
+Git backup restored: ~/restored/main.sqlite (53378ebd6e254b5e80ee184772773326402bdb68)
 [exit 0]
 (placed ~/.openclaw/state/openclaw.sqlite)
 (placed the main agent's database)
@@ -98,7 +98,7 @@ Gateway failed to start: Client credential migration is incomplete or stale; run
 (Gateway stopped)
 
 ----- the full archive and the newer Git backup, in the order of the guide in this PR -----
-== new home folder, OpenClaw 2026.12.23 (53c3554), 2026-12-29T14:48:51Z
+== new home folder, OpenClaw 2026.12.23 (12deb57), 2026-12-29T17:13:17Z
 -- full archive, steps 1 to 5
 Backup archive restored to staging: ~/restored-openclaw
 [exit 0]
@@ -106,9 +106,9 @@ Backup archive restored to staging: ~/restored-openclaw
 (moved the restored state directory from manifest.json into place)
 (openclaw.json: old home folder replaced by the new one)
 -- newer databases from Git, steps 1 to 4
-Git backup restored: ~/restored/openclaw.sqlite (cedd6d28bb828ce0df96d87c7b1ca68649d570f7)
+Git backup restored: ~/restored/openclaw.sqlite (53378ebd6e254b5e80ee184772773326402bdb68)
 [exit 0]
-Git backup restored: ~/restored/main.sqlite (cedd6d28bb828ce0df96d87c7b1ca68649d570f7)
+Git backup restored: ~/restored/main.sqlite (53378ebd6e254b5e80ee184772773326402bdb68)
 [exit 0]
 (moved the old database aside and put the restored one at ~/.openclaw/state/openclaw.sqlite)
 (moved the old database aside and put the restored one of the main agent in place)
@@ -125,12 +125,54 @@ openclaw-backup-sched
 (Gateway stopped)
 
 ===== Another installation: backups made by the published 2026.11.4, verified with this PR =====
-Their shared database (schema 22) still holds its own credentials, so no warning.
+They start without an archive. The sentence names the versions it is about.
 
-== OpenClaw 2026.12.23 (53c3554), 2026-12-29T14:46:51Z
+== OpenClaw 2026.12.23 (12deb57), 2026-12-29T17:10:11Z
 $ openclaw backup git verify --repository ~/Backups/openclaw-git --global
-Git backup verified: 87958e358ffbf671328f552b88e96314e4d99ea1
+Git backup verified: e6d02281e7b69d28a9d13cd2170e04a042d289fe
+This check covers only the database. If OpenClaw 2026.11.5 or later made this backup, you also need a full archive from openclaw backup create to start the Gateway on another computer with the restored shared database.
 [exit 0]
-$ openclaw backup sqlite verify ~/Backups/sqlite/2026-12-29T14-38-06-900Z-7d7c14d5-8d4a-43b1-87eb-58bdefeb429d/
-SQLite snapshot verified: ~/Backups/sqlite/2026-12-29T14-38-06-900Z-7d7c14d5-8d4a-43b1-87eb-58bdefeb429d (global)
+$ openclaw backup sqlite verify ~/Backups/sqlite/2026-12-29T17-07-00-836Z-0619b0b2-8463-40fe-8377-f8c0349f8f07/
+SQLite snapshot verified: ~/Backups/sqlite/2026-12-29T17-07-00-836Z-0619b0b2-8463-40fe-8377-f8c0349f8f07 (global)
+This check covers only the database. If OpenClaw 2026.11.5 or later made this backup, you also need a full archive from openclaw backup create to start the Gateway on another computer with the restored shared database.
 [exit 0]
+
+===== Another installation: the push of the last Git backup failed =====
+A Git backup whose push fails, because its remote does not exist, then doctor on the same day and 15 days later. For the second doctor the clock of that one command was moved forward.
+
+== OpenClaw 2026.12.23 (12deb57)
+[exit 0]
+$ openclaw gateway run --port <port>
+Gateway ready
+Git backup repository ready: ~/Backups/openclaw-git
+$ openclaw backup git create --repository ~/Backups/openclaw-git --all --push --exclude-secrets
+Git backup committed: 263a4a4d1ecfd34d432111d23d61925461c44a2a
+Warning: Git backup committed, but push failed
+[exit 0]
+-- doctor, the same day
+◇  Backups ────────────────────────────────────────────────────────────────╮
+│                                                                          │
+│  The newest local Git backup succeeded, but its requested push failed.   │
+│  Check the configured Git remote for                                     │
+│  ~/Backups/openclaw-git, then retry the backup.  │
+│                                                                          │
+├──────────────────────────────────────────────────────────────────────────╯
+-- doctor, 15 days later
+◇  Backups ────────────────────────────────────────────────────────────────╮
+│                                                                          │
+│  The newest local Git backup succeeded, but its requested push failed.   │
+│  Check the configured Git remote for                                     │
+│  ~/Backups/openclaw-git, then retry the backup.  │
+│                                                                          │
+│  The newest successful backup is more than 14 days old.                  │
+│  Create one now with openclaw backup create.                             │
+│  Schedule full archives with openclaw backup enable --to <location>.     │
+│  Schedule versioned database backups with openclaw backup enable         │
+│  --repository <dir>.                                                     │
+│  Git backups and SQLite snapshots hold only databases. With the default  │
+│  SQLite storage, you also need a full archive from openclaw backup       │
+│  create to start the Gateway on another computer with the restored       │
+│  shared database.                                                        │
+│                                                                          │
+├──────────────────────────────────────────────────────────────────────────╯
+(Gateway stopped)
