@@ -1,6 +1,6 @@
 # Proof
 
-Tested at `12deb57409180fa014c1beba870ee3e32c64edfd` (base `upstream/main` `779bf7173cbae2284691e2420ccfe9c57c1df3f3`).
+Tested at `12deb57409180fa014c1beba870ee3e32c64edfd`; the commit after it only changes one line of the backup guide (base `upstream/main` `779bf7173cbae2284691e2420ccfe9c57c1df3f3`).
 
 Both builds were made from source, packed and installed on Ubuntu 24.04 (WSL2) with Node 24. Everything ran through the real CLI and a real Gateway with its own home folder: onboarding, the Git schedule and its first run, verify, a full archive, and the restore. The first scheduled run was started by hand instead of waiting a day, and "a new computer" is a new home folder with the old one moved away.
 
@@ -92,8 +92,69 @@ A full archive made by the published 2026.11.4, before the credentials had their
 | Order | Result |
 | --- | --- |
 | Archive, newer databases, doctor, start | refused, exit 78, "Local credentials are missing" |
-| Archive, `openclaw doctor --fix`, newer databases, start (the order of the guide for such an archive) | starts |
+| Archive, `openclaw doctor --fix`, newer databases, start | starts |
 | Archive with its own old databases | starts |
+
+A replacement computer where OpenClaw had installed its Gateway as a systemd user service. The service was stopped, and the state of the 2026.11.4 archive was put in place (end of after.txt):
+
+Plain `openclaw doctor --fix`:
+
+```text
+-- (a) openclaw doctor --fix, before the newer databases are in place
+(state of the archive in place, steps 1 to 5)
+$ systemctl --user is-active openclaw-gateway-restore.service
+inactive
+(client/credentials.sqlite: missing)
+$ openclaw doctor --fix --non-interactive
+Restarted systemd service: openclaw-gateway-restore.service
+Gateway restarted and verified after Doctor maintenance.
+[exit 0]
+$ systemctl --user is-active openclaw-gateway-restore.service
+active
+(client/credentials.sqlite: there)
+(Gateway answers)
+$ systemctl --user is-active openclaw-gateway-restore.service
+active
+<id> - Old reminder every 1m in <1m <1m ago ok (suppressed) isolated announce -> last
+[exit 0]
+(recorded runs of "Old reminder" since then, both with status ok: 2)
+```
+
+Doctor restarted the stopped service on the old state, and an automation that had been removed after the archive ran twice in about three minutes.
+
+The line in the guide:
+
+```text
+-- (b) the same with OPENCLAW_SERVICE_REPAIR_POLICY=external
+(state of the archive in place, steps 1 to 5)
+$ systemctl --user is-active openclaw-gateway-restore.service
+inactive
+(client/credentials.sqlite: missing)
+$ OPENCLAW_SERVICE_REPAIR_POLICY=external openclaw doctor --fix --non-interactive
+[exit 0]
+$ systemctl --user is-active openclaw-gateway-restore.service
+inactive
+(client/credentials.sqlite: there)
+Git backup restored: ~/restored/openclaw.sqlite (18da73443d41bbf1e30efe85e56f64716b6a98ba)
+[exit 0]
+Git backup restored: ~/restored/main.sqlite (18da73443d41bbf1e30efe85e56f64716b6a98ba)
+[exit 0]
+(newer databases in place, the old ones moved aside)
+└  Doctor complete.
+[exit 0]
+$ systemctl --user is-active openclaw-gateway-restore.service
+inactive
+$ openclaw gateway start
+Started systemd service: openclaw-gateway-restore.service
+[exit 0]
+(Gateway answers)
+$ systemctl --user is-active openclaw-gateway-restore.service
+active
+<id> - Water the plants cron 0 9 * * 6 (exact) in 3d - idle isolated announce -> last
+[exit 0]
+```
+
+The service stayed stopped, the credential file was created, and the first start listed only the newer automation.
 
 Observed result: the warning appears when only databases are scheduled or verified, and when doctor asks for a backup, also after a failed push. Following it brings the Gateway back.
 
