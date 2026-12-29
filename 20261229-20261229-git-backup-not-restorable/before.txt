@@ -49,3 +49,33 @@ SQLite snapshot verified: ~/Backups/openclaw-sqlite/2026-12-29T11-33-46-388Z-407
 [exit 0]
 (doctor: no backup note)
 (Gateway stopped)
+
+===== Another installation: the published 2026.12.23, which has the same doctor check =====
+A Git backup whose push fails, because its remote does not exist, then doctor on the same day and 15 days later. For the second doctor the clock of that one command was moved forward.
+
+== OpenClaw 2026.12.23 (f21b3e0)
+[exit 0]
+$ openclaw gateway run --port <port>
+Gateway ready
+Git backup repository ready: ~/Backups/openclaw-git
+$ openclaw backup git create --repository ~/Backups/openclaw-git --all --push --exclude-secrets
+Git backup committed: fa1f946bc7434bbbd899eabc4a0e2419ed5c0d74
+Warning: Git backup committed, but push failed
+[exit 0]
+-- doctor, the same day
+◇  Backups ───────────────────────────────────────────────────────────────╮
+│                                                                         │
+│  The newest local Git backup succeeded, but its requested push failed.  │
+│  Check the configured Git remote for                                    │
+│  ~/Backups/openclaw-git, then retry the backup.  │
+│                                                                         │
+├─────────────────────────────────────────────────────────────────────────╯
+-- doctor, 15 days later
+◇  Backups ───────────────────────────────────────────────────────────────╮
+│                                                                         │
+│  The newest local Git backup succeeded, but its requested push failed.  │
+│  Check the configured Git remote for                                    │
+│  ~/Backups/openclaw-git, then retry the backup.  │
+│                                                                         │
+├─────────────────────────────────────────────────────────────────────────╯
+(Gateway stopped)
