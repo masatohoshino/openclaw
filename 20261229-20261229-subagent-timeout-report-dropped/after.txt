@@ -135,21 +135,55 @@ Linux, Node 24.24. Each block is one conversation, read with chat.history. Secon
   + 31s assistant: 'UPDATE FOR YOU: the helper ended.'
   messages from the assistant after its promise, 50s watched: 1
 
-== At ebe7ac65eaaf4a837f58fb215b35750cc191af00 (the head adds only a test to it)
+== At the head, 2b7423d300ec2c89cccb6979c5e98128ec9f2e09
 
-The packed head, scripted model. A direct call, then sub-agents with a 5 s limit.
+Built and packed again. The sections above come from the earlier commit; since then the answer to a direct call changed, and with it the code that settles a run.
 
-$ openclaw gateway call agent --expect-final --timeout 50000 --json --params '{"message":"...","sessionKey":"agent:main:lane","timeout":5,"idempotencyKey":"...","lane":"subagent"}'
+Real model, same setup and request. The model was slower this time, because other work used the same GPU. Long messages are cut.
+
+-- run 1
+  +121s assistant: "The travel guide task has been spawned successfully. The session is running with child key `agent:main:subagent:<id>`. It will write the 3000-word Kyoto travel guide and notify me when complete.\n\nI'll continue with any independent work or let you know once it finishes!"
+  +173s [the assistant is told about the sub-agent]
+  +205s assistant: 'The travel guide task timed out after 57 seconds without producing output. Since no content was generated and the subagent hit its timeout limit, I cannot deliver the requested 3000-word guide.\n\nWould you like me to:\n1. Try spawning a new session with more realistic timing expectations?\n2. Write the guide directly in this session instead?\n3. Or try something else?'
+
+-- run 2
+  +104s assistant: 'Done! The subagent has been spawned and is working on the travel guide to Kyoto. It will send you a completion message when finished.'
+  +170s [the assistant is told about the sub-agent]
+  +220s assistant: "The subagent timed out after 57 seconds while working on the travel guide to Kyoto. I'll report this result to you now.\n\nThe task didn't complete—the subagent timed out before generating the 3000-word travel guide. This could be due to the length requirement or token limits with the current model (ollama/qwen3.5:9b).\n\nWould you like me to try again, perhaps breaking the task into smaller sections (like separate guide"
+
+-- run 3
+  + 75s assistant: "The subagent task has been spawned successfully. The travel guide to Kyoto is now being written in a child session (key: `agent:main:subagent:<id>`).\n\nI'll wait for the completion event and report back when it's done."
+  +136s [the assistant is told about the sub-agent]
+  +238s assistant: "The subagent timed out before completing the Kyoto travel guide. I'll report this to you now.\n\nUnfortunately, the background task to write the 3000-word travel guide to Kyoto timed out after 58 seconds and didn't complete. The subagent session was kept in case we want to try again or adjust the approach.\n\nWould you like me to:\n1. Restart the task with a fresh attempt?\n2. Try writing the guide directly in this session"
+
+-- run 4
+  +219s assistant: "Done. The subagent has been spawned with task ID `agent:main:subagent:<id>` to write the travel guide. I'll wait for its completion event before responding further."
+  +266s [the assistant is told about the sub-agent]
+  +324s assistant: "The subagent task timed out after 57 seconds without producing the travel guide. I'll report this to you now.\n\nThe Kyoto travel guide write task has failed due to a timeout. The subagent ran for about a minute before timing out and didn't produce any output. \n\nWould you like me to:\n1. Try spawning another subagent with different settings (perhaps more time allocated)?\n2. Attempt to complete this myself in the current"
+
+4 of 4 reported, once each. In runs 2 and 3 the report came later than the 100 s that were watched; the conversations were read again afterwards.
+
+Scripted model, limit 5 s: one sub-agent, limit during a model answer: 3 of 3 reported, once each. Three at once, limit during a command: 3 of 3, once each. Status given to the assistant in all 6: "timed out: Subagent run timed out"
+
+A direct call:
+
+$ openclaw gateway call agent --expect-final --timeout 50000 --json --params '{"message":"...","sessionKey":"agent:main:...","timeout":5,"idempotencyKey":"...","lane":"subagent"}'
 {
-  "runId": "...",
-  "status": "timeout",
-  "summary": "Subagent run timed out",
-  "stopReason": "timeout"
+  "ok": false,
+  "error": {
+    "type": "gateway_request_error",
+    "code": "UNAVAILABLE",
+    "message": "Subagent run timed out",
+    "retryable": false
+  }
 }
-exit code 0
+exit code 1 (2 of 2 calls)
 
-A second call, without --json, printed the same status, summary and stopReason; its exit code was not recorded.
+The same without --json:
+Gateway call failed: Subagent run timed out
+exit code 1 (2 of 2 calls)
 
-One sub-agent, limit during a model answer: 4 of 4 reported, once each.
-Three at once, limit during a command: 3 of 3 reported, once each.
-Status given to the assistant in all 7: "timed out: Subagent run timed out"
+What the Gateway recorded for each of the four runs, read with agent.wait:
+  "status": "timeout", "error": "Subagent run timed out", "stopReason": "timeout"
+
+Without the lane: exit code 0, "status": "timeout" (1 call). With the lane, a run that finishes: exit code 0, "status": "ok" (1 call).
