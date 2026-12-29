@@ -1,8 +1,8 @@
 # Proof
 
-Head: `bb211e9f8a4d82842de9a6cfefc0d894e8566aa6`. Base: `main` at `2110a99ac44e32433c1b6de4902bdb91c3fcf8a9`.
+Head: `2b7423d300ec2c89cccb6979c5e98128ec9f2e09`. Base: `main` at `2110a99ac44e32433c1b6de4902bdb91c3fcf8a9`.
 
-Both sides were built from source (`pnpm build`), packed, and run side by side on one Linux machine as isolated Gateways with their own state (Node 24.24, web chat sessions through the CLI). The packed files used the dependencies of the source checkout. The conversations with the real model and the table below come from an earlier commit of this pull request (`bf2dd47d063`). After it, tests changed, and then one thing in production: the summary in the answer to a direct call. That commit (`ebe7ac65eaa`; the head adds only a test to it) was built and packed again: the direct call and 7 more sub-agents with a limit (7 of 7 reported once) are at the end of [after.txt](after.txt).
+Both sides were built from source (`pnpm build`), packed, and run side by side on one Linux machine as isolated Gateways with their own state (Node 24.24, web chat sessions through the CLI). The packed files used the dependencies of the source checkout. The two tables below come from an earlier commit of this pull request (`bf2dd47d063`). After it, the answer to a direct call changed, and with it the code that settles a run. So the head was built and packed again (installed with npm, on the same machine) and checked again: the real model 4 of 4, 6 more sub-agents with the scripted model, and the direct call. That is at the end of [after.txt](after.txt).
 
 What the person reads was taken from `chat.history`. A run counts as reported when the assistant writes about the sub-agent after it promised to. Every conversation: [before.txt](before.txt), [after.txt](after.txt).
 
@@ -21,7 +21,9 @@ Ollama 0.40.21 with `qwen3.5:9b`, `agents.defaults.subagents.runTimeoutSeconds` 
 
 "Nothing" means that only the row "Task update saved." was added. The four conversations were read again at the end, 2 to 20 minutes after that row: still no report.
 
-Two tools, `sessions_create` and `ask_user`, were switched off on both sides. In earlier tries this small model sometimes used them and started no sub-agent; those runs say nothing about the change and are not counted. In run 3 with the change, the model started a second sub-agent on its own, and that one was reported once too. In runs 1 and 3 the assistant wrote two messages after the timeout. Both belong to one turn: the Gateway handed over the timeout once, and the model wrote again after another tool call.
+Two tools, `sessions_create` and `ask_user`, were switched off on both sides. In earlier tries this small model sometimes used them and started no sub-agent; those runs say nothing about the change and are not counted. In run 3 with the change, the model started a second sub-agent on its own, and that one was reported once too. At the head the same request was made four more times: told of the timeout in 4 of 4, one message each. In two of them the report came later than the 100 seconds that were watched, because the model was slow; it was found when the conversations were read again.
+
+In runs 1 and 3 of the table the assistant wrote two messages after the timeout. Both belong to one turn: the Gateway handed over the timeout once, and the model wrote again after another tool call.
 
 ## Scripted model
 
@@ -67,12 +69,12 @@ Same scripted model, npm packages in Debian 12 containers, one sub-agent, limit 
 | Version | Exit code | Answer |
 | --- | --- | --- |
 | 2026.12.20 | 0 | `status: "timeout"`, `summary: "aborted"` |
-| 2026.12.23 | 1 | `Subagent run timed out` |
-| this pull request | 0 | `status: "timeout"`, `summary: "Subagent run timed out"` |
+| 2026.12.23 | 1 | error `Subagent run timed out \| 23` |
+| this pull request | 1 | error `Subagent run timed out` |
 
-One call each for the published versions. Two calls for this pull request, at `ebe7ac65eaa`, with and without `--json`: the same answer both times; the exit code was recorded for the one with `--json`. 2026.12.21 and 2026.12.22 were not run; their code has the same limit and answers it as a failure.
+One call each for the published versions; four at the head of this pull request, two with `--json` and two without. The exit code stays as in the current release. `23` was the numeric code of the exception. The Gateway now records the run as `timeout` (read with `agent.wait` after each call); that record is what the report to the assistant uses.
 
-Without `lane`, both published versions and this pull request answer `status: "timeout"` with exit code 0 (one call each). In 2026.12.20 the answer with `lane` also had a longer text. It pointed to `--timeout` and `agents.defaults.timeoutSeconds`, not to the setting for sub-agents; this pull request does not bring that text back.
+Without `lane`, both published versions and this pull request answer `status: "timeout"` with exit code 0 (one call each).
 
 ## Why the report was dropped
 
