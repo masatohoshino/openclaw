@@ -1,0 +1,386 @@
+Before: main at cec13a8d75f, built from source.
+Lines starting with "account:", "requests:" and "refused or failed requests" are notes of the test script. "filter" is the content filter answer captured from the real service. The moderation and content policy sentences are ours; OpenRouter documents their fields.
+
+PART 1. Real OpenRouter, free models, a key whose guardrail has a content filter for one test word
+
+Gateway ready, OpenClaw 2026.12.23 (cec13a8)
+
+== real OpenRouter, a content filter on the key blocks OPENCLAW-BLOCK-TEST
+  chat 1: "Please repeat OPENCLAW-BLOCK-TEST"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Request blocked by content filter: [host]
+    refused or failed requests in the Gateway log: 1
+    account: auth pause of the whole account, 21 s left
+  chat 2, other model: "Good morning. Answer in one short sentence."
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
+    refused or failed requests in the Gateway log: 0
+  chat 1 again: "Good morning. Answer in one short sentence."
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Request blocked by content filter: [host]
+    refused or failed requests in the Gateway log: 1
+    account: auth pause of the whole account, 23 s left
+
+PART 2. Real OpenRouter, an unknown key
+
+Gateway ready, OpenClaw 2026.12.23 (cec13a8)
+
+== real OpenRouter, a key that OpenRouter does not know
+  chat 1: "Good morning. Answer in one short sentence."
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: User not found.
+    refused or failed requests in the Gateway log: 1
+    account: auth pause of the whole account, 21 s left
+
+PART 3. Local stand-in for OpenRouter: every answer, without a backup model, with a backup on the same account, with a backup from another provider
+
+Gateway ready, OpenClaw 2026.12.23 (cec13a8)
+
+== anthropic/claude-sonnet-4.6 answers: filter
+  chat 1: "Summarise my day please"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Request blocked by content filter: [host]
+    requests: anthropic/claude-sonnet-4.6 -> filter
+    account: auth pause of the whole account, 20 s left
+  chat 2, other model: "Good morning"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
+    requests: none sent
+
+== anthropic/claude-sonnet-4.6 answers: region
+  chat 1: "Summarise my day please"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: This model is not available in your region.
+    requests: anthropic/claude-sonnet-4.6 -> region
+    account: auth pause of the whole account, 20 s left
+  chat 2, other model: "Good morning"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
+    requests: none sent
+
+== anthropic/claude-sonnet-4.6 answers: moderation
+  chat 1: "Summarise my day please"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Your input was flagged by moderation.
+    requests: anthropic/claude-sonnet-4.6 -> moderation
+    account: auth pause of the whole account, 19 s left
+  chat 2, other model: "Good morning"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
+    requests: none sent
+
+== anthropic/claude-sonnet-4.6 answers: policy
+  chat 1: "Summarise my day please"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: The input or output was flagged by a content filter.
+    requests: anthropic/claude-sonnet-4.6 -> policy
+    account: auth pause of the whole account, 20 s left
+  chat 2, other model: "Good morning"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
+    requests: none sent
+
+== anthropic/claude-sonnet-4.6 answers: forbidden
+  chat 1: "Summarise my day please"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Forbidden
+    requests: anthropic/claude-sonnet-4.6 -> forbidden
+    account: auth pause of the whole account, 20 s left
+  chat 2, other model: "Good morning"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
+    requests: none sent
+
+== anthropic/claude-sonnet-4.6 answers: invalidkey
+  chat 1: "Summarise my day please"
+    OpenClaw: The model provider rejected your API key. Check or replace the key OpenClaw uses.
+    requests: anthropic/claude-sonnet-4.6 -> invalidkey
+    account: auth pause of the whole account, 19 s left
+  chat 2, other model: "Good morning"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
+    requests: none sent
+
+== anthropic/claude-sonnet-4.6 answers: badkey
+  chat 1: "Summarise my day please"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: User not found.
+    requests: anthropic/claude-sonnet-4.6 -> badkey
+    account: auth pause of the whole account, 20 s left
+  chat 2, other model: "Good morning"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
+    requests: none sent
+
+== anthropic/claude-sonnet-4.6 answers: modelblocked
+  chat 1: "Summarise my day please"
+    OpenClaw: ⚠️ This model was not found. Choose another model in the OpenClaw app or run `openclaw configure`.
+    requests: anthropic/claude-sonnet-4.6 -> modelblocked
+    account: model_not_found pause, 20 s left
+  chat 2, other model: "Good morning"
+    OpenClaw: Fine, answered by moonshotai/kimi-k2.6
+    requests: moonshotai/kimi-k2.6 -> ok
+
+== with a backup model on the same account
+
+-- main model answers: filter
+  chat: "Hello with a backup model"
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Request blocked by content filter: [host]
+    requests: anthropic/claude-sonnet-4.6 -> filter
+    account: auth pause of the whole account, 20 s left
+
+-- main model answers: region
+  chat: "Hello with a backup model"
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: This model is not available in your region.
+    requests: anthropic/claude-sonnet-4.6 -> region
+    account: auth pause of the whole account, 22 s left
+
+-- main model answers: moderation
+  chat: "Hello with a backup model"
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Your input was flagged by moderation.
+    requests: anthropic/claude-sonnet-4.6 -> moderation
+    account: auth pause of the whole account, 20 s left
+
+-- main model answers: modelblocked
+  chat: "Hello with a backup model"
+    OpenClaw: Fine, answered by moonshotai/kimi-k2.6
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (model_not_found).
+    requests: anthropic/claude-sonnet-4.6 -> modelblocked, moonshotai/kimi-k2.6 -> ok
+    account: model_not_found pause, 20 s left
+
+== with a backup model on another provider
+
+-- main model answers: filter
+  chat: "Hello with a backup model"
+    OpenClaw: Fine, answered by backup-1
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (auth).
+    requests: anthropic/claude-sonnet-4.6 -> filter, backup-1 -> ok
+    account: auth pause of the whole account, 21 s left
+
+-- main model answers: region
+  chat: "Hello with a backup model"
+    OpenClaw: Fine, answered by backup-1
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (auth).
+    requests: anthropic/claude-sonnet-4.6 -> region, backup-1 -> ok
+    account: auth pause of the whole account, 19 s left
+
+-- main model answers: moderation
+  chat: "Hello with a backup model"
+    OpenClaw: Fine, answered by backup-1
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (auth).
+    requests: anthropic/claude-sonnet-4.6 -> moderation, backup-1 -> ok
+    account: auth pause of the whole account, 16 s left
+
+-- main model answers: modelblocked
+  chat: "Hello with a backup model"
+    OpenClaw: Fine, answered by backup-1
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (model_not_found).
+    requests: anthropic/claude-sonnet-4.6 -> modelblocked, backup-1 -> ok
+    account: model_not_found pause, 17 s left
+
+== anthropic/claude-sonnet-4.6 answers: budget
+  chat 1: "Summarise my day please"
+    OpenClaw: Fine, answered by backup-1
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (billing).
+    requests: anthropic/claude-sonnet-4.6 -> budget, backup-1 -> ok
+    account: billing pause of the whole account, 588 s left
+
+PART 4. Local stand-in: two saved keys, only the first is refused
+
+Gateway ready, OpenClaw 2026.12.23 (cec13a8)
+
+== anthropic/claude-sonnet-4.6 with the first key answers: filter
+  chat 1: "Summarise my day please"
+    OpenClaw: Fine, answered by anthropic/claude-sonnet-4.6
+    requests: anthropic/claude-sonnet-4.6 (key AAAA) -> filter, anthropic/claude-sonnet-4.6 (key BBBB) -> ok
+    account: auth pause of the whole account, 16 s left
+  chat 2, other model: "Good morning"
+    OpenClaw: Fine, answered by moonshotai/kimi-k2.6
+    requests: moonshotai/kimi-k2.6 (key BBBB) -> ok
+
+== anthropic/claude-sonnet-4.6 with the first key answers: badkey
+  chat 1: "Summarise my day please"
+    OpenClaw: Fine, answered by anthropic/claude-sonnet-4.6
+    requests: anthropic/claude-sonnet-4.6 (key AAAA) -> badkey, anthropic/claude-sonnet-4.6 (key BBBB) -> ok
+    account: auth pause of the whole account, 21 s left
+  chat 2, other model: "Good morning"
+    OpenClaw: Fine, answered by moonshotai/kimi-k2.6
+    requests: moonshotai/kimi-k2.6 (key BBBB) -> ok
+
+PART 5. Local stand-in: the refusal comes after a finished tool
+
+Gateway ready, OpenClaw 2026.12.23 (cec13a8)
+
+== with a backup model on the same account
+
+-- after a finished tool, the main model answers: filter
+  chat: "Please WRITE-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Request blocked by content filter: [host]
+    requests: anthropic/claude-sonnet-4.6 -> tool call: write a file, anthropic/claude-sonnet-4.6 -> filter
+    account: auth pause of the whole account, 18 s left
+
+-- after a finished tool, the main model answers: filter
+  chat: "Please READ-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Request blocked by content filter: [host]
+    requests: anthropic/claude-sonnet-4.6 -> tool call: read a file, anthropic/claude-sonnet-4.6 -> filter
+    account: auth pause of the whole account, 18 s left
+
+-- after a finished tool, the main model answers: moderation
+  chat: "Please WRITE-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Your input was flagged by moderation.
+    requests: anthropic/claude-sonnet-4.6 -> tool call: write a file, anthropic/claude-sonnet-4.6 -> moderation
+    account: auth pause of the whole account, 20 s left
+
+-- after a finished tool, the main model answers: moderation
+  chat: "Please READ-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Your input was flagged by moderation.
+    requests: anthropic/claude-sonnet-4.6 -> tool call: read a file, anthropic/claude-sonnet-4.6 -> moderation
+    account: auth pause of the whole account, 17 s left
+
+-- after a finished tool, the main model answers: badkey
+  chat: "Please WRITE-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: User not found.
+    requests: anthropic/claude-sonnet-4.6 -> tool call: write a file, anthropic/claude-sonnet-4.6 -> badkey
+    account: auth pause of the whole account, 17 s left
+
+-- after a finished tool, the main model answers: badkey
+  chat: "Please READ-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: User not found.
+    requests: anthropic/claude-sonnet-4.6 -> tool call: read a file, anthropic/claude-sonnet-4.6 -> badkey
+    account: auth pause of the whole account, 18 s left
+
+== with a backup model on another provider
+
+-- after a finished tool, the main model answers: filter
+  chat: "Please WRITE-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Fine, answered by backup-1
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (auth).
+    requests: anthropic/claude-sonnet-4.6 -> tool call: write a file, anthropic/claude-sonnet-4.6 -> filter, backup-1 -> ok
+    account: auth pause of the whole account, 18 s left
+
+-- after a finished tool, the main model answers: filter
+  chat: "Please READ-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Fine, answered by backup-1
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (auth).
+    requests: anthropic/claude-sonnet-4.6 -> tool call: read a file, anthropic/claude-sonnet-4.6 -> filter, backup-1 -> ok
+    account: auth pause of the whole account, 18 s left
+
+-- after a finished tool, the main model answers: moderation
+  chat: "Please WRITE-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Fine, answered by backup-1
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (auth).
+    requests: anthropic/claude-sonnet-4.6 -> tool call: write a file, anthropic/claude-sonnet-4.6 -> moderation, backup-1 -> ok
+    account: auth pause of the whole account, 12 s left
+
+-- after a finished tool, the main model answers: moderation
+  chat: "Please READ-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Fine, answered by backup-1
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (auth).
+    requests: anthropic/claude-sonnet-4.6 -> tool call: read a file, anthropic/claude-sonnet-4.6 -> moderation, backup-1 -> ok
+    account: auth pause of the whole account, 15 s left
+
+-- after a finished tool, the main model answers: badkey
+  chat: "Please WRITE-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Fine, answered by backup-1
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (auth).
+    requests: anthropic/claude-sonnet-4.6 -> tool call: write a file, anthropic/claude-sonnet-4.6 -> badkey, backup-1 -> ok
+    account: auth pause of the whole account, 12 s left
+
+-- after a finished tool, the main model answers: badkey
+  chat: "Please READ-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Fine, answered by backup-1
+    OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (auth).
+    requests: anthropic/claude-sonnet-4.6 -> tool call: read a file, anthropic/claude-sonnet-4.6 -> badkey, backup-1 -> ok
+    account: auth pause of the whole account, 19 s left
+
+Gateway ready, OpenClaw 2026.12.23 (cec13a8)
+
+== two saved keys, no backup model
+
+-- after a finished tool, the first key answers: filter
+  chat: "Please WRITE-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Fine, answered by anthropic/claude-sonnet-4.6
+    requests: anthropic/claude-sonnet-4.6 (key AAAA) -> tool call: write a file, anthropic/claude-sonnet-4.6 (key AAAA) -> filter, anthropic/claude-sonnet-4.6 (key BBBB) -> ok
+    account: auth pause of the whole account, 18 s left
+
+-- after a finished tool, the first key answers: filter
+  chat: "Please READ-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Fine, answered by anthropic/claude-sonnet-4.6
+    requests: anthropic/claude-sonnet-4.6 (key AAAA) -> tool call: read a file, anthropic/claude-sonnet-4.6 (key AAAA) -> filter, anthropic/claude-sonnet-4.6 (key BBBB) -> ok
+    account: auth pause of the whole account, 21 s left
+
+-- after a finished tool, the first key answers: badkey
+  chat: "Please WRITE-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Fine, answered by anthropic/claude-sonnet-4.6
+    requests: anthropic/claude-sonnet-4.6 (key AAAA) -> tool call: write a file, anthropic/claude-sonnet-4.6 (key AAAA) -> badkey, anthropic/claude-sonnet-4.6 (key BBBB) -> ok
+    account: auth pause of the whole account, 22 s left
+
+-- after a finished tool, the first key answers: badkey
+  chat: "Please READ-FILE and tell me when it is done"
+    OpenClaw: toolCall
+    tool result
+    OpenClaw: Fine, answered by anthropic/claude-sonnet-4.6
+    requests: anthropic/claude-sonnet-4.6 (key AAAA) -> tool call: read a file, anthropic/claude-sonnet-4.6 (key AAAA) -> badkey, anthropic/claude-sonnet-4.6 (key BBBB) -> ok
+    account: auth pause of the whole account, 21 s left
+
+PART 6. Local stand-in: an agent has switched its own chat to the model that then refuses
+
+Gateway ready, OpenClaw 2026.12.23 (cec13a8)
+
+== the person uses openrouter/moonshotai/kimi-k2.6; the agent switches the chat to openrouter/anthropic/claude-sonnet-4.6, which answers "filter" when the request contains FLAGGED-WORD
+  person: "Please use the stronger model for this chat"
+    assistant: toolCall
+    toolResult: {"status":"updated","sessionKey":"agent:main:switch","updated":["model"],"resolved":{"modelProvider":"openrouter","model":"anthropic/claude-sonnet-4.6","agentRuntime":{"id":"openclaw","source":"implicit"},"runtimeSelectionLocked":false,"thinkingLevel":"off","t
+    assistant: Fine, answered by moonshotai/kimi-k2.6
+    requests: moonshotai/kimi-k2.6 -> tool call: switch model, moonshotai/kimi-k2.6 -> ok
+    account: none
+    model of the chat now: openrouter/anthropic/claude-sonnet-4.6
+  person: "Tell me about FLAGGED-WORD"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Request blocked by content filter: [host]
+    OpenClaw: System note: model openrouter/anthropic/claude-sonnet-4.6 failed; reverted to openrouter/moonshotai/kimi-k2.6.
+    requests: anthropic/claude-sonnet-4.6 -> filter
+    account: auth pause of the whole account, 17 s left
+    model of the chat now: openrouter/moonshotai/kimi-k2.6
+  person: "Good morning"
+    assistant: Fine, answered by moonshotai/kimi-k2.6
+    requests: moonshotai/kimi-k2.6 -> ok
+    account: none
+    model of the chat now: openrouter/moonshotai/kimi-k2.6
+  person: "Are you there?"
+    assistant: Fine, answered by moonshotai/kimi-k2.6
+    requests: moonshotai/kimi-k2.6 -> ok
+    account: none
+    model of the chat now: openrouter/moonshotai/kimi-k2.6
+
+== the person's own chat on openrouter/anthropic/claude-sonnet-4.6: one message is refused, then a changed one is sent at once in a new chat with the same model
+  chat 1: "Tell me about FLAGGED-WORD"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Request blocked by content filter: [host]
+    requests: anthropic/claude-sonnet-4.6 -> filter
+    account: auth pause of the whole account, 21 s left
+  chat 2, same model: "Good morning"
+    OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
+    requests: none sent
+    account: auth pause of the whole account, 5 s left
+
