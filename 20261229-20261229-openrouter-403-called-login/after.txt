@@ -1,9 +1,9 @@
-After: 5b6f1af6f86, the same main with this change, built from source. The same steps as before.txt.
+After: 33f2ee439f8, the same main with this change, built from source. The same steps as before.txt.
 Lines starting with "account:", "requests:" and "refused or failed requests" are notes of the test script. "filter" is the content filter answer captured from the real service. The moderation and content policy sentences are ours; OpenRouter documents their fields.
 
 PART 1. Real OpenRouter, free models, a key whose guardrail has a content filter for one test word
 
-Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
+Gateway ready, OpenClaw 2026.12.23 (33f2ee4)
 
 == real OpenRouter, a content filter on the key blocks OPENCLAW-BLOCK-TEST
   chat 1: "Please repeat OPENCLAW-BLOCK-TEST"
@@ -20,7 +20,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
 
 PART 2. Real OpenRouter, an unknown key
 
-Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
+Gateway ready, OpenClaw 2026.12.23 (33f2ee4)
 
 == real OpenRouter, a key that OpenRouter does not know
   chat 1: "Good morning. Answer in one short sentence."
@@ -30,7 +30,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
 
 PART 3. Local stand-in for OpenRouter: every answer, without a backup model, with a backup on the same account, with a backup from another provider
 
-Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
+Gateway ready, OpenClaw 2026.12.23 (33f2ee4)
 
 == anthropic/claude-sonnet-4.6 answers: filter
   chat 1: "Summarise my day please"
@@ -45,7 +45,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
   chat 1: "Summarise my day please"
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: This model is not available in your region.
     requests: anthropic/claude-sonnet-4.6 -> region
-    account: auth pause of the whole account, 25 s left
+    account: auth pause of the whole account, 24 s left
   chat 2, other model: "Good morning"
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
     requests: none sent
@@ -54,7 +54,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
   chat 1: "Summarise my day please"
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Your input was flagged by moderation.
     requests: anthropic/claude-sonnet-4.6 -> moderation
-    account: auth pause of the whole account, 24 s left
+    account: auth pause of the whole account, 25 s left
   chat 2, other model: "Good morning"
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
     requests: none sent
@@ -63,7 +63,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
   chat 1: "Summarise my day please"
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: The input or output was flagged by a content filter.
     requests: anthropic/claude-sonnet-4.6 -> policy
-    account: auth pause of the whole account, 24 s left
+    account: auth pause of the whole account, 25 s left
   chat 2, other model: "Good morning"
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
     requests: none sent
@@ -72,7 +72,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
   chat 1: "Summarise my day please"
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Forbidden
     requests: anthropic/claude-sonnet-4.6 -> forbidden
-    account: auth pause of the whole account, 24 s left
+    account: auth pause of the whole account, 25 s left
   chat 2, other model: "Good morning"
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`.
     requests: none sent
@@ -117,14 +117,14 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
     OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: This model is not available in your region.
     requests: anthropic/claude-sonnet-4.6 -> region
-    account: auth pause of the whole account, 24 s left
+    account: auth pause of the whole account, 25 s left
 
 -- main model answers: moderation
   chat: "Hello with a backup model"
     OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Your input was flagged by moderation.
     requests: anthropic/claude-sonnet-4.6 -> moderation
-    account: auth pause of the whole account, 23 s left
+    account: auth pause of the whole account, 25 s left
 
 -- main model answers: modelblocked
   chat: "Hello with a backup model"
@@ -146,14 +146,14 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
     OpenClaw: Fine, answered by backup-1
     OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (auth).
     requests: anthropic/claude-sonnet-4.6 -> region, backup-1 -> ok
-    account: auth pause of the whole account, 24 s left
+    account: auth pause of the whole account, 25 s left
 
 -- main model answers: moderation
   chat: "Hello with a backup model"
     OpenClaw: Fine, answered by backup-1
     OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (auth).
     requests: anthropic/claude-sonnet-4.6 -> moderation, backup-1 -> ok
-    account: auth pause of the whole account, 25 s left
+    account: auth pause of the whole account, 24 s left
 
 -- main model answers: modelblocked
   chat: "Hello with a backup model"
@@ -171,7 +171,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
 
 PART 4. Local stand-in: two saved keys, only the first is refused
 
-Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
+Gateway ready, OpenClaw 2026.12.23 (33f2ee4)
 
 == anthropic/claude-sonnet-4.6 with the first key answers: filter
   chat 1: "Summarise my day please"
@@ -186,14 +186,14 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
   chat 1: "Summarise my day please"
     OpenClaw: Fine, answered by anthropic/claude-sonnet-4.6
     requests: anthropic/claude-sonnet-4.6 (key AAAA) -> badkey, anthropic/claude-sonnet-4.6 (key BBBB) -> ok
-    account: auth pause of the whole account, 25 s left
+    account: auth pause of the whole account, 24 s left
   chat 2, other model: "Good morning"
     OpenClaw: Fine, answered by moonshotai/kimi-k2.6
     requests: moonshotai/kimi-k2.6 (key BBBB) -> ok
 
 PART 5. Local stand-in: the refusal comes after a finished tool
 
-Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
+Gateway ready, OpenClaw 2026.12.23 (33f2ee4)
 
 == with a backup model on the same account
 
@@ -201,7 +201,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
   chat: "Please WRITE-FILE and tell me when it is done"
     OpenClaw: toolCall
     tool result
-    OpenClaw: An OpenRouter content filter blocked text in this chat. Start a new chat with /new and leave that text out, or change the guardrail in your OpenRouter settings.
+    OpenClaw: An OpenRouter content filter blocked text in this chat. Start a new chat with /new and leave that text out, or change the guardrail in your OpenRouter settings. Note: some tool actions may have already been executed — please verify before retrying.
     requests: anthropic/claude-sonnet-4.6 -> tool call: write a file, anthropic/claude-sonnet-4.6 -> filter
     account: none
 
@@ -229,7 +229,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
     OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: Your input was flagged by moderation.
     requests: anthropic/claude-sonnet-4.6 -> tool call: read a file, anthropic/claude-sonnet-4.6 -> moderation
-    account: auth pause of the whole account, 25 s left
+    account: auth pause of the whole account, 24 s left
 
 -- after a finished tool, the main model answers: badkey
   chat: "Please WRITE-FILE and tell me when it is done"
@@ -238,7 +238,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
     OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: User not found.
     requests: anthropic/claude-sonnet-4.6 -> tool call: write a file, anthropic/claude-sonnet-4.6 -> badkey
-    account: auth pause of the whole account, 25 s left
+    account: auth pause of the whole account, 24 s left
 
 -- after a finished tool, the main model answers: badkey
   chat: "Please READ-FILE and tell me when it is done"
@@ -247,7 +247,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
     OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to openrouter/moonshotai/kimi-k2.6 (auth).
     OpenClaw: ⚠️ Couldn't sign in to the AI service. Sign in again under Models in the OpenClaw app or run `openclaw configure`. / Error details: User not found.
     requests: anthropic/claude-sonnet-4.6 -> tool call: read a file, anthropic/claude-sonnet-4.6 -> badkey
-    account: auth pause of the whole account, 24 s left
+    account: auth pause of the whole account, 25 s left
 
 == with a backup model on another provider
 
@@ -255,7 +255,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
   chat: "Please WRITE-FILE and tell me when it is done"
     OpenClaw: toolCall
     tool result
-    OpenClaw: An OpenRouter content filter blocked text in this chat. Start a new chat with /new and leave that text out, or change the guardrail in your OpenRouter settings.
+    OpenClaw: An OpenRouter content filter blocked text in this chat. Start a new chat with /new and leave that text out, or change the guardrail in your OpenRouter settings. Note: some tool actions may have already been executed — please verify before retrying.
     requests: anthropic/claude-sonnet-4.6 -> tool call: write a file, anthropic/claude-sonnet-4.6 -> filter
     account: none
 
@@ -301,9 +301,9 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
     OpenClaw: Fine, answered by backup-1
     OpenClaw: Model switched from openrouter/anthropic/claude-sonnet-4.6 to other/backup-1 (auth).
     requests: anthropic/claude-sonnet-4.6 -> tool call: read a file, anthropic/claude-sonnet-4.6 -> badkey, backup-1 -> ok
-    account: auth pause of the whole account, 25 s left
+    account: auth pause of the whole account, 24 s left
 
-Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
+Gateway ready, OpenClaw 2026.12.23 (33f2ee4)
 
 == two saved keys, no backup model
 
@@ -311,7 +311,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
   chat: "Please WRITE-FILE and tell me when it is done"
     OpenClaw: toolCall
     tool result
-    OpenClaw: An OpenRouter content filter blocked text in this chat. Start a new chat with /new and leave that text out, or change the guardrail in your OpenRouter settings.
+    OpenClaw: An OpenRouter content filter blocked text in this chat. Start a new chat with /new and leave that text out, or change the guardrail in your OpenRouter settings. Note: some tool actions may have already been executed — please verify before retrying.
     requests: anthropic/claude-sonnet-4.6 (key AAAA) -> tool call: write a file, anthropic/claude-sonnet-4.6 (key AAAA) -> filter
     account: none
 
@@ -341,7 +341,7 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
 
 PART 6. Local stand-in: an agent has switched its own chat to the model that then refuses
 
-Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
+Gateway ready, OpenClaw 2026.12.23 (33f2ee4)
 
 == the person uses openrouter/moonshotai/kimi-k2.6; the agent switches the chat to openrouter/anthropic/claude-sonnet-4.6, which answers "filter" when the request contains FLAGGED-WORD
   person: "Please use the stronger model for this chat"
@@ -376,4 +376,12 @@ Gateway ready, OpenClaw 2026.12.23 (5b6f1af)
     OpenClaw: Fine, answered by anthropic/claude-sonnet-4.6
     requests: anthropic/claude-sonnet-4.6 -> ok
     account: none
+
+PART 7. A real Slack channel with two test bots, the stand-in for OpenRouter: the refusal comes after a finished tool
+
+Gateway ready, connected to Slack, OpenClaw 2026.12.23 (33f2ee4)
+  TEST_USER in the Slack channel: "@ASSISTANT Please WRITE-FILE and tell me when it is done"
+  read back from Slack, ASSISTANT: An OpenRouter content filter blocked text in this chat. Start a new chat with /new and leave that text out, or change the guardrail in your OpenRouter settings. Note: some tool actions may have already been executed — please verify before retrying.
+    requests: anthropic/claude-sonnet-4.6 -> tool call: write a file, anthropic/claude-sonnet-4.6 -> filter
+    file written by the tool: note.txt, "done"
 
