@@ -1,0 +1,167 @@
+This PR at 1ce964418af, built from source. Same computer and steps as before.txt. Unrelated doctor lines are cut.
+
+== old computer, head, OpenClaw 2026.12.23 (1ce9644), 2026-12-29T12:58:39Z
+[exit 0]
+$ openclaw gateway run --port <port>
+Gateway ready
+-- 1 doctor, nothing backed up
+◇  Backups ────────────────────────────────────────────────────────────────╮
+│                                                                          │
+│  No successful backup is recorded.                                       │
+│  Create one now with openclaw backup create.                             │
+│  Schedule full archives with openclaw backup enable --to <location>.     │
+│  Schedule versioned database backups with openclaw backup enable         │
+│  --repository <dir>.                                                     │
+│  Git backups and SQLite snapshots hold only databases. With the default  │
+│  SQLite storage, you also need a full archive from openclaw backup       │
+│  create to start the Gateway on another computer with the restored       │
+│  shared database.                                                        │
+│                                                                          │
+├──────────────────────────────────────────────────────────────────────────╯
+$ openclaw backup git init --repository ~/Backups/openclaw-git
+Git backup repository ready: ~/Backups/openclaw-git
+[exit 0]
+-- 2 schedule
+$ openclaw backup enable --repository ~/Backups/openclaw-git
+Scheduled Git backups enabled: every 24h to ~/Backups/openclaw-git
+These backups hold only databases. With the default SQLite storage, you also need a full archive from openclaw backup create to start the Gateway on another computer with the restored shared database.
+[exit 0]
+  "ok": true,
+  "status": "ok",
+    "status": "ok",
+[exit 0]
+-- 3 doctor, only Git backups so far
+◇  Backups ────────────────────────────────────────────────────────────────╮
+│                                                                          │
+│  No full archive is recorded.                                            │
+│  Git backups and SQLite snapshots hold only databases. With the default  │
+│  SQLite storage, you also need a full archive from openclaw backup       │
+│  create to start the Gateway on another computer with the restored       │
+│  shared database.                                                        │
+│  If another tool backs up the whole state directory, record it with      │
+│  openclaw backup record --status ok --target <label>.                    │
+│                                                                          │
+├──────────────────────────────────────────────────────────────────────────╯
+-- 4 verify
+$ openclaw backup git verify --repository ~/Backups/openclaw-git --global
+Git backup verified: 92392b15785005da80502cd1d9816984df78f6fc
+This check covers only the database. With the default SQLite storage, you also need a full archive from openclaw backup create to start the Gateway on another computer with the restored shared database.
+[exit 0]
+$ openclaw backup git verify --repository ~/Backups/openclaw-git --agent main
+Git backup verified: 92392b15785005da80502cd1d9816984df78f6fc
+[exit 0]
+json keys: manifest targetPath tables excludedTables excludedConfigStateKeyPrefixes commit
+[exit 0]
+$ openclaw backup sqlite verify ~/Backups/openclaw-sqlite/2026-12-29T13-00-49-632Z-06d7d0d0-9448-4fb3-b210-5dc989e254f2/
+SQLite snapshot verified: ~/Backups/openclaw-sqlite/2026-12-29T13-00-49-632Z-06d7d0d0-9448-4fb3-b210-5dc989e254f2 (global)
+This check covers only the database. With the default SQLite storage, you also need a full archive from openclaw backup create to start the Gateway on another computer with the restored shared database.
+[exit 0]
+-- 5 full archive
+[exit 0]
+(doctor: no backup note)
+-- 6 later: an automation, then only a newer Git backup
+[exit 0]
+  "ok": true,
+  "status": "ok",
+    "status": "ok",
+[exit 0]
+(doctor: no backup note)
+(Gateway stopped)
+
+===== Another installation: only the agent database is backed up, then a backup by another tool is recorded =====
+
+== only the agent database, then another tool, OpenClaw 2026.12.23 (1ce9644), 2026-12-29T12:58:39Z
+[exit 0]
+$ openclaw backup git init --repository ~/Backups/agent-git
+Git backup repository ready: ~/Backups/agent-git
+[exit 0]
+$ openclaw backup git create --repository ~/Backups/agent-git --agent main
+Git backup committed: 1505cb697ad09fe4e0505c09e6c74e8634776f06
+[exit 0]
+$ openclaw backup git verify --repository ~/Backups/agent-git --agent main
+Git backup verified: 1505cb697ad09fe4e0505c09e6c74e8634776f06
+[exit 0]
+[exit 0]
+$ openclaw backup sqlite verify ~/Backups/agent-sqlite/2026-12-29T12-59-06-922Z-cc22f9b4-90f5-4a18-83e6-d2d3437116da/
+SQLite snapshot verified: ~/Backups/agent-sqlite/2026-12-29T12-59-06-922Z-cc22f9b4-90f5-4a18-83e6-d2d3437116da (agent:main)
+[exit 0]
+◇  Backups ────────────────────────────────────────────────────────────────╮
+│                                                                          │
+│  No full archive is recorded.                                            │
+│  Git backups and SQLite snapshots hold only databases. With the default  │
+│  SQLite storage, you also need a full archive from openclaw backup       │
+│  create to start the Gateway on another computer with the restored       │
+│  shared database.                                                        │
+│  If another tool backs up the whole state directory, record it with      │
+│  openclaw backup record --status ok --target <label>.                    │
+│                                                                          │
+├──────────────────────────────────────────────────────────────────────────╯
+$ openclaw backup record --status ok --target host-restic
+External backup: host-restic (ok)
+[exit 0]
+(doctor: no backup note)
+
+===== The backups of the first installation in a new home folder; the old home folder was moved away =====
+The full archive is older than the automation "Water the plants"; the Git backup is newer.
+
+== git  2026-12-29T13:02:11Z  OpenClaw 2026.12.23 (1ce9644) 
+[exit 0]
+(onboarded, the fresh Gateway starts)
+(Gateway stopped)
+Git backup restored: ~/restored/openclaw.sqlite (97bf6d69851a0fa7aec23880bdb48f143e482508)
+[exit 0]
+Git backup restored: ~/restored/main.sqlite (97bf6d69851a0fa7aec23880bdb48f143e482508)
+[exit 0]
+(placed ~/.openclaw/state/openclaw.sqlite)
+(placed the restored agent database of main at its usual path)
+$ openclaw gateway run --port <port>
+Gateway ended, exit 78
+Failed migrating shared state database schema: Error: Local credentials do not match the shared database; restore their matched backup. Database: ~/.openclaw/state/openclaw.sqlite
+Client credential migration is incomplete or stale; run openclaw doctor --fix before using this client.
+Gateway failed to start: Client credential migration is incomplete or stale; run openclaw doctor --fix before using this client. | gateway.maintenance_required. Gateway requires state migration. Stop the service with openclaw gateway stop (or its service owner), then run openclaw doctor --fix, then start it again with openclaw gateway start.
+Couldn't connect to OpenClaw.
+Check the Control UI or run `openclaw gateway status` in your terminal.
+[exit 1]
+- Could not read the local device identity, so local device token scopes were not checked: Client credential migration is incomplete or stale; run openclaw doctor --fix before using this client.
+└  Doctor complete.
+[exit 0]
+Doctor stopped because a state migration refused to continue. Resolve the reported migration failure before retrying. Later repairs were not run.
+Failing check state-schema (step-refused): Failed migrating shared state database schema: Error: Local credentials do not match the shared database; restore their matched backup. Database: [redacted-path]
+- Stop the Gateway, preserve the database and its SQLite sidecars, resolve the reported cause, then rerun "openclaw doctor --fix" against the same state/config.
+[exit 1]
+$ openclaw gateway run --port <port>
+Gateway ended, exit 78
+Failed migrating shared state database schema: Error: Local credentials do not match the shared database; restore their matched backup. Database: ~/.openclaw/state/openclaw.sqlite
+Client credential migration is incomplete or stale; run openclaw doctor --fix before using this client.
+Gateway failed to start: Client credential migration is incomplete or stale; run openclaw doctor --fix before using this client. | gateway.maintenance_required. Gateway requires state migration. Stop the service with openclaw gateway stop (or its service owner), then run openclaw doctor --fix, then start it again with openclaw gateway start.
+(Gateway stopped)
+
+== archive+git  2026-12-29T13:02:11Z  OpenClaw 2026.12.23 (1ce9644) 
+[exit 0]
+(onboarded, the fresh Gateway starts)
+(Gateway stopped)
+$ openclaw backup restore ~/Backups/full/2026-12-29T22-00-54.659+09-00-openclaw-backup.tar.gz --target ~/restored-openclaw
+Backup archive restored to staging: ~/restored-openclaw
+Verified archive: ~/Backups/full/2026-12-29T22-00-54.659+09-00-openclaw-backup.tar.gz
+Archive root: 2026-12-29T22-00-54.659+09-00-openclaw-backup
+(the restored settings name the home folder: another one)
+(edited openclaw.json: old home folder replaced by the new one)
+└  Doctor complete.
+[exit 0]
+Git backup restored: ~/restored/openclaw.sqlite (97bf6d69851a0fa7aec23880bdb48f143e482508)
+[exit 0]
+Git backup restored: ~/restored/main.sqlite (97bf6d69851a0fa7aec23880bdb48f143e482508)
+[exit 0]
+(placed ~/.openclaw/state/openclaw.sqlite)
+(placed the restored agent database of main at its usual path)
+$ openclaw gateway run --port <port>
+Gateway ready
+$ openclaw health
+Agents: main (default)
+No sessions found.
+[exit 0]
+00d16580-4037-4d0c-b90f-cf1c4aada64a -                        Water the plants         cron 0 9 * * 6 (exact) 
+[exit 0]
+[exit 0]
+(Gateway stopped)
+
