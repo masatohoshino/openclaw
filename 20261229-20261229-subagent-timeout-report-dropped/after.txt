@@ -1,4 +1,4 @@
-OpenClaw built from 2c309c4e69a786934859787ebb07d94b3858a9fd (this pull request; the build has the same production code; later commits changed only tests)
+OpenClaw built from bf2dd47d063 (an earlier commit of this pull request)
 Linux, Node 24.24. Each block is one conversation, read with chat.history. Seconds count from the person's message.
 
 == Real model: Ollama 0.40.21, qwen3.5:9b, agents.defaults.subagents.runTimeoutSeconds = 60, tools.deny = sessions_create, ask_user
@@ -8,6 +8,7 @@ Linux, Node 24.24. Each block is one conversation, read with chat.history. Secon
   + 18s assistant: "The subagent task has been spawned successfully. It's working on writing the 3000-word Kyoto travel guide. I'll wait for the completion event before responding to you with the results."
   + 96s [the assistant is told about the sub-agent]
   +100s assistant: "The subagent task timed out without producing output. The Kyoto travel guide wasn't written. Let me try writing it directly now using exec with a shell command to generate the content: | toolCall"
+  (the same turn goes on after a command that failed; the Gateway handed over one timeout)
   +102s assistant: "The subagent timed out without producing the Kyoto travel guide. Let me try a different approach - I'll use `web_fetch` or find another way to generate this content for you. | toolCall"
   messages from the assistant after its promise, 100s watched: 2
 
@@ -21,6 +22,7 @@ Linux, Node 24.24. Each block is one conversation, read with chat.history. Secon
   +  9s assistant: "The subagent has been spawned successfully. The child session is working on writing a detailed 3000-word travel guide to Kyoto. I'll wait for the completion event and report back when it's done or if there are any issues."
   + 87s [the assistant is told about the sub-agent]
   + 93s assistant: "The subagent timed out after 58 seconds while attempting to write the travel guide to Kyoto. Since it failed to complete within the timeout limit and produced no output, I'll need to try an alternative approach.\n\nLet me check if I can complete this task directly or spawn a new subagent with adjusted settings: | toolCall"
+  (the same turn goes on: the model started a second sub-agent)
   + 95s assistant: "I've spawned a new subagent with an extended 5-minute timeout and a more structured task description that should help it complete the travel guide to Kyoto within the allotted time. I'll wait for this run to complete before providing my response."
   messages from the assistant after its promise, 100s watched: 2
 
@@ -132,3 +134,22 @@ Linux, Node 24.24. Each block is one conversation, read with chat.history. Secon
   + 28s [the assistant is told about the sub-agent]
   + 31s assistant: 'UPDATE FOR YOU: the helper ended.'
   messages from the assistant after its promise, 50s watched: 1
+
+== At ebe7ac65eaaf4a837f58fb215b35750cc191af00 (the head adds only a test to it)
+
+The packed head, scripted model. A direct call, then sub-agents with a 5 s limit.
+
+$ openclaw gateway call agent --expect-final --timeout 50000 --json --params '{"message":"...","sessionKey":"agent:main:lane","timeout":5,"idempotencyKey":"...","lane":"subagent"}'
+{
+  "runId": "...",
+  "status": "timeout",
+  "summary": "Subagent run timed out",
+  "stopReason": "timeout"
+}
+exit code 0
+
+A second call, without --json, printed the same status, summary and stopReason; its exit code was not recorded.
+
+One sub-agent, limit during a model answer: 4 of 4 reported, once each.
+Three at once, limit during a command: 3 of 3 reported, once each.
+Status given to the assistant in all 7: "timed out: Subagent run timed out"
