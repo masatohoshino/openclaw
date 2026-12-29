@@ -176,3 +176,98 @@ Warning: Git backup committed, but push failed
 │                                                                          │
 ├──────────────────────────────────────────────────────────────────────────╯
 (Gateway stopped)
+
+===== A replacement computer with a real systemd user service: archive of the published 2026.11.4, newer Git backup =====
+OpenClaw installed the service itself. It was stopped before the archive went in. The old computer made the archive with 2026.11.4 and the automation "Old reminder", upgraded to this PR, removed that automation, added "Water the plants" and made the Git backup.
+
+----- the old computer -----
+== old computer, OpenClaw 2026.11.4 (d843d6a)
+[exit 0]
+$ openclaw gateway run --port <port>
+Gateway ready
+[exit 0]
+[exit 0]
+(Gateway stopped)
+-- upgrade to OpenClaw 2026.12.23 (12deb57)
+
+[exit 0]
+$ openclaw gateway run --port <port>
+Gateway ready
+[exit 0]
+[exit 0]
+Water the plants
+[exit 0]
+[exit 0]
+Git backup committed: 18da73443d41bbf1e30efe85e56f64716b6a98ba
+[exit 0]
+(Gateway stopped)
+
+----- the replacement computer -----
+== new computer, OpenClaw 2026.12.23 (12deb57), profile "restore"
+[exit 0]
+[exit 0]
+(Gateway answers)
+$ systemctl --user is-active openclaw-gateway-restore.service
+active
+$ openclaw gateway stop --force
+Stopped systemd service: openclaw-gateway-restore.service
+[exit 0]
+$ systemctl --user is-active openclaw-gateway-restore.service
+inactive
+$ systemctl --user is-enabled openclaw-gateway-restore.service
+enabled
+Backup archive restored to staging: ~/restored-openclaw
+[exit 0]
+(openclaw.json: folders and port of the old computer replaced)
+
+-- (a) openclaw doctor --fix, before the newer databases are in place
+(state of the archive in place, steps 1 to 5)
+$ systemctl --user is-active openclaw-gateway-restore.service
+inactive
+(client/credentials.sqlite: missing)
+$ openclaw doctor --fix --non-interactive
+Restarted systemd service: openclaw-gateway-restore.service
+Gateway restarted and verified after Doctor maintenance.
+[exit 0]
+$ systemctl --user is-active openclaw-gateway-restore.service
+active
+(client/credentials.sqlite: there)
+(Gateway answers)
+$ systemctl --user is-active openclaw-gateway-restore.service
+active
+<id> - Old reminder every 1m in <1m <1m ago ok (suppressed) isolated announce -> last
+[exit 0]
+(recorded runs of "Old reminder" since then, both with status ok: 2)
+
+-- (b) the same with OPENCLAW_SERVICE_REPAIR_POLICY=external
+(state of the archive in place, steps 1 to 5)
+$ systemctl --user is-active openclaw-gateway-restore.service
+inactive
+(client/credentials.sqlite: missing)
+$ OPENCLAW_SERVICE_REPAIR_POLICY=external openclaw doctor --fix --non-interactive
+[exit 0]
+$ systemctl --user is-active openclaw-gateway-restore.service
+inactive
+(client/credentials.sqlite: there)
+Git backup restored: ~/restored/openclaw.sqlite (18da73443d41bbf1e30efe85e56f64716b6a98ba)
+[exit 0]
+Git backup restored: ~/restored/main.sqlite (18da73443d41bbf1e30efe85e56f64716b6a98ba)
+[exit 0]
+(newer databases in place, the old ones moved aside)
+└  Doctor complete.
+[exit 0]
+$ systemctl --user is-active openclaw-gateway-restore.service
+inactive
+$ openclaw gateway start
+Started systemd service: openclaw-gateway-restore.service
+[exit 0]
+(Gateway answers)
+$ systemctl --user is-active openclaw-gateway-restore.service
+active
+<id> - Water the plants cron 0 9 * * 6 (exact) in 3d - idle isolated announce -> last
+[exit 0]
+
+-- (a) and (b) done; service removed
+[exit 0]
+Removed systemd service: ~/.config/systemd/user/openclaw-gateway-restore.service
+[exit 0]
