@@ -1,0 +1,158 @@
+Before: main at 697423a6500
+
+The real `openclaw configure --section plugins` in a terminal. "Plugin settings" are the values under plugins.entries.<id>.config in openclaw.json.
+
+=== What the two Skill Workshop questions look like, before a key is pressed ===
+
+◆  Skill Workshop Autonomous Mode — Controls background learning: "auto" lets agents save and update Workshop
+│  skills after substantial work, and archives learned skills unused for 30 days. Every change is recorded and
+│   undoable. "propose" saves what background reviews would change as drafts instead; review them with /learn
+│  drafts. "off" disables background learning. Default: "auto".
+│  ● "off"
+│  ○ "propose"
+│  ○ "auto"
+│  ↑/↓ to navigate • Enter: confirm
+└
+
+◆  Skill Workshop Channel Notices — Post background review notices to channel conversations, except Slack,
+│  with an Undo button (default: false); the web app shows that message as plain text. When disabled, notices
+│  appear only as the Learned row in the web app chat. Saying "undo" works either way.
+│  ○ Yes / ● No
+└
+
+=== The whole run of the first case ===
+
+[a warning about the Node.js version of the test machine left out]
+│
+◇
+OpenClaw 2026.12.23 (697423a) — Your AI assistant, now without the $3,499 headset.
+┌  OpenClaw configure
+│
+◇  Existing config detected ─╮
+│                            │
+│  Gateway: local            │
+│                            │
+├────────────────────────────╯
+│
+◇  Select plugin to configure
+│  Skill Workshop
+│
+◇  Skill Workshop Autonomous Mode — Controls background learning: "auto" lets agents save and update Workshop
+│  skills after substantial work, and archives learned skills unused for 30 days. Every change is recorded and
+│   undoable. "propose" saves what background reviews would change as drafts instead; review them with /learn
+│  drafts. "off" disables background learning. Default: "auto".
+│  "off"
+│
+◇  Skill Workshop Channel Notices — Post background review notices to channel conversations, except Slack,
+│  with an Undo button (default: false); the web app shows that message as plain text. When disabled, notices
+│  appear only as the Learned row in the web app chat. Saying "undo" works either way.
+│  Yes
+Updated config: ~/.openclaw/openclaw.json
+  Backup: ~/.openclaw/openclaw.json.bak
+│
+└  Configuration updated.
+[exit code 0]
+
+=== All cases ===
+
+Skill Workshop: Enter at the mode, Yes to channel notices  (exit 0)
+  plugin settings before: {}
+  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "off", "channelNotices": true}}}
+  `openclaw skills workshop list` before: Agent: main  Mode: auto
+  `openclaw skills workshop list` after:  Agent: main  Mode: off
+
+Skill Workshop: Enter at both questions  (exit 0)
+  plugin settings before: {}
+  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "off", "channelNotices": false}}}
+  `openclaw skills workshop list` before: Agent: main  Mode: auto
+  `openclaw skills workshop list` after:  Agent: main  Mode: off
+
+Skill Workshop: "off" chosen on purpose, then Enter  (exit 0)
+  plugin settings before: {}
+  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "off", "channelNotices": false}}}
+  `openclaw skills workshop list` before: Agent: main  Mode: auto
+  `openclaw skills workshop list` after:  Agent: main  Mode: off
+
+Skill Workshop: Enter, then No chosen on purpose  (exit 0)
+  plugin settings before: {}
+  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "off", "channelNotices": false}}}
+  `openclaw skills workshop list` before: Agent: main  Mode: auto
+  `openclaw skills workshop list` after:  Agent: main  Mode: off
+
+Skill Workshop with saved values: Enter at both  (exit 0)
+  plugin settings before: {"skill-workshop": {"autonomous": {"mode": "propose", "channelNotices": true}}}
+  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "propose", "channelNotices": true}}}
+  `openclaw skills workshop list` before: Agent: main  Mode: propose
+  `openclaw skills workshop list` after:  Agent: main  Mode: propose
+
+Skill Workshop with saved values: both changed  (exit 0)
+  plugin settings before: {"skill-workshop": {"autonomous": {"mode": "propose", "channelNotices": true}}}
+  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "auto", "channelNotices": false}}}
+  `openclaw skills workshop list` before: Agent: main  Mode: propose
+  `openclaw skills workshop list` after:  Agent: main  Mode: auto
+
+xAI: Enter at all 14 questions  (exit 0)
+  plugin settings before: {}
+  plugin settings after:  {"xai": {"webSearch": {"inlineCitations": false}, "codeExecution": {"enabled": false}, "xSearch": {"enabled": false, "inlineCitations": false}}}
+
+xAI: No to X search, Enter at the rest  (exit 0)
+  plugin settings before: {}
+  plugin settings after:  {"xai": {"webSearch": {"inlineCitations": false}, "codeExecution": {"enabled": false}, "xSearch": {"enabled": false, "inlineCitations": false}}}
+
+xAI with X search saved as No and code execution as Yes: Enter at all  (exit 0)
+  plugin settings before: {"xai": {"xSearch": {"enabled": false}, "codeExecution": {"enabled": true}}}
+  plugin settings after:  {"xai": {"xSearch": {"enabled": false, "inlineCitations": false}, "codeExecution": {"enabled": true}, "webSearch": {"inlineCitations": false}}}
+
+A plugin of my own, with a required choice and a required yes/no inside an optional "server" object: Enter at all  (exit 0)
+  plugin settings before: {"own-demo": null}
+  plugin settings after:  {"own-demo": {"server": {"level": "low", "consent": false}, "color": "red", "verbose": false, "onByDefault": false}}
+
+The same plugin, with a text typed for the host: Enter at the rest  (exit 0)
+  plugin settings before: {"own-demo": null}
+  plugin settings after:  {"own-demo": {"server": {"host": "example", "level": "low", "consent": false}, "color": "red", "verbose": false, "onByDefault": false}}
+
+A second plugin of my own: once a host is set, a choice (if/then) and a yes/no (dependentRequired) become required. Enter at all  (exit 0)
+  plugin settings before: {"own-linked": null}
+  plugin settings after:  {"own-linked": {"link": {"level": "low", "secure": false}, "verbose": false}}
+
+The same plugin, with a text typed for the host: Enter at the rest  (exit 0)
+  plugin settings before: {"own-linked": null}
+  plugin settings after:  {"own-linked": {"link": {"host": "example", "level": "low", "secure": false}, "verbose": false}}
+
+A third plugin of my own: an optional group "link" with a host and a required group "server" that holds only an optional yes/no and an optional choice. A text typed for the host, Enter at the rest  (exit 0)
+  plugin settings before: {"own-group": null}
+  plugin settings after:  {"own-group": {"link": {"host": "example", "server": {"verbose": false, "level": "low"}}}}
+
+ACPX Runtime: Enter at all  (exit 0)
+  plugin settings before: {"acpx": null}
+  plugin settings after:  {"acpx": {"permissionMode": "approve-all", "nonInteractivePermissions": "deny", "piSessionCatalog": {"enabled": false}}}
+
+Memory Wiki, whose schema uses anything beyond a short list of basic keywords: Enter at all  (exit 0)
+  plugin settings before: {"memory-wiki": null}
+  plugin settings after:  {"memory-wiki": {"vaultMode": "isolated", "vault": {"scope": "global", "renderMode": "native"}, "obsidian": {"useOfficialCli": false}, "bridge": {"enabled": false, "ownership": "sandboxed-only", "readMemoryArtifacts": false}, "unsafeLocal": {"allowPrivateMemoryCoreAccess": false}, "context": {"includeCompiledDigestPrompt": false}}}
+
+=== Letter keys at Skill Workshop Channel Notices (Enter at the mode first) ===
+
+Key y: answers at once  (exit 0)
+  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "off", "channelNotices": true}}}
+
+Key n: answers at once  (exit 0)
+  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "off", "channelNotices": false}}}
+
+Key q, which matches nothing: the list after the key, then Enter  (exit 0)
+  ◆  Skill Workshop Channel Notices — Post background review notices to channel conversations, except Slack,
+  │  with an Undo button (default: false); the web app shows that message as plain text. When disabled, notices
+  │  appear only as the Learned row in the web app chat. Saying "undo" works either way.
+  │  ○ Yes / ● No
+  └
+  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "off", "channelNotices": false}}}
+
+=== With a running Gateway and a scripted model ===
+
+The config from the first case, one agent turn with 11 tool calls, then 40 seconds of waiting:
+model requests during the turn: 12; in the 40 s after it: 0
+
+=== Classic onboarding: `openclaw onboard --classic --flow manual`, Skill Workshop chosen at the plugin step, Enter at its questions ===
+
+[onboard run 1] exit 0; plugin step offers Skill Workshop: True; saved for skill-workshop: {"config": {"autonomous": {"mode": "off", "channelNotices": false}}}
+[onboard run 2] exit 0; plugin step offers Skill Workshop: False; saved for skill-workshop: {"config": {"autonomous": {"mode": "off", "channelNotices": false}}}
