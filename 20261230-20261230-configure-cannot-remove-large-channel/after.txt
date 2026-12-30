@@ -1,4 +1,4 @@
-After: this pull request at cea742daa9bc1cecd79831bc5e38e5990b9999f6. "->" shows the answer given at each prompt.
+After: this pull request at bad1ae5797e5ad19485e0f485c4a2813ed36afa8. "->" shows the answer given at each prompt.
 
 == remove ==
   Channel setup  ->  Remove channel config
@@ -77,11 +77,25 @@ After: this pull request at cea742daa9bc1cecd79831bc5e38e5990b9999f6. "->" shows
   │  Discord selected for removal from config.          │
   │  The config changed while the wizard was open. If this save is refused, run the command  │
   │  again.                                                                                  │
-  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6849->804). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T14-11-51-915Z.
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6849->576). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T17-27-15-347Z.
   OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
   exit code 1
   config before: 6411 bytes; channels: discord (token: yes, channels with rules: 30)
   config after:  6849 bytes; channels: defaults; discord (token: yes, channels with rules: 30); slack (token: yes, channels with rules: 0)
+
+== another channel added while the wizard is open, small Discord config ==
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
+  │  Discord selected for removal from config.          │
+  │  The config changed while the wizard was open. If this save is refused, run the command  │
+  │  again.                                                                                  │
+  Updated config: ~/.openclaw/openclaw.json
+    Backup: ~/.openclaw/openclaw.json.bak
+  └  Configuration updated.
+  exit code 0
+  config before: 515 bytes; channels: discord (token: yes, channels with rules: 0)
+  config after:  645 bytes; channels: none
 
 == an account added to the removed channel while the wizard is open ==
   Where will the Gateway run?  ->  Local (this machine)
@@ -92,7 +106,7 @@ After: this pull request at cea742daa9bc1cecd79831bc5e38e5990b9999f6. "->" shows
   │  Discord selected for removal from config.          │
   │  The config changed while the wizard was open. If this save is refused, run the command  │
   │  again.                                                                                  │
-  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6527->499). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T14-04-08-513Z.
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6527->499). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T17-21-41-665Z.
   OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
   exit code 1
   gateway.mode before: local, port 19001; saved by another process during the question: local, port 19001; after: local, port 19001
@@ -107,7 +121,7 @@ After: this pull request at cea742daa9bc1cecd79831bc5e38e5990b9999f6. "->" shows
   │  Discord selected for removal from config.          │
   │  The config changed while the wizard was open. If this save is refused, run the command  │
   │  again.                                                                                  │
-  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6430->499). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T14-04-07-914Z.
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6430->499). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T17-21-41-559Z.
   OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
   exit code 1
   gateway.mode before: local, port 19001; saved by another process during the question: local, port 19002; after: local, port 19002
@@ -122,7 +136,7 @@ After: this pull request at cea742daa9bc1cecd79831bc5e38e5990b9999f6. "->" shows
   │  Discord selected for removal from config.          │
   │  The config changed while the wizard was open. If this save is refused, run the command  │
   │  again.                                                                                  │
-  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6532->601). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T14-04-20-095Z.
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6532->601). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T17-21-41-396Z.
   OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
   exit code 1
   gateway.mode before: local, port 19001; saved by another process during the question: remote, port 19001; after: remote, port 19001
@@ -137,10 +151,56 @@ After: this pull request at cea742daa9bc1cecd79831bc5e38e5990b9999f6. "->" shows
   │  Discord selected for removal from config.          │
   │  The config changed while the wizard was open. If this save is refused, run the command  │
   │  again.                                                                                  │
-  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6467->535). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T14-07-33-641Z.
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6467->535). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T17-22-47-121Z.
   OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
   exit code 1
   gateway.mode before: not set; saved by another process during the question: remote; after: remote
+  config after:  byte for byte what the other process saved
+
+== remote and a Slack config larger than Discord, from the menu ==
+  Where will the Gateway run?  ->  Local (this machine)
+  What do you want to configure?  ->  Channels
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
+  │  Gateway: on :19001        │
+  │  Discord selected for removal from config.          │
+  │  The config changed while the wizard was open. If this save is refused, run the command  │
+  │  again.                                                                                  │
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:20751->600). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T17-13-12-873Z.
+  OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
+  exit code 1
+  gateway.mode before: not set, port 19001; saved by another process during the question: remote, port 19001; after: remote, port 19001
+  config after:  byte for byte what the other process saved
+
+== remote and a Slack config larger than Discord, then daemon ==
+  Where will the Gateway run?  ->  Local (this machine)
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
+  │  Gateway: local on :19001  │
+  │  Discord selected for removal from config.          │
+  │  The config changed while the wizard was open. If this save is refused, run the command  │
+  │  again.                                                                                  │
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:20751->601). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T17-10-16-219Z.
+  OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
+  exit code 1
+  gateway.mode before: local, port 19001; saved by another process during the question: remote, port 19001; after: remote, port 19001
+  config after:  byte for byte what the other process saved
+
+== gateway.port and a Slack config larger than Discord, then health ==
+  Where will the Gateway run?  ->  Local (this machine)
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
+  │  Gateway: local on :19001  │
+  │  Discord selected for removal from config.          │
+  │  The config changed while the wizard was open. If this save is refused, run the command  │
+  │  again.                                                                                  │
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:20649->499). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T17-07-01-727Z.
+  OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
+  exit code 1
+  gateway.mode before: local, port 19001; saved by another process during the question: local, port 19002; after: local, port 19002
   config after:  byte for byte what the other process saved
 
 == a syntax error in the file while the wizard is open ==
@@ -150,25 +210,11 @@ After: this pull request at cea742daa9bc1cecd79831bc5e38e5990b9999f6. "->" shows
   │  Discord selected for removal from config.          │
   │  The config changed while the wizard was open. If this save is refused, run the command  │
   │  again.                                                                                  │
-  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6520->315). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T14-10-18-731Z.
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6520->315). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T17-25-29-651Z.
   OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
   exit code 1
   config before the question: 6411 bytes; saved with a syntax error meanwhile: 6520 bytes
   config after:  byte for byte the file with the syntax error
-
-== another channel added while the wizard is open, small Discord config ==
-  Channel setup  ->  Remove channel config
-  Remove which channel config?  ->  Discord
-  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
-  │  Discord selected for removal from config.          │
-  │  The config changed while the wizard was open. If this save is refused, run the command  │
-  │  again.                                                                                  │
-  Updated config: ~/.openclaw/openclaw.json
-    Backup: ~/.openclaw/openclaw.json.bak
-  └  Configuration updated.
-  exit code 0
-  config before: 515 bytes; channels: discord (token: yes, channels with rules: 0)
-  config after:  873 bytes; channels: defaults; slack (token: yes, channels with rules: 0)
 
 == delete config, one of three Feishu accounts ==
   Channel setup  ->  Add or update channels
@@ -177,7 +223,7 @@ After: this pull request at cea742daa9bc1cecd79831bc5e38e5990b9999f6. "->" shows
   Feishu account  ->  default (primary)
   Delete Feishu account "default (primary)"?  ->  Yes
   Select a channel  ->  Finished
-  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6147->480). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T14-12-55-608Z.
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6147->480). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T17-28-25-426Z.
   OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
   exit code 1
   config before: 6147 bytes; channels: feishu (accounts: default, work, shop; group rules: 30)
