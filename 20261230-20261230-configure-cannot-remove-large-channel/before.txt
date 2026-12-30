@@ -70,7 +70,19 @@ Before: main at c48eb85f800. "->" shows the answer given at each prompt.
   config before the question: 6411 bytes; saved with a syntax error meanwhile: 6520 bytes
   config after:  byte for byte the file with the syntax error
 
-== two sections ==
+== channels and health together ==
+  Where will the Gateway run?  ->  Local (this machine)
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
+  │  Discord selected for removal from config.          │
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6411->480). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T09-01-03-408Z.
+  OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
+  exit code 1
+  config before: 6410 bytes; channels: discord (token: yes, channels with rules: 30)
+  config after:  unchanged
+
+== two sections, with a changed web answer ==
   Enable the web_search tool?  ->  No
   Enable the web_fetch tool?  ->  Yes
   Channel setup  ->  Remove channel config
@@ -82,6 +94,19 @@ Before: main at c48eb85f800. "->" shows the answer given at each prompt.
   exit code 1
   config before: 6411 bytes; channels: discord (token: yes, channels with rules: 30)
   config after:  unchanged
+
+== gateway.mode remote saved by another process while the wizard is open ==
+  Where will the Gateway run?  ->  Local (this machine)
+  What do you want to configure?  ->  Channels
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
+  │  Discord selected for removal from config.          │
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6467->535). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T09-00-25-496Z.
+  OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
+  exit code 1
+  gateway.mode before: not set; saved by another process during the question: remote; after: remote
+  config after:  byte for byte what the other process saved
 
 == delete config, one of three Feishu accounts ==
   Channel setup  ->  Add or update channels
