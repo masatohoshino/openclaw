@@ -1,0 +1,112 @@
+After: this pull request at 631633b7912f16e45072a029453c0a4535c83420. "->" shows the answer given at each prompt.
+
+== remove ==
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
+  │  Discord selected for removal from config.          │
+  Config write anomaly: ~/.openclaw/openclaw.json (size-drop:6411->480)
+  Updated config: ~/.openclaw/openclaw.json
+    Backup: ~/.openclaw/openclaw.json.bak
+  └  Configuration updated.
+  exit code 0
+  config before: 6411 bytes; channels: discord (token: yes, channels with rules: 30)
+  config after:  480 bytes; channels: none
+
+== remove, from the menu ==
+  Where will the Gateway run?  ->  Local (this machine)
+  What do you want to configure?  ->  Channels
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
+  What do you want to configure?  ->  Done
+  │  Discord selected for removal from config.          │
+  Config write anomaly: ~/.openclaw/openclaw.json (size-drop:6411->480)
+  Updated config: ~/.openclaw/openclaw.json
+    Backup: ~/.openclaw/openclaw.json.bak
+  └  Configuration updated.
+  exit code 0
+  config before: 6411 bytes; channels: discord (token: yes, channels with rules: 30)
+  config after:  480 bytes; channels: none
+
+== declined ==
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  No
+  Remove which channel config?  ->  Done
+  Updated config: ~/.openclaw/openclaw.json
+    Backup: ~/.openclaw/openclaw.json.bak
+  └  Configuration updated.
+  exit code 0
+  config before: 6411 bytes; channels: discord (token: yes, channels with rules: 30)
+  config after:  6707 bytes; channels: discord (token: yes, channels with rules: 30)
+
+== a second channel added while the wizard is open ==
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
+  │  Discord selected for removal from config.          │
+  Config write anomaly: ~/.openclaw/openclaw.json (size-drop:6849->804)
+  Updated config: ~/.openclaw/openclaw.json
+    Backup: ~/.openclaw/openclaw.json.bak
+  └  Configuration updated.
+  exit code 0
+  config before: 6411 bytes; channels: discord (token: yes, channels with rules: 30)
+  config after:  804 bytes; channels: defaults; slack (token: yes, channels with rules: 0)
+
+== the same, with a small Discord config ==
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
+  │  Discord selected for removal from config.          │
+  Updated config: ~/.openclaw/openclaw.json
+    Backup: ~/.openclaw/openclaw.json.bak
+  └  Configuration updated.
+  exit code 0
+  config before: 515 bytes; channels: discord (token: yes, channels with rules: 0)
+  config after:  873 bytes; channels: defaults; slack (token: yes, channels with rules: 0)
+
+== a syntax error in the file while the wizard is open ==
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
+  │  Discord selected for removal from config.          │
+  Config became invalid while setup was open. This change was not saved. Fix the file or run `openclaw doctor --fix`, then try again.
+  exit code 1
+  config before the question: 6411 bytes; saved with a syntax error meanwhile: 6520 bytes
+  config after:  byte for byte the file with the syntax error
+
+== two sections ==
+  Enable the web_search tool?  ->  No
+  Enable the web_fetch tool?  ->  Yes
+  Channel setup  ->  Remove channel config
+  Remove which channel config?  ->  Discord
+  Delete Discord configuration from ~/.openclaw/openclaw.json?  ->  Yes
+  │  Discord selected for removal from config.          │
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6411->618). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T06-53-01-735Z.
+  OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
+  exit code 1
+  config before: 6411 bytes; channels: discord (token: yes, channels with rules: 30)
+  config after:  unchanged
+
+== delete config, one of three Feishu accounts ==
+  Channel setup  ->  Add or update channels
+  Select a channel  ->  Feishu/Lark (飞书)
+  Feishu already configured. What do you want to do?  ->  Delete config
+  Feishu account  ->  default (primary)
+  Delete Feishu account "default (primary)"?  ->  Yes
+  Select a channel  ->  Finished
+  Config write rejected: ~/.openclaw/openclaw.json (size-drop:6147->480). Rejected payload saved to ~/.openclaw/openclaw.json.rejected.2026-12-30T06-53-18-587Z.
+  OpenClaw blocked this config update because it looked like it could overwrite or remove existing settings. Your current config was left unchanged. Correct the proposed update so it preserves existing settings, then retry. If the saved config is already invalid, run openclaw doctor --fix first.
+  exit code 1
+  config before: 6147 bytes; channels: feishu (accounts: default, work, shop; group rules: 30)
+  config after:  unchanged
+
+== Gateway running on the same config (Discord turned off), then restarted ==
+  config before: 6454 bytes; channels: discord
+  Configuration updated.
+  exit code 0
+  Gateway log: config change detected; evaluating reload (meta.migrations, channels.discord, wizard)
+  Gateway log: config hot reload applied (channels.discord)
+  while the Gateway goes on running: 523 bytes; channels: none
+  after a Gateway restart: 523 bytes; channels: none
