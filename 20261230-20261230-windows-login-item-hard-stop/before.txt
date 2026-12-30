@@ -1,0 +1,105 @@
+Windows 11, standard user account, Node 26.15.1. The Gateway was installed with "openclaw gateway install",
+which reported "Installed Windows login item". All commands ran in the signed-in desktop session.
+Build: main at 0a97bc00fbc, packed and installed with npm.
+Real: the Gateway, the login item, the commands. Local stand-ins: the model (it waits 40 s before it answers)
+and the Telegram server. Times are local; log lines are selected and shortened, paths are replaced by <path>.
+
+=== 1. Stop while the assistant is answering, then start
+12:24:00 Telegram, person: slow question bs1
+12:24:15 $ openclaw gateway stop --force
+12:24:24   command returned, exit 0
+12:24:25 $ openclaw gateway start
+12:25:04   log [gateway] previous Gateway run ended unexpectedly: cause unknown, last heartbeat after 45s, version 2026.12.23 (0a97bc0)
+12:25:09   log [gateway] Skipped restart resume for agent:main:main: OperatorRefusalError: OpenClaw did not run your saved work. The original requester's sign-in was not saved, so its permissions cannot be checked. Send a new message to start the task with your current permissions.
+12:25:09   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":0,"parked":0,"skipped":1,"reasons":{"admission-failed":1}}]
+  Gateway run record: started 12:23:36, outcome=none (counted as a crash)
+
+=== 2. The same, second run
+13:18:54 Telegram, person: slow question bs3
+13:19:01 $ openclaw gateway stop --force
+13:19:11   command returned, exit 0
+13:19:12 $ openclaw gateway start
+13:19:50   log [gateway] previous Gateway run ended unexpectedly: cause unknown, last heartbeat after 6m45s, version 2026.12.23 (0a97bc0)
+13:19:55   log [gateway] Skipped restart resume for agent:main:main: OperatorRefusalError: OpenClaw did not run your saved work. The original requester's sign-in was not saved, so its permissions cannot be checked. Send a new message to start the task with your current permissions.
+13:19:55   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":0,"parked":0,"skipped":1,"reasons":{"admission-failed":1}}]
+  Gateway run record: started 13:18:42, outcome=none (counted as a crash)
+
+=== 3. Restart while the assistant is answering
+12:26:08 Telegram, person: slow question br1
+12:26:18 $ openclaw gateway restart
+12:26:39   log [gateway/lifecycle] gateway boot: kind=crash previousExit=unclean
+12:26:39   log [gateway] gateway restart-loop breaker tripped: 3 unclean boot(s) within 300000ms; suppressing channel/provider account auto-start. Inspect the stability bundle and fix the startup crash before restarting the service. Start a channel manually with: openclaw gateway call channels.start --params '{"channel":"<id>"}'
+12:26:55   log [channels/telegram] channel autostart suppressed by crash-loop breaker; refusing automatic start for telegram. Start a channel manually with: openclaw gateway call channels.start --params '{"channel":"telegram"}'
+12:26:57   log [gateway] previous Gateway run ended unexpectedly: cause unknown, last heartbeat after 1m30s, version 2026.12.23 (0a97bc0)
+12:27:00   command returned, exit 0
+12:27:02   log [gateway] Skipped restart resume for agent:main:main: OperatorRefusalError: OpenClaw did not run your saved work. The original requester's sign-in was not saved, so its permissions cannot be checked. Send a new message to start the task with your current permissions.
+12:27:02   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":0,"parked":0,"skipped":1,"reasons":{"admission-failed":1}}]
+12:27:48   log [gateway/health-monitor] [telegram:default] health-monitor: channel autostart suppressed; treating as expected stopped
+  Gateway run record: started 12:24:45, outcome=none (counted as a crash)
+
+=== 4. The same, second run
+12:30:30 Telegram, person: slow question br2
+12:30:37 $ openclaw gateway restart
+12:30:59   log [gateway/lifecycle] gateway boot: kind=crash previousExit=unclean reason=gateway.crash_loop_recovered
+12:31:17   log [gateway] previous Gateway run ended unexpectedly: cause unknown, last heartbeat after 1m30s, version 2026.12.23 (0a97bc0)
+12:31:20   command returned, exit 0
+12:31:23   log [gateway] Skipped restart resume for agent:main:main: OperatorRefusalError: OpenClaw did not run your saved work. The original requester's sign-in was not saved, so its permissions cannot be checked. Send a new message to start the task with your current permissions.
+12:31:23   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":0,"parked":0,"skipped":1,"reasons":{"admission-failed":1}}]
+  Gateway run record: started 12:29:07, outcome=none (counted as a crash)
+
+=== 5. The same, third run
+13:01:55 Telegram, person: slow question br3
+13:02:09 $ openclaw gateway restart
+13:02:29   log [gateway/lifecycle] gateway boot: kind=crash previousExit=unclean
+13:02:49   log [gateway] previous Gateway run ended unexpectedly: cause unknown, last heartbeat after 30s, version 2026.12.23 (0a97bc0)
+13:02:52   command returned, exit 0
+13:02:55   log [gateway] Skipped restart resume for agent:main:main: OperatorRefusalError: OpenClaw did not run your saved work. The original requester's sign-in was not saved, so its permissions cannot be checked. Send a new message to start the task with your current permissions.
+13:02:55   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":0,"parked":0,"skipped":1,"reasons":{"admission-failed":1}}]
+  Gateway run record: started 13:01:34, outcome=none (counted as a crash)
+
+=== 6. Stop while nothing is running
+12:23:09 $ openclaw gateway stop --force
+12:23:16   command returned, exit 0
+  Gateway run record: started 12:22:31, outcome=none (counted as a crash)
+
+=== 7. The same, second run
+12:32:23 $ openclaw gateway stop --force
+12:32:29   command returned, exit 0
+  Gateway run record: started 12:30:57, outcome=none (counted as a crash)
+
+=== 8. Four restarts in a row, then a message (Gateway up for 6 minutes before)
+13:08:54 $ openclaw gateway restart   (1 of 4)
+13:09:21   log [gateway/lifecycle] gateway boot: kind=crash previousExit=unclean
+13:09:42   log [gateway] previous Gateway run ended unexpectedly: cause unknown, last heartbeat after 6m30s, version 2026.12.23 (0a97bc0)
+13:09:45   command returned, exit 0
+13:09:45   log [gateway/restart-resume] startup restart resume: []
+13:09:50 $ openclaw gateway restart   (2 of 4)
+13:10:18   log [gateway/lifecycle] gateway boot: kind=crash previousExit=unclean
+13:10:43   log [gateway] previous Gateway run ended unexpectedly: cause unknown, last heartbeat after 30s, version 2026.12.23 (0a97bc0)
+13:10:47   command returned, exit 0
+13:10:47   log [gateway/restart-resume] startup restart resume: []
+13:10:51 $ openclaw gateway restart   (3 of 4)
+13:11:24   log [gateway/lifecycle] gateway boot: kind=crash previousExit=unclean
+13:11:45   log [gateway] previous Gateway run ended unexpectedly: cause unknown, last heartbeat after 45s, version 2026.12.23 (0a97bc0)
+13:11:48   log [gateway/restart-resume] startup restart resume: []
+13:11:49   command returned, exit 0
+13:11:53 $ openclaw gateway restart   (4 of 4)
+13:12:27   log [gateway/lifecycle] gateway boot: kind=crash previousExit=unclean
+13:12:27   log [gateway] gateway restart-loop breaker tripped: 3 unclean boot(s) within 300000ms; suppressing channel/provider account auto-start. Inspect the stability bundle and fix the startup crash before restarting the service. Start a channel manually with: openclaw gateway call channels.start --params '{"channel":"<id>"}'
+13:12:52   log [channels/telegram] channel autostart suppressed by crash-loop breaker; refusing automatic start for telegram. Start a channel manually with: openclaw gateway call channels.start --params '{"channel":"telegram"}'
+13:12:54   log [gateway] previous Gateway run ended unexpectedly: cause unknown, last heartbeat after 45s, version 2026.12.23 (0a97bc0)
+13:12:56   command returned, exit 0
+13:12:56   log [gateway/restart-resume] startup restart resume: []
+13:13:01 Telegram, person: hello bk2
+13:13:42   log [gateway/health-monitor] [telegram:default] health-monitor: channel autostart suppressed; treating as expected stopped
+13:18:52 Telegram, assistant: OK: hello bk2
+13:18:53   answered after 353 s
+
+=== 9. Stop while the Gateway is stuck (process suspended)
+  command returned after 8.2 s
+
+=== 10. Restart while the Gateway is stuck (process suspended)
+  command returned after 41.1 s
+
+Left out: two runs that began while channels were already off from the earlier hard stops. In one, the question reached
+the Gateway only after the next start, so nothing was interrupted. The other was four restarts; the message after it was answered after 356 s.
