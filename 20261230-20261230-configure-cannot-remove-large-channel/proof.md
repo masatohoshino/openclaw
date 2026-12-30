@@ -1,6 +1,6 @@
 # How it was run
 
-Base: `main` at c48eb85f800. Head: this pull request at `cea742daa9bc1cecd79831bc5e38e5990b9999f6`. Both built from source and started as `node openclaw.mjs`, Ubuntu 24.04 (WSL2), Node 24.22.1.
+Base: `main` at c48eb85f800. Head: this pull request at `bad1ae5797e5ad19485e0f485c4a2813ed36afa8`. Both built from source and started as `node openclaw.mjs`, Ubuntu 24.04 (WSL2), Node 24.22.1.
 
 - The real wizard ran in a pseudo-terminal. A script waited for each prompt and typed the keys.
 - Each case had its own empty home directory and config. Paths in the output are shortened to `~`.
@@ -18,8 +18,11 @@ Base: `main` at c48eb85f800. Head: this pull request at `cea742daa9bc1cecd79831b
 | `gateway.port` saved by another process, then health | same, `gateway.port: 19001` | channels and health; another process saves 19002 | refused | the same |
 | `gateway.mode: remote` saved by another process, then daemon | same | `--section channels --section daemon`; another process saves `remote` with a URL | refused | the same |
 | `gateway.mode: remote` saved by another process, from the menu | same, without `gateway.mode` | `openclaw configure`: Local > Channels > remove; another process saves `remote` | refused | the same |
+| `remote` and a Slack config larger than Discord, from the menu | same, without `gateway.mode` | `openclaw configure`: Local > Channels > remove; another process saves both | refused | the same |
+| `remote` and a Slack config larger than Discord, then daemon | same | channels and daemon; another process saves both | refused | the same |
+| `gateway.port` and a Slack config larger than Discord, then health | same | channels and health; another process saves both | refused | the same |
 | a syntax error in the file while the wizard is open | same | the file is saved with `agents`, `logging` and an extra comma | refused | the same |
-| another channel added while the wizard is open, small Discord config | Discord without channel rules | as in the case with the second terminal above | Discord, Slack and `channels.defaults` gone | Discord removed, all three kept |
+| another channel added while the wizard is open, small Discord config | Discord without channel rules | as in the case with the second terminal above | Discord, Slack and `channels.defaults` gone | the same; not fixed here |
 | delete config, one of three Feishu accounts | Feishu `default`, `work` (30 group rules) and `shop` | `openclaw configure --section channels`: Add or update channels > Feishu > Delete config > default > Yes > Finished | refused | refused, on purpose |
 | Gateway running | Discord turned off, 30 channel rules | remove, with a Gateway running on the same config; then restart the Gateway | refused | removed, stays removed |
 
@@ -40,19 +43,19 @@ A large removal must not be refused by mistake. Each of these was saved after th
 
 With `channels` itself in a `$include`, both sides refuse with the same message: that file has to be edited directly.
 
-## Other changes to the file while the question is open
+## Somebody else changes the file while the question is open
 
-With the large Discord config:
+On a changed file the result has to be the one of `main`. A script ran the same scene on both builds and compared exit code, the saved file (without time stamps), refusal, calls to the service manager and the lines about Gateway, health and service:
 
-| The file becomes | Before | After |
-| --- | --- | --- |
-| cut off in the middle; one big array; `channels` as a string or an array; a `$include` to a missing file; an unknown key; not readable | refused, file unchanged | the same |
-| empty; `channels: null` | saved over it | the same |
-| a shorter valid config | saved | saved; a Slack entry in it is kept (before: gone) |
-| deleted | created with what the wizard saves | the same |
-| valid, with a `$include` for `tools` | refused | the same |
+- four runs: `--section channels` alone, with `health`, with `daemon`, and the menu with no `gateway.mode` and the answer Local;
+- thirteen changes: another `gateway.port`; `gateway.mode: remote`; the mode deleted; an account added to Discord; a small Slack config; a Slack config larger than Discord, alone and together with the port, `remote` or the deleted mode; a syntax error; an empty file; a file cut down to the Gateway part; the file deleted (in the menu runs, where the mode was never set, the two with the deleted mode are left out);
+- a large and a small Discord config, and Discord as the last channel or with Telegram beside it.
 
-With a small Discord config the saves are those of `main`, except that a channel added meanwhile is kept. The rest of the run is as on `main` too: health, the service and the closing summary use the port and the mode from when the wizard opened.
+200 of these runs had a changed file, and all 200 ended the same on both builds. The only addition is the note that says to run the command again if the save is refused; it also appears before a small removal that is then saved. In the other 16 runs nobody changed the file: the 8 large removals were refused before and are saved now, and the 8 small ones are the same.
+
+The same script, run on the previous head of this pull request (`cea742daa9b`), did find the difference: with a larger Slack config and a new port or `remote`, the removal was saved there although `main` refuses it.
+
+What stays as on `main` with that: a small removal of the last channel also drops a channel that was added meanwhile. In the menu, with `gateway.mode` not set and the answer Local, a save that is not refused writes `local` over a `remote` that was saved meanwhile.
 
 In one visit to the menu, Discord was removed and saved, and Delete config of the Feishu `default` account after it was refused; the other two accounts stayed. This was run on the pull request only.
 
