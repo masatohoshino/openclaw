@@ -1,141 +1,214 @@
 Windows 11, standard user account, Node 26.15.1. The Gateway was installed with "openclaw gateway install",
 which reported "Installed Windows login item". All commands ran in the signed-in desktop session.
-Build: this change at f1790ed93c0 on top of main at 0a97bc00fbc, packed and installed with npm (its version line shows the base commit).
+Builds, packed and installed with npm:
+  1 to 10 and 12   790cf8c26d3 on main at 231202abc9d (its version line shows the base commit)
+  11 and 13        f1790ed93c0 on main at 0a97bc00fbc
+  14 to 19         5b11cd25b86 on main at 231202abc9d, the current version. It differs from 790cf8c26d3 only when the caller has a time limit
+                   (its version line shows 31b921c, the same code before one test line was changed).
 Real: the Gateway, the login item, the commands. Local stand-ins: the model (it waits 40 s before it answers)
 and the Telegram server. Times are local; log lines are selected and shortened, paths are replaced by <path>.
 
 === 1. Stop while the assistant is answering, then start
-15:37:36 Telegram, person: slow question hs1
-15:37:54 $ openclaw gateway stop --force
-15:38:01   log [gateway] received hosted Gateway stop; shutting down
-15:38:02   log [gateway/restart-resume] shutdown restart resume: [{"agentId":"main","marked":1,"skipped":0,"reasons":{}}]
-15:38:06   log [gateway] Gateway host completed graceful stop
-15:38:08   command returned, exit 0
-15:38:09 $ openclaw gateway start
-15:38:31   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
-15:38:55   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":1,"parked":0,"skipped":0,"reasons":{}}]
-15:38:59 Telegram, assistant: Resumed after gateway restart.
-15:39:00 Telegram, assistant: Late answer, after the restart.
-  Gateway run record: started 15:37:09, outcome=clean_stop
+20:55:18 Telegram, person: slow question hs3
+20:55:31 $ openclaw gateway stop --force
+20:55:37   log [gateway] received hosted Gateway stop; shutting down
+20:55:37   log [gateway/restart-resume] shutdown restart resume: [{"agentId":"main","marked":1,"skipped":0,"reasons":{}}]
+20:55:38   log [gateway] Gateway host completed graceful stop
+20:55:40   command returned, exit 0
+20:55:41 $ openclaw gateway start
+20:56:00   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
+20:56:21   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":1,"parked":0,"skipped":0,"reasons":{}}]
+20:56:24 Telegram, assistant: Resumed after gateway restart.
+20:56:25 Telegram, assistant: Late answer, after the restart.
+  Gateway run record: started 20:54:57, outcome=clean_stop
   Processes of this Gateway: 3 before, 0 after the command returned
 
 === 2. The same, second run
-15:41:41 Telegram, person: slow question hs2
-15:41:49 $ openclaw gateway stop --force
-15:41:55   log [gateway] received hosted Gateway stop; shutting down
-15:41:55   log [gateway/restart-resume] shutdown restart resume: [{"agentId":"main","marked":1,"skipped":0,"reasons":{}}]
-15:41:58   log [gateway] Gateway host completed graceful stop
-15:42:00   command returned, exit 0
-15:42:01 $ openclaw gateway start
-15:42:22   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
-15:42:43   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":1,"parked":0,"skipped":0,"reasons":{}}]
-15:42:46 Telegram, assistant: Resumed after gateway restart.
-15:42:47 Telegram, assistant: Late answer, after the restart.
-  Gateway run record: started 15:40:20, outcome=clean_stop
+21:01:52 Telegram, person: slow question hs4
+21:02:07 $ openclaw gateway stop --force
+21:02:14   log [gateway] received hosted Gateway stop; shutting down
+21:02:15   log [gateway/restart-resume] shutdown restart resume: [{"agentId":"main","marked":1,"skipped":0,"reasons":{}}]
+21:02:20   log [gateway] Gateway host completed graceful stop
+21:02:22   command returned, exit 0
+21:02:24 $ openclaw gateway start
+21:02:47   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
+21:03:11   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":1,"parked":0,"skipped":0,"reasons":{}}]
+21:03:14 Telegram, assistant: Resumed after gateway restart.
+21:03:15 Telegram, assistant: Late answer, after the restart.
+  Gateway run record: started 21:01:25, outcome=clean_stop
   Processes of this Gateway: 3 before, 0 after the command returned
 
 === 3. Restart while the assistant is answering
-15:39:51 Telegram, person: slow question hr1
-15:39:58 $ openclaw gateway restart
-15:40:07   log [gateway] received hosted Gateway stop; shutting down
-15:40:07   log [gateway/restart-resume] shutdown restart resume: [{"agentId":"main","marked":1,"skipped":0,"reasons":{}}]
-15:40:09   log [gateway] Gateway host completed graceful stop
-15:40:22   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
-15:40:39   command returned, exit 0
-15:40:42   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":1,"parked":0,"skipped":0,"reasons":{}}]
-15:40:46 Telegram, assistant: Resumed after gateway restart.
-15:40:47 Telegram, assistant: Late answer, after the restart.
-  Gateway run record: started 15:38:29, outcome=clean_stop
+20:57:19 Telegram, person: slow question hr3
+20:57:26 $ openclaw gateway restart
+20:57:35   log [gateway] received hosted Gateway stop; shutting down
+20:57:35   log [gateway/restart-resume] shutdown restart resume: [{"agentId":"main","marked":1,"skipped":0,"reasons":{}}]
+20:57:37   log [gateway] Gateway host completed graceful stop
+20:57:49   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
+20:58:07   command returned, exit 0
+20:58:10   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":1,"parked":0,"skipped":0,"reasons":{}}]
+20:58:14 Telegram, assistant: Resumed after gateway restart.
+20:58:15 Telegram, assistant: Late answer, after the restart.
+  Gateway run record: started 20:55:58, outcome=clean_stop
   Processes of this Gateway: 3 before, 3 after the command returned (0 of the old ones)
 
 === 4. The same, second run
-15:43:40 Telegram, person: slow question hr2
-15:43:47 $ openclaw gateway restart
-15:43:57   log [gateway] received hosted Gateway stop; shutting down
-15:43:57   log [gateway/restart-resume] shutdown restart resume: [{"agentId":"main","marked":1,"skipped":0,"reasons":{}}]
-15:43:59   log [gateway] Gateway host completed graceful stop
-15:44:13   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
-15:44:34   command returned, exit 0
-15:44:40   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":1,"parked":0,"skipped":0,"reasons":{}}]
-15:44:45 Telegram, assistant: Resumed after gateway restart.
-15:44:46 Telegram, assistant: Late answer, after the restart.
-  Gateway run record: started 15:42:20, outcome=clean_stop
+21:07:17 Telegram, person: slow question hr4
+21:07:24 $ openclaw gateway restart
+21:07:33   log [gateway] received hosted Gateway stop; shutting down
+21:07:33   log [gateway/restart-resume] shutdown restart resume: [{"agentId":"main","marked":1,"skipped":0,"reasons":{}}]
+21:07:36   log [gateway] Gateway host completed graceful stop
+21:07:48   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
+21:08:07   command returned, exit 0
+21:08:11   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":1,"parked":0,"skipped":0,"reasons":{}}]
+21:08:15 Telegram, assistant: Resumed after gateway restart.
+21:08:16 Telegram, assistant: Late answer, after the restart.
+  Gateway run record: started 21:06:45, outcome=clean_stop
   Processes of this Gateway: 3 before, 3 after the command returned (0 of the old ones)
 
 === 5. Stop while nothing is running
-15:45:37 $ openclaw gateway stop --force
-15:45:44   log [gateway] received hosted Gateway stop; shutting down
-15:45:44   log [gateway/restart-resume] shutdown restart resume: []
-15:45:45   log [gateway] Gateway host completed graceful stop
-15:45:47   command returned, exit 0
-  Gateway run record: started 15:44:11, outcome=clean_stop
+20:54:31 $ openclaw gateway stop --force
+20:54:37   log [gateway] received hosted Gateway stop; shutting down
+20:54:37   log [gateway/restart-resume] shutdown restart resume: []
+20:54:37   log [gateway] Gateway host completed graceful stop
+20:54:39   command returned, exit 0
+  Gateway run record: started 20:53:30, outcome=clean_stop
   Processes of this Gateway: 3 before, 0 after the command returned
 
-=== 6. Stop right after a start
-15:58:50 $ openclaw gateway stop --force
-15:58:52   log [gateway] Skipped restart resume for agent:main:main: OperatorRefusalError: OpenClaw did not run your saved work. The original requester's sign-in was not saved, so its permissions cannot be checked. Send a new message to start the task with your current permissions.
-15:58:52   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":0,"parked":0,"skipped":1,"reasons":{"admission-failed":1}}]
-15:59:01   log [gateway] received hosted Gateway stop; shutting down
-15:59:01   log [gateway/restart-resume] shutdown restart resume: []
-15:59:03   log [gateway] Gateway host completed graceful stop
-15:59:05   command returned, exit 0
-  Gateway run record: started 15:58:21, outcome=clean_stop
+=== 6. The same, second run
+20:59:10 $ openclaw gateway stop --force
+20:59:15   log [gateway] received hosted Gateway stop; shutting down
+20:59:15   log [gateway/restart-resume] shutdown restart resume: []
+20:59:15   log [gateway] Gateway host completed graceful stop
+20:59:17   command returned, exit 0
+  Gateway run record: started 20:57:47, outcome=clean_stop
   Processes of this Gateway: 3 before, 0 after the command returned
 
-=== 7. Stop while the Gateway is still starting
-15:36:29 $ openclaw gateway stop --force
-15:36:39   log [gateway/restart-resume] startup restart resume: []
-15:36:39   log [gateway] received hosted Gateway stop; shutting down
-15:36:39   log [gateway/restart-resume] shutdown restart resume: []
-15:36:44   log [gateway] Gateway host completed graceful stop
-15:36:46   command returned, exit 0
-  Gateway run record: started 15:36:17, outcome=clean_stop
+=== 7. Four restarts in a row, then a message
+21:04:08 $ openclaw gateway restart   (1 of 4)
+21:04:17   log [gateway] Gateway host completed graceful stop
+21:04:17   log [gateway/restart-resume] shutdown restart resume: []
+21:04:29   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
+21:04:46   log [gateway/restart-resume] startup restart resume: []
+21:04:47   command returned, exit 0
+21:04:51 $ openclaw gateway restart   (2 of 4)
+21:05:02   log [gateway] Gateway host completed graceful stop
+21:05:02   log [gateway/restart-resume] shutdown restart resume: []
+21:05:14   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
+21:05:31   log [gateway/restart-resume] startup restart resume: []
+21:05:32   command returned, exit 0
+21:05:36 $ openclaw gateway restart   (3 of 4)
+21:05:47   log [gateway] Gateway host completed graceful stop
+21:05:47   log [gateway/restart-resume] shutdown restart resume: []
+21:06:00   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
+21:06:18   command returned, exit 0
+21:06:18   log [gateway/restart-resume] startup restart resume: []
+21:06:23 $ openclaw gateway restart   (4 of 4)
+21:06:34   log [gateway] Gateway host completed graceful stop
+21:06:34   log [gateway/restart-resume] shutdown restart resume: []
+21:06:46   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
+21:07:04   log [gateway/restart-resume] startup restart resume: []
+21:07:05   command returned, exit 0
+21:07:09 Telegram, person: hello hk2
+21:07:16   answered after 7 s
+
+=== 8. Stop while the Gateway is stuck (process suspended)
+  command returned after 17.7 s
   Processes of this Gateway: 3 before, 0 after the command returned
 
-=== 8. Four restarts in a row, then a message
-15:48:34 $ openclaw gateway restart   (1 of 4)
-15:48:46   log [gateway] Gateway host completed graceful stop
-15:48:46   log [gateway/restart-resume] shutdown restart resume: []
-15:49:00   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
-15:49:21   command returned, exit 0
-15:49:21   log [gateway/restart-resume] startup restart resume: []
-15:49:26 $ openclaw gateway restart   (2 of 4)
-15:49:37   log [gateway] Gateway host completed graceful stop
-15:49:37   log [gateway/restart-resume] shutdown restart resume: []
-15:49:52   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
-15:50:12   command returned, exit 0
-15:50:12   log [gateway/restart-resume] startup restart resume: []
-15:50:16 $ openclaw gateway restart   (3 of 4)
-15:50:28   log [gateway] Gateway host completed graceful stop
-15:50:28   log [gateway/restart-resume] shutdown restart resume: []
-15:50:42   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
-15:51:03   log [gateway/restart-resume] startup restart resume: []
-15:51:04   command returned, exit 0
-15:51:08 $ openclaw gateway restart   (4 of 4)
-15:51:22   log [gateway] Gateway host completed graceful stop
-15:51:22   log [gateway/restart-resume] shutdown restart resume: []
-15:51:35   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
-15:51:55   log [gateway/restart-resume] startup restart resume: []
-15:51:56   command returned, exit 0
-15:52:00 Telegram, person: hello hk1
-15:52:09   answered after 8 s
-
-=== 9. Stop while the Gateway is stuck (process suspended)
-  command returned after 17.9 s
-  Processes of this Gateway: 3 before, 0 after the command returned
-
-=== 10. Restart while the Gateway is stuck (process suspended)
-  command returned after 55 s
+=== 9. Restart while the Gateway is stuck (process suspended)
+  command returned after 52.6 s
   Processes of this Gateway: 3 before, 3 after the command returned (0 of the old ones)
 
-=== 11. Stop during an answer; the Gateway accepts the request, then its process is suspended while it closes
+=== 10. Stop during an answer with "timeouts": {"gateway.service-stop": 20000} in the config file; the Gateway accepts the request, then its process is suspended while it closes
+  command returned after 26.7 s
+  Processes of this Gateway: 3 before, 0 after the command returned
+
+=== 11. The same as 10 without the setting (default 330 s), measured on the earlier version f1790ed93c0
   command returned after 338.7 s
   Processes of this Gateway: 3 before, 0 after the command returned
 
-=== 12. How long an idle stop takes, main's stop step and this change's in turn
+=== 12. The login item was started twice and the first Gateway crashed; the Gateway of the second launch serves. Then "openclaw gateway stop"
+OpenClaw picks the first launch. "Supervisor" is the process that starts the Gateway again after a crash.
+  earlier version of this change (f1790ed93c0)
+    before   first launch: supervisor 13208, Gateway 8892 (not serving)    second launch: supervisor 16820, Gateway 17696 (serving)
+    after    first launch: nothing left                                   second launch: ended too, its Gateway 17696 recorded as clean_stop
+  790cf8c26d3
+    before   first launch: supervisor 17524, Gateway 8472 (not serving)    second launch: supervisor 3548, Gateway 4916 (serving)
+    after    first launch: nothing left                                   second launch: supervisor 3548, Gateway 4916 still running and serving
+    command returned after 7.2 s, exit 0
+
+=== 13. How long an idle stop takes, main's stop step and this change's in turn (measured on the earlier version f1790ed93c0)
 Same build and login item, the Gateway up for at least 30 s before each stop, the computer busy with other work.
 "Step" is the part that differs; time stamps were added to the build for this measurement only.
   main     whole command 8.5  6.7  8.9  8.1  7.2 s   median 8.1    step 1.60 1.04 1.39 1.36 1.34 s   median 1.36
   change   whole command 7.7  6.9  9.3 10.4  9.6 s   median 9.3    step 2.62 2.25 2.77 3.34 2.80 s   median 2.77
   In the change's step, medians: owner record read 0.42 s, connect and send 0.09 s, Gateway closing 1.02 s.
   Recorded outcome: main none (counted as a crash) 5 of 5, change clean_stop 5 of 5.
+
+=== 14. Stop while the assistant is answering, then start
+22:24:16 Telegram, person: slow question hs9
+22:24:27   log [gateway/restart-resume] startup restart resume: []
+22:24:45 $ openclaw gateway stop --force
+22:24:51   log [gateway] received hosted Gateway stop; shutting down
+22:24:51   log [gateway/restart-resume] shutdown restart resume: [{"agentId":"main","marked":1,"skipped":0,"reasons":{}}]
+22:24:55   log [gateway] Gateway host completed graceful stop
+22:24:57   command returned, exit 0
+22:24:58 $ openclaw gateway start
+22:25:22   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
+22:25:47   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":1,"parked":0,"skipped":0,"reasons":{}}]
+22:25:51 Telegram, assistant: Resumed after gateway restart.
+22:25:52 Telegram, assistant: Late answer, after the restart.
+  Gateway run record: started 22:24:06, outcome=clean_stop
+  Processes of this Gateway: 3 before, 0 after the command returned
+
+=== 15. The same after the update of 16
+22:37:22 Telegram, person: slow question hs10
+22:37:37 $ openclaw gateway stop --force
+22:37:46   log [gateway] received hosted Gateway stop; shutting down
+22:37:46   log [gateway/restart-resume] shutdown restart resume: [{"agentId":"main","marked":1,"skipped":0,"reasons":{}}]
+22:37:48   log [gateway] Gateway host completed graceful stop
+22:37:50   command returned, exit 0
+22:37:51 $ openclaw gateway start
+22:38:18   log [gateway/lifecycle] gateway boot: kind=manual previousExit=clean_stop
+22:38:47   log [gateway/restart-resume] startup restart resume: [{"agentId":"main","resumed":1,"parked":0,"skipped":0,"reasons":{}}]
+22:38:51 Telegram, assistant: Resumed after gateway restart.
+22:38:52 Telegram, assistant: Late answer, after the restart.
+  Gateway run record: started 22:35:30, outcome=clean_stop
+  Processes of this Gateway: 4 before, 0 after the command returned
+
+=== 16. A real "openclaw update --timeout 900 --yes" (run between 14 and 15)
+The target was a package made from the same build with a higher version number, because the released 2026.12.24
+cannot open the newer database of this build.
+22:33:10 $ openclaw update --timeout 900 --yes --tag <path>
+22:33:10   supervisor 7488 with its Gateway 18940
+22:35:12   log [gateway/admission] admission closed: restart (SIGUSR2: update.run)
+22:35:14   log [gateway] restart mode: full process restart (supervisor restart)
+22:35:16   supervisor 7488 is still the same process, with a new Gateway
+22:35:32   log [gateway/lifecycle] gateway boot: kind=update previousExit=planned_restart reason=update.run
+22:35:53   OpenClaw updated to 2026.12.30.
+22:35:55   command returned, exit 0
+  The Gateway restarted itself. The update did not use the service stop, so no time limit reached the login item.
+
+=== 17. The service stop with a time limit of 60 s, during an answer
+No command on Windows was found that does this, so a small script called the stop function of the installed package.
+22:26:44 Telegram, person: slow question lim1
+  stop returned after 2.8 s
+  Processes of this Gateway: 3 before, 0 after the stop returned
+22:27:36   log [gateway] previous Gateway run ended unexpectedly: cause unknown
+  Ended at once without being asked, as on main. No answer within 60 s after the next start.
+
+=== 18. Stop right after "openclaw gateway start" returned
+22:29:40   start returned
+22:29:41 $ openclaw gateway stop --force
+22:29:51   log [gateway] received hosted Gateway stop; shutting down
+22:29:53   log [gateway] Gateway host completed graceful stop
+22:29:55   command returned, exit 0
+  Gateway run record: started 22:29:12, outcome=clean_stop
+
+=== 19. Uninstall with a running Gateway
+22:31:02 $ openclaw gateway uninstall
+22:31:08   log [gateway] received hosted Gateway stop; shutting down
+22:31:09   log [gateway] Gateway host completed graceful stop
+22:31:12   command returned, exit 0
+  Gateway run record: started 22:30:20, outcome=clean_stop
