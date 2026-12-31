@@ -1,331 +1,90 @@
-After: this pull request, built at 38109b72754624a8ac95f13b105653fd9e3da00b. The last commit after it, 6b588a91603bc2a35979718bec45aabd7f78d8bf, changes only a test file.
+After: this pull request at 9815739ace85754a5f4efc60fc440467527a6fc1
 
-openclaw: OpenClaw 2026.12.23 (38109b7)
-commit: 38109b72754624a8ac95f13b105653fd9e3da00b (tree aa5bdd37805, working tree clean)
+openclaw: OpenClaw 2026.12.23 (9815739)
+commit: 9815739ace85754a5f4efc60fc440467527a6fc1 (tree 765df00ac29, working tree clean)
 environment: Ubuntu 24.04.5 LTS under WSL2, Node v24.22.1, x86_64
-date: 2026-12-31T02:46Z
-Each result below names the commit it was taken on and the time.
+Each result names the commit it was taken on and the time (UTC).
 
 The real `openclaw configure --section plugins` in a terminal. "Plugin settings" are the values under plugins.entries.<id>.config in openclaw.json.
 
-=== What the two Skill Workshop questions look like, before a key is pressed ===  [38109b72754, 2026-12-31T02:47Z]
+=== The three questions as they open, before a key is pressed ===
+
+◆  Permission Mode — Default permission policy for embedded ACP runtime prompts.
+│  ● "approve-reads"
+│  ○ "approve-all"
+│  ○ "deny-all"
+│  ↑/↓ to navigate • Enter: confirm
+└
+
+◆  Non-Interactive Permission Policy — Policy when interactive permission prompts are unavailable.
+│  ● "fail"
+│  ○ "deny"
+│  ↑/↓ to navigate • Enter: confirm
+└
 
 ◆  Skill Workshop Autonomous Mode — Controls background learning: "auto" lets agents save and update Workshop
 │  skills after substantial work, and archives learned skills unused for 30 days. Every change is recorded and
 │   undoable. "propose" saves what background reviews would change as drafts instead; review them with /learn
 │  drafts. "off" disables background learning. Default: "auto".
-│  ● Use default
-│  ○ "off"
+│  ● "auto"
 │  ○ "propose"
-│  ○ "auto"
+│  ○ "off"
 │  ↑/↓ to navigate • Enter: confirm
 └
 
-◆  Skill Workshop Channel Notices — Post background review notices to channel conversations, except Slack,
-with an Undo button (default: false); the web app shows that message as plain text. When disabled, notices
-appear only as the Learned row in the web app chat. Saying "undo" works either way.
-│
-│  Search: _
-│  ● Use default
-│  ○ Yes
-│  ○ No
-│  ↑/↓ to select • Enter: confirm • Type: to search
-└
+=== What is saved ===
 
-=== The whole run of the first case ===  [38109b72754, 2026-12-31T02:47Z]
+ACPX Runtime: Enter at all questions  [9815739ace8, 2026-12-31T04:51Z]
+  plugin settings before: {"acpx": null}
+  plugin settings after:  {"acpx": {"permissionMode": "approve-reads", "nonInteractivePermissions": "fail", "piSessionCatalog": {"enabled": false}}}
 
-[a warning about the Node.js version of the test machine left out]
-│
-◇
-OpenClaw 2026.12.23 (38109b7) — I'll refactor your busywork like it owes me money.
-┌  OpenClaw configure
-│
-◇  Existing config detected ─╮
-│                            │
-│  Gateway: local            │
-│                            │
-├────────────────────────────╯
-│
-◇  Select plugin to configure
-│  Skill Workshop
-│
-◇  Skill Workshop Autonomous Mode — Controls background learning: "auto" lets agents save and update Workshop
-│  skills after substantial work, and archives learned skills unused for 30 days. Every change is recorded and
-│   undoable. "propose" saves what background reviews would change as drafts instead; review them with /learn
-│  drafts. "off" disables background learning. Default: "auto".
-│  Use default
-│
-◇  Skill Workshop Channel Notices — Post background review notices to channel conversations, except Slack,
-with an Undo button (default: false); the web app shows that message as plain text. When disabled, notices
-appear only as the Learned row in the web app chat. Saying "undo" works either way.
-│  Yes
-Updated config: ~/.openclaw/openclaw.json
-  Backup: ~/.openclaw/openclaw.json.bak
-│
-└  Configuration updated.
-[exit code 0]
+ACPX Runtime: "approve-all" chosen on purpose, Enter at the rest  [9815739ace8, 2026-12-31T04:56Z]
+  plugin settings before: {"acpx": null}
+  plugin settings after:  {"acpx": {"permissionMode": "approve-all", "nonInteractivePermissions": "fail", "piSessionCatalog": {"enabled": false}}}
 
-=== All cases ===
+ACPX Runtime with saved values: Enter at all questions  [9815739ace8, 2026-12-31T04:52Z]
+  plugin settings before: {"acpx": {"permissionMode": "approve-all", "nonInteractivePermissions": "deny"}}
+  plugin settings after:  {"acpx": {"permissionMode": "approve-all", "nonInteractivePermissions": "deny", "piSessionCatalog": {"enabled": false}}}
 
-Skill Workshop: Enter at the mode, Yes to channel notices  (exit 0)  [38109b72754, 2026-12-31T02:47Z]
+Skill Workshop: Enter at the mode, Yes to channel notices  [9815739ace8, 2026-12-31T04:52Z]
   plugin settings before: {}
-  plugin settings after:  {"skill-workshop": {"autonomous": {"channelNotices": true}}}
-  `openclaw skills workshop list` before: Agent: main  Mode: auto
-  `openclaw skills workshop list` after:  Agent: main  Mode: auto
+  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "auto", "channelNotices": true}}}
+  `openclaw skills workshop list` before: Mode: auto
+  `openclaw skills workshop list` after:  Mode: auto
 
-Skill Workshop: Enter at both questions  (exit 0)  [38109b72754, 2026-12-31T02:47Z]
+Skill Workshop: Enter at both questions  [9815739ace8, 2026-12-31T04:52Z]
   plugin settings before: {}
-  plugin settings after:  {}
-  `openclaw skills workshop list` before: Agent: main  Mode: auto
-  `openclaw skills workshop list` after:  Agent: main  Mode: auto
+  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "auto", "channelNotices": false}}}
+  `openclaw skills workshop list` before: Mode: auto
+  `openclaw skills workshop list` after:  Mode: auto
 
-Skill Workshop: "off" chosen on purpose, then Enter  (exit 0)  [38109b72754, 2026-12-31T02:47Z]
+Skill Workshop: "off" chosen on purpose, Enter at channel notices  [9815739ace8, 2026-12-31T04:52Z]
   plugin settings before: {}
-  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "off"}}}
-  `openclaw skills workshop list` before: Agent: main  Mode: auto
-  `openclaw skills workshop list` after:  Agent: main  Mode: off
+  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "off", "channelNotices": false}}}
+  `openclaw skills workshop list` before: Mode: auto
+  `openclaw skills workshop list` after:  Mode: off
 
-Skill Workshop: Enter, then No chosen on purpose  (exit 0)  [38109b72754, 2026-12-31T02:47Z]
-  plugin settings before: {}
-  plugin settings after:  {"skill-workshop": {"autonomous": {"channelNotices": false}}}
-  `openclaw skills workshop list` before: Agent: main  Mode: auto
-  `openclaw skills workshop list` after:  Agent: main  Mode: auto
-
-Skill Workshop with saved values: Enter at both  (exit 0)  [38109b72754, 2026-12-31T02:47Z]
+Skill Workshop with saved values: Enter at both questions  [9815739ace8, 2026-12-31T04:52Z]
   plugin settings before: {"skill-workshop": {"autonomous": {"mode": "propose", "channelNotices": true}}}
   plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "propose", "channelNotices": true}}}
-  `openclaw skills workshop list` before: Agent: main  Mode: propose
-  `openclaw skills workshop list` after:  Agent: main  Mode: propose
+  `openclaw skills workshop list` before: Mode: propose
+  `openclaw skills workshop list` after:  Mode: propose
 
-Skill Workshop with saved values: both changed  (exit 0)  [38109b72754, 2026-12-31T02:47Z]
-  plugin settings before: {"skill-workshop": {"autonomous": {"mode": "propose", "channelNotices": true}}}
-  plugin settings after:  {"skill-workshop": {"autonomous": {"mode": "auto", "channelNotices": false}}}
-  `openclaw skills workshop list` before: Agent: main  Mode: propose
-  `openclaw skills workshop list` after:  Agent: main  Mode: auto
-
-xAI: Enter at all 14 questions  (exit 0)  [38109b72754, 2026-12-31T02:47Z]
+xAI: Enter at all 14 questions (not changed by this pull request)  [9815739ace8, 2026-12-31T04:53Z]
   plugin settings before: {}
-  plugin settings after:  {}
+  plugin settings after:  {"xai": {"webSearch": {"inlineCitations": false}, "codeExecution": {"enabled": false}, "xSearch": {"enabled": false, "inlineCitations": false}}}
 
-xAI: No to X search, Enter at the rest  (exit 0)  [38109b72754, 2026-12-31T02:47Z]
-  plugin settings before: {}
-  plugin settings after:  {"xai": {"xSearch": {"enabled": false}}}
-
-xAI with X search saved as No and code execution as Yes: Enter at all  (exit 0)  [38109b72754, 2026-12-31T02:47Z]
-  plugin settings before: {"xai": {"xSearch": {"enabled": false}, "codeExecution": {"enabled": true}}}
-  plugin settings after:  {"xai": {"xSearch": {"enabled": false}, "codeExecution": {"enabled": true}}}
-
-ACPX Runtime: Enter at the approval mode and the rest, No to its Pi session catalog  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"acpx": null}
-  plugin settings after:  {"acpx": {"piSessionCatalog": {"enabled": false}}}
-
-ACPX Runtime: Enter at all  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"acpx": null}
-  plugin settings after:  {"acpx": null}
-
-Memory Wiki: bridge mode, Yes to "Enable Bridge Mode", Enter at the rest (artifact reads are on by default)  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"memory-wiki": null}
-  plugin settings after:  {"memory-wiki": {"vaultMode": "bridge", "bridge": {"enabled": true}}}
-
-Memory Wiki: Enter at all  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"memory-wiki": null}
-  plugin settings after:  {"memory-wiki": null}
-
-A local test plugin with a list of accounts, each with an optional yes/no: Enter at the first account, Yes at the second  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"own-array": null}
-  plugin settings after:  {"own-array": {"accounts": [{"enabled": false}, {"enabled": true}]}}
-  asked again, each after the note "The plugin needs the next setting. Choose a value." (shown 1 times):
-    ◆  First account enabled (optional yes/no)
-    │  ○ Yes / ● No
-    └
-
-A local test plugin that asks for A[0], A[1] and B[1], in lists whose entries have no type: Enter, Yes, Enter  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"own-lists": null}
-  plugin settings after:  {"own-lists": {"a": [{"on": false}, {"on": true}]}}
-  asked again, each after the note "The plugin needs the next setting. Choose a value." (shown 1 times):
-    ◆  A, first entry on (optional yes/no)
-    │  ○ Yes / ● No
-    └
-
-A local test plugin with a list whose yes/no accepts only Yes: Enter at the first entry, Yes at the second, Yes when the first is asked again  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"own-const": null}
-  plugin settings after:  {"own-const": {"a": [{"on": true}, {"on": true}]}}
-  asked again, each after the note "The plugin needs the next setting. Choose a value." (shown 1 times):
-    ◆  First entry on (yes/no, only Yes is accepted)
-    │  ○ Yes / ● No
-    └
-
-The same plugin: Enter at the first entry, Yes at the second, Enter at anything asked again  (EXIT NOT 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"own-const": null}
-  plugin settings after:  {"own-const": null}
-  asked again, each after the note "The plugin needs the next setting. Choose a value." (shown 1 times):
-    ◆  First entry on (yes/no, only Yes is accepted)
-    │  ○ Yes / ● No
-    └
-  the wizard ends with:
-    Config validation failed: plugins.entries.own-const.config.a.0.on: invalid config: must be equal to constant (
-    allowed: true)
-
-Diffs, with DIFFS_VIEWER_URL=https://viewer.example.com in the environment: ${DIFFS_VIEWER_URL} typed at Viewer Base URL, Enter at the rest  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
+Diffs: Enter at all questions (not changed by this pull request)  [9815739ace8, 2026-12-31T04:53Z]
   plugin settings before: {"diffs": null}
-  plugin settings after:  {"diffs": {"viewerBaseUrl": "${DIFFS_VIEWER_URL}"}}
+  plugin settings after:  {"diffs": {"defaults": {"layout": "unified", "showLineNumbers": false, "diffIndicators": "bars", "wordWrap": false, "background": false, "theme": "light", "fileFormat": "png", "fileQuality": "standard", "mode": "view"}, "security": {"allowRemoteViewer": false}}}
 
-A local test plugin whose port must be digits: "abc" typed, Enter at the optional yes/no  (EXIT NOT 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"own-pattern": null}
-  plugin settings after:  {"own-pattern": null}
-  the wizard ends with:
-    Config validation failed: plugins.entries.own-pattern.config.port: invalid config: must match pattern "^[0-9]+
-    $"
+=== Classic onboarding, Skill Workshop chosen at the plugin step, Enter at its questions; run twice ===
+[9815739ace8 2026-12-31T04:53Z]
+[onboard run 1] exit 0; plugin step offers Skill Workshop: True; saved for skill-workshop: {"config": {"autonomous": {"mode": "auto", "channelNotices": false}}}
+[onboard run 2] exit 0; plugin step offers Skill Workshop: False; saved for skill-workshop: {"config": {"autonomous": {"mode": "auto", "channelNotices": false}}}
 
-A local test plugin with a choice that may be null, and null saved: Enter at the choice, Yes at the other question  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"own-null": {"mode": null}}
-  plugin settings after:  {"own-null": {"mode": null, "verbose": true}}
-  the question before a key is pressed:
-    ◆  Mode (optional choice, null allowed)
-    │  ● Keep current (null)
-    │  ○ "strict"
-    │  ○ null
-    │  ↑/↓ to navigate • Enter: confirm
-    └
+=== A Gateway on the config that the wizard saved (Skill Workshop: Enter, Yes), scripted model, one turn with 11 tool calls ===  [9815739ace8, 2026-12-31T04:54Z]
+model requests during the turn: 12; in the 40 s after it: 1 (30 s later, "Background skill review" in it: True)
 
-A local test plugin with a required choice and a required yes/no inside an optional "server" object: Enter at all  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"own-demo": null}
-  plugin settings after:  {"own-demo": null}
-
-The same plugin, with a text typed for the host: Enter at the rest  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"own-demo": null}
-  plugin settings after:  {"own-demo": {"server": {"host": "example", "level": "low", "consent": false}}}
-  the questions, each before a key is pressed:
-    ◆  Host (optional text)
-    │  _
-    └
-    ◆  Level (choice, required in server)
-    │  ● Use default
-    │  ○ "low"
-    │  ○ "high"
-    │  ↑/↓ to navigate • Enter: confirm
-    └
-    ◆  Consent (yes/no, required in server)
-    │
-    │  Search: _
-    │  ● Use default
-    │  ○ Yes
-    │  ○ No
-    │  ↑/↓ to select • Enter: confirm • Type: to search
-    └
-    ◆  Color (optional choice)
-    │  ● Use default
-    │  ○ "red"
-    │  ○ "blue"
-    │  ↑/↓ to navigate • Enter: confirm
-    └
-    ◆  Verbose (optional yes/no)
-    │
-    │  Search: _
-    │  ● Use default
-    │  ○ Yes
-    │  ○ No
-    │  ↑/↓ to select • Enter: confirm • Type: to search
-    └
-    ◆  On by default (optional yes/no, schema default true)
-    │
-    │  Search: _
-    │  ● Use default
-    │  ○ Yes
-    │  ○ No
-    │  ↑/↓ to select • Enter: confirm • Type: to search
-    └
-    ◆  Level (choice, required in server)
-    │  ● "low"
-    │  ○ "high"
-    │  ↑/↓ to navigate • Enter: confirm
-    └
-    ◆  Consent (yes/no, required in server)
-    │  ○ Yes / ● No
-    └
-  asked again, each after the note "The plugin needs the next setting. Choose a value." (shown 2 times):
-    ◆  Level (choice, required in server)
-    │  ● "low"
-    │  ○ "high"
-    │  ↑/↓ to navigate • Enter: confirm
-    └
-    ◆  Consent (yes/no, required in server)
-    │  ○ Yes / ● No
-    └
-
-A second local test plugin: once a host is set, a choice (if/then) and a yes/no (dependentRequired) become required. Enter at all  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"own-linked": null}
-  plugin settings after:  {"own-linked": null}
-
-The same plugin, with a text typed for the host: Enter at the rest  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"own-linked": null}
-  plugin settings after:  {"own-linked": {"link": {"host": "example", "level": "low", "secure": false}}}
-  asked again, each after the note "The plugin needs the next setting. Choose a value." (shown 2 times):
-    ◆  Secure (yes/no, required once a host is set: dependentRequired)
-    │  ○ Yes / ● No
-    └
-    ◆  Level (choice, required once a host is set: if/then)
-    │  ● "low"
-    │  ○ "high"
-    │  ↑/↓ to navigate • Enter: confirm
-    └
-
-A third local test plugin: an optional group "link" with a host and a required group "server" that holds only an optional yes/no and an optional choice. A text typed for the host, Enter at the rest  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  plugin settings before: {"own-group": null}
-  plugin settings after:  {"own-group": {"link": {"host": "example", "server": {"verbose": false}}}}
-  asked again, each after the note "The plugin needs the next setting. Choose a value." (shown 1 times):
-    ◆  Verbose (optional yes/no in the required group "server")
-    │  ○ Yes / ● No
-    └
-
-=== Letter keys at Skill Workshop Channel Notices (Enter at the mode first) ===
-
-Key y: the list after the key, then Enter  (exit 0)  [38109b72754, 2026-12-31T02:47Z]
-  ◆  Skill Workshop Channel Notices — Post background review notices to channel conversations, except Slack,
-  with an Undo button (default: false); the web app shows that message as plain text. When disabled, notices
-  appear only as the Learned row in the web app chat. Saying "undo" works either way.
-  │
-  │  Search: y█ (1 match)
-  │  ● Yes
-  │  ↑/↓ to select • Enter: confirm • Type: to search
-  └
-  plugin settings after:  {"skill-workshop": {"autonomous": {"channelNotices": true}}}
-
-Key n: the list after the key, then Enter  (exit 0)  [38109b72754, 2026-12-31T02:47Z]
-  ◆  Skill Workshop Channel Notices — Post background review notices to channel conversations, except Slack,
-  with an Undo button (default: false); the web app shows that message as plain text. When disabled, notices
-  appear only as the Learned row in the web app chat. Saying "undo" works either way.
-  │
-  │  Search: n█ (1 match)
-  │  ● No
-  │  ↑/↓ to select • Enter: confirm • Type: to search
-  └
-  plugin settings after:  {"skill-workshop": {"autonomous": {"channelNotices": false}}}
-
-Key q, which matches nothing: the list after the key, then Enter  (exit 0)  [38109b72754, 2026-12-31T02:48Z]
-  ◆  Skill Workshop Channel Notices — Post background review notices to channel conversations, except Slack,
-  with an Undo button (default: false); the web app shows that message as plain text. When disabled, notices
-  appear only as the Learned row in the web app chat. Saying "undo" works either way.
-  │
-  │  Search: q█ (0 matches)
-  │  No matches found
-  │  ↑/↓ to select • Enter: confirm • Type: to search
-  └
-  plugin settings after:  {}
-
-=== Ctrl-C at a second question ===  [38109b72754, 2026-12-31T02:52Z]
-
-The plugin with the required choice and yes/no, a text typed for the host, Enter at the rest, then Ctrl-C when the first setting is asked again:
-  WIZARD-EXIT 1
-  plugin settings before: {"own-demo": null}
-  plugin settings after:  {"own-demo": null}
-
-=== With a running Gateway and a scripted model ===  [38109b72754, 2026-12-31T02:55Z]
-
-The config from the first case, one agent turn with 11 tool calls, then 40 seconds of waiting:
-model requests during the turn: 12; in the 40 s after it: 1 (28 s later, "Background skill review" in it: True)
-
-=== Classic onboarding: `openclaw onboard --classic --flow manual`, Skill Workshop chosen at the plugin step, Enter at its questions ===  [38109b72754, 2026-12-31T02:54Z]
-
-[onboard run 1] exit 0; plugin step offers Skill Workshop: True; saved for skill-workshop: null
-[onboard run 2] exit 0; plugin step offers Skill Workshop: True; saved for skill-workshop: null
+=== Web app, plugin settings: the entries of the closed "Permission mode" list, read from the page ===
+Approve reads, Approve all, Deny all
