@@ -133,12 +133,18 @@ A local test plugin that asks for A[0], A[1] and B[1], in lists whose entries ha
   plugin settings before: {"own-lists": null}
   plugin settings after:  {"own-lists": {"a": [{"on": false}, {"on": true}], "b": [null, {"on": false}]}}
 
-A local test plugin with a list whose yes/no accepts only Yes: Enter at the first entry, Yes at the second  (EXIT NOT 0)  [697423a6500, 2026-12-30T18:45Z]
+A local test plugin with a list whose yes/no accepts only Yes: Enter at the first entry, Yes at the second, Yes when the first is asked again  (not possible on this build: it does not ask again)
+
+The same plugin: Enter at the first entry, Yes at the second, Enter at anything asked again  (EXIT NOT 0)  [697423a6500, 2026-12-30T18:45Z]
   plugin settings before: {"own-const": null}
   plugin settings after:  {"own-const": null}
   the wizard ends with:
     Config validation failed: plugins.entries.own-const.config.a.0.on: invalid config: must be equal to constant (
     allowed: true)
+
+Diffs, with DIFFS_VIEWER_URL=https://viewer.example.com in the environment: ${DIFFS_VIEWER_URL} typed at Viewer Base URL, Enter at the rest  (exit 0)  [697423a6500, 2026-12-31T00:52Z]
+  plugin settings before: {"diffs": null}
+  plugin settings after:  {"diffs": {"viewerBaseUrl": "${DIFFS_VIEWER_URL}", "defaults": {"layout": "unified", "showLineNumbers": false, "diffIndicators": "bars", "wordWrap": false, "background": false, "theme": "light", "fileFormat": "png", "fileQuality": "standard", "mode": "view"}, "security": {"allowRemoteViewer": false}}}
 
 A local test plugin whose port must be digits: "abc" typed, Enter at the optional yes/no  (EXIT NOT 0)  [697423a6500, 2026-12-30T17:05Z]
   plugin settings before: {"own-pattern": null}
