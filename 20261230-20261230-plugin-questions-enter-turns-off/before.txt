@@ -93,3 +93,25 @@ DuckDuckGo
   plugin settings after:  {"duckduckgo": {"webSearch": {"safeSearch": "strict"}}}
 Active Memory
   plugin settings after:  {"active-memory": {"enabled": false, "mode": "escalate", "modelFallbackPolicy": "default-remote", "queryMode": "message", "promptStyle": "balanced", "thinking": "off", "logging": false, "persistTranscripts": false}}
+
+=== Repeated after the merge of `main` ===
+
+commit: 1fd44eea91892f5714ae9194bd70c004498a66df, built from source
+environment: Ubuntu 22.04.5, Node v24.24.0, x86_64
+time: 2027-01-01 03:07 to 03:09 UTC
+
+The real `openclaw configure --section plugins`. Each line: case, exit code, number of questions, plugin settings saved.
+
+[acpx-all-enter] exit 0, 6 questions: {"acpx": {"permissionMode": "approve-all", "nonInteractivePermissions": "deny", "piSessionCatalog": {"enabled": false}}}
+[acpx-chosen] exit 0, 6 questions: {"acpx": {"permissionMode": "approve-all", "nonInteractivePermissions": "deny", "piSessionCatalog": {"enabled": false}}}
+[acpx-saved-kept] exit 0, 6 questions: {"acpx": {"permissionMode": "deny-all", "nonInteractivePermissions": "deny", "piSessionCatalog": {"enabled": false}}}
+[sw-all-enter] exit 0, 2 questions: {"skill-workshop": {"autonomous": {"mode": "off", "channelNotices": false}}}
+[sw-notices-on] exit 0, 2 questions: {"skill-workshop": {"autonomous": {"mode": "off", "channelNotices": true}}}
+[sw-explicit-off] exit 0, 2 questions: {"skill-workshop": {"autonomous": {"mode": "off", "channelNotices": false}}}
+[sw-saved-kept] exit 0, 2 questions: {"skill-workshop": {"autonomous": {"mode": "propose", "channelNotices": false}}}
+[xai-all-enter] exit 0, 14 questions: {"xai": {"webSearch": {"inlineCitations": false}, "codeExecution": {"enabled": false}, "xSearch": {"enabled": false, "inlineCitations": false}}}
+
+Pictures taken again from a running Gateway of this build (sha256, the same as the published files):
+
+5e8e7334dba23125aee4cadda79c8b266201a12522be42c459bac22bc8b00286  before-permission-mode.png
+ff5c4b611020c8d65b072978be758e8f0641fa42e93262374f234f0f85a0885d  before-learning-mode.png
