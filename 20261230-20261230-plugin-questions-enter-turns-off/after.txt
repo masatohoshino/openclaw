@@ -88,3 +88,25 @@ model requests during the turn: 12; in the 40 s after it: 1 (30 s later, "Backgr
 
 === Web app, plugin settings: the entries of the closed "Permission mode" list, read from the page ===
 Approve reads, Approve all, Deny all
+
+=== Repeated after the merge of `main` ===
+
+commit: 761b98d74b04b38af5e57deac1380c06773c8342, built from source
+environment: Ubuntu 22.04.5, Node v24.24.0, x86_64
+time: 2027-01-01 02:57 to 02:59 UTC
+
+The real `openclaw configure --section plugins`. Each line: case, exit code, number of questions, plugin settings saved.
+
+[acpx-all-enter] exit 0, 6 questions: {"acpx": {"permissionMode": "approve-reads", "nonInteractivePermissions": "fail", "piSessionCatalog": {"enabled": false}}}
+[acpx-chosen] exit 0, 6 questions: {"acpx": {"permissionMode": "approve-all", "nonInteractivePermissions": "fail", "piSessionCatalog": {"enabled": false}}}
+[acpx-saved-kept] exit 0, 6 questions: {"acpx": {"permissionMode": "deny-all", "nonInteractivePermissions": "deny", "piSessionCatalog": {"enabled": false}}}
+[sw-all-enter] exit 0, 2 questions: {"skill-workshop": {"autonomous": {"mode": "auto", "channelNotices": false}}}
+[sw-notices-on] exit 0, 2 questions: {"skill-workshop": {"autonomous": {"mode": "auto", "channelNotices": true}}}
+[sw-explicit-off] exit 0, 2 questions: {"skill-workshop": {"autonomous": {"mode": "off", "channelNotices": false}}}
+[sw-saved-kept] exit 0, 2 questions: {"skill-workshop": {"autonomous": {"mode": "propose", "channelNotices": false}}}
+[xai-all-enter] exit 0, 14 questions: {"xai": {"webSearch": {"inlineCitations": false}, "codeExecution": {"enabled": false}, "xSearch": {"enabled": false, "inlineCitations": false}}}
+
+Pictures taken again from a running Gateway of this build (sha256, the same as the published files):
+
+95a4f2a540c4eb34b6775383e10d16ca4b751830da511086143e7b79be467c20  after-permission-mode.png
+5a7385ef07fff213ed92d9e9ee61ae5676899e1d0f356c2e185692ad22ee70fe  after-learning-mode.png
