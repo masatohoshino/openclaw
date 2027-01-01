@@ -44,6 +44,14 @@ After the deletion, a search of the last 400 lines of the Gateway log for the cl
 | `ro` to `rw` | missing | still there | `LOCAL.md` there, report gone |
 | `rw` to `none` | still there | still there | both gone |
 
+**Both limits `0`, scope `shared`, `ssh` in the defaults, two agents that use one folder:**
+
+| Command | Result |
+| --- | --- |
+| `openclaw sandbox recreate --session shared` while the Gateway runs | refused, the folder stays |
+| `openclaw sandbox recreate --agent <id>` with the Gateway stopped | nothing found, the folder stays |
+| `openclaw sandbox recreate --session shared` with the Gateway stopped | the folder is removed; the other agent does not find the report either |
+
 **Default limits, scope `agent`, `rw`: `ssh.workspaceRoot` changed from the default to another directory after the folder was made:**
 
 | Step | Folder in the old directory | Folder in the new directory |
