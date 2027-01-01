@@ -91,9 +91,9 @@ Approve reads, Approve all, Deny all
 
 === Repeated after the merge of `main` ===
 
-commit: 761b98d74b04b38af5e57deac1380c06773c8342, built from source
+commit: f40f8dbc4ce08f94c73b8afbe9c5a5a01c594941, built from source
 environment: Ubuntu 22.04.5, Node v24.24.0, x86_64
-time: 2027-01-01 02:57 to 02:59 UTC
+time: 2027-01-01 12:10 to 12:11 UTC
 
 The real `openclaw configure --section plugins`. Each line: case, exit code, number of questions, plugin settings saved.
 
@@ -106,7 +106,7 @@ The real `openclaw configure --section plugins`. Each line: case, exit code, num
 [sw-saved-kept] exit 0, 2 questions: {"skill-workshop": {"autonomous": {"mode": "propose", "channelNotices": false}}}
 [xai-all-enter] exit 0, 14 questions: {"xai": {"webSearch": {"inlineCitations": false}, "codeExecution": {"enabled": false}, "xSearch": {"enabled": false, "inlineCitations": false}}}
 
-Pictures taken again from a running Gateway of this build (sha256, the same as the published files):
+Pictures taken again from a running Gateway after the merge before this one, commit 761b98d74b0 (sha256, the same as the published files):
 
 95a4f2a540c4eb34b6775383e10d16ca4b751830da511086143e7b79be467c20  after-permission-mode.png
 5a7385ef07fff213ed92d9e9ee61ae5676899e1d0f356c2e185692ad22ee70fe  after-learning-mode.png
