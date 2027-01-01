@@ -16,9 +16,9 @@ Not run: a real model, and an ACP session that asks for a permission. That ACPX 
 
 # Repeated after the merge of `main`
 
-`main` at `1fd44eea91892f5714ae9194bd70c004498a66df` was merged into this pull request (`761b98d74b04b38af5e57deac1380c06773c8342`). Both were built from source again and run on Ubuntu 22.04.5, Node 24.24.0, each case in its own empty home directory.
+`main` at `72918e64a650a7b5a3cfe906b438e8b7ab20a889` was merged into this pull request (`f40f8dbc4ce08f94c73b8afbe9c5a5a01c594941`). Both were built from source again and run on Ubuntu 22.04.5, Node 24.24.0, each case in its own empty home directory.
 
-| Real wizard, `openclaw configure --section plugins` | `main` 1fd44eea918 saves | This pull request 761b98d74b0 saves |
+| Real wizard, `openclaw configure --section plugins` | `main` 72918e64a65 saves | This pull request f40f8dbc4ce saves |
 | --- | --- | --- |
 | ACPX, Enter at every question | `approve-all`, `deny` | `approve-reads`, `fail` |
 | ACPX, `approve-all` chosen, Enter at the rest | `approve-all`, `deny` | `approve-all`, `fail` |
@@ -29,7 +29,7 @@ Not run: a real model, and an ACP session that asks for a permission. That ACPX 
 | Skill Workshop, `propose` saved before, Enter at both questions | `propose` | `propose` |
 | xAI, Enter at all 14 questions | the same on both sides | the same on both sides |
 
-The four pictures were taken again from running Gateways of these two builds. They are byte for byte the same as the ones above.
+The four pictures were taken again after the merge before this one, from running Gateways of `main` 1fd44eea918 and this pull request 761b98d74b0. They are byte for byte the same as the ones above.
 
 The output is at the end of `before.txt` and `after.txt`.
 
