@@ -13,3 +13,24 @@ Before: `main` at `00a02747b2cdc819fdb1ea7e70806a4cd165ec8c`. After: this pull r
 Not run: a real model, and an ACP session that asks for a permission. That ACPX uses `approve-reads` and `fail` when nothing is saved is checked by the new test through the plugin's own config code.
 
 `release.txt` is from the published 2026.12.23 and belongs to the issue.
+
+# Repeated after the merge of `main`
+
+`main` at `1fd44eea91892f5714ae9194bd70c004498a66df` was merged into this pull request (`761b98d74b04b38af5e57deac1380c06773c8342`). Both were built from source again and run on Ubuntu 22.04.5, Node 24.24.0, each case in its own empty home directory.
+
+| Real wizard, `openclaw configure --section plugins` | `main` 1fd44eea918 saves | This pull request 761b98d74b0 saves |
+| --- | --- | --- |
+| ACPX, Enter at every question | `approve-all`, `deny` | `approve-reads`, `fail` |
+| ACPX, `approve-all` chosen, Enter at the rest | `approve-all`, `deny` | `approve-all`, `fail` |
+| ACPX, `deny-all` and `deny` saved before, Enter at every question | `deny-all`, `deny` | `deny-all`, `deny` |
+| Skill Workshop, Enter at both questions | `off` | `auto` |
+| Skill Workshop, Enter at the mode, Yes to channel notices | `off`, notices on | `auto`, notices on |
+| Skill Workshop, `off` chosen on purpose | `off` | `off` |
+| Skill Workshop, `propose` saved before, Enter at both questions | `propose` | `propose` |
+| xAI, Enter at all 14 questions | the same on both sides | the same on both sides |
+
+The four pictures were taken again from running Gateways of these two builds. They are byte for byte the same as the ones above.
+
+The output is at the end of `before.txt` and `after.txt`.
+
+Not repeated after the merge: classic onboarding, and the Gateway run with a scripted model. The control case of Diffs could not be repeated: the wizard did not offer that plugin in its list, on either build.
