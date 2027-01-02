@@ -1,0 +1,61 @@
+BEFORE: upstream main 7091441cc5ebcf64d9e002dc2ecffeb6410f9e74, built with `pnpm build`
+Linux, Node 24, isolated loopback Gateways, each with a temporary state directory and a synthetic token.
+
+1. Real model (anthropic/claude-haiku-5-5), new session
+
+$ openclaw agent --agent main --message "I need a banner color, red or blue. It has to be my choice, so check with me before you go on."
+exit=124 (no output; stopped by the test after 150 s)
+  session transcript: the model called ask_user, "Which banner color do you want: red or blue? I won't go further until you pick."
+
+$ openclaw agent --agent main --message "Use ask_user with a 30 second timeout to ask me whether the banner should be red or blue. Do not pick one yourself." --json
+exit=0 elapsed=37.9s
+payloads: ["The question timed out after 30 seconds with no answer, so I haven't picked a color. Should the banner be **red** or **blue**? ..."]
+
+2. Scripted model that calls ask_user (30 s timeout) whenever the turn lets it
+
+$ openclaw agent --agent main --session-key agent:main:<case> --message "Pick a color for the banner." [--json]
+
+case                                          output   exit  elapsed  reply
+new session                                   text     0     39.7 s   No answer arrived, so I will use Blue.
+new session                                   --json   0     39.2 s   No answer arrived, so I will use Blue.
+session used in the Control UI (browser)      text     0     39.1 s   No answer arrived, so I will use Blue.
+session used in the Control UI (browser)      --json   0     39.0 s   No answer arrived, so I will use Blue.
+session used through the ACP bridge           text     0     33.6 s   No answer arrived, so I will use Blue.
+session used through the ACP bridge           --json   0     33.2 s   No answer arrived, so I will use Blue.
+
+Tool result the model received: No answer arrived; proceed with best judgment. {"status":"no_answer"}
+
+3. A session that remembers a real Telegram group, scripted model
+   (a second bot mentioned the bot there first)
+
+$ openclaw agent --agent main --session-key <the group's session> --message "Pick a color for the banner."
+in the group: "Which color should the banner have?"  buttons: Red, Blue, Other…
+answered Red through the Gateway (question.resolve)
+exit=0 elapsed=5.4s  printed: You chose Red.
+in the group: the question is marked "Answered: Red"
+
+The same command after a turn from the Control UI in a browser in that session: the same, 5.4 s
+
+ACP turn in that session                         0.3 s  the client gets: Which color should the banner have: Red or Blue?   in the group: nothing
+ACP turn with _meta.deliver=true                 0.2 s  the client gets: Which color should the banner have: Red or Blue?   in the group: the same text, no buttons
+another client that sends no-question-input
+  itself on an agent call                        0.5 s  the client gets: Which color should the banner have: Red or Blue?   in the group: nothing
+
+A session that remembers Telegram but no chat to write to
+$ openclaw agent ... --message "Pick a color for the banner."
+exit=0 elapsed=31.0s  printed: No answer arrived, so I will use Blue.   in the group: nothing
+
+4. --deliver to the same Telegram group, scripted model
+
+$ openclaw agent --agent main --message "Pick a color for the banner." --deliver --reply-channel telegram --reply-to <test group> --json
+in the group: "Which color should the banner have?"  buttons: Red, Blue, Other…
+answered Red through the Gateway (question.resolve)
+exit=0 elapsed=10.2s  reply: "You chose Red."  delivery: sent
+
+5. Neighboring cases, scripted model
+
+Control UI open on the session (browser)             the question panel appears, Red is chosen there, the command prints: You chose Red.
+message sent while another client's run is active    exit 0  71.9 s  No answer arrived, so I will use Blue.
+secrets tool, action request (30 s timeout)          exit 0  33.5 s  No credential arrived
+question in the turn resumed after sessions_yield    exit 0  50.6 s  No answer arrived, so I will use Blue.
+--local                                              exit 0   9.0 s  ask_user fails at once (no Gateway), no wait
