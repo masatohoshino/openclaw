@@ -1,0 +1,75 @@
+# After
+
+OpenClaw 15fb485410e (this PR; built at 27fa278bcbb, which differs only in one test file), built from source, Node 24.24.0, Linux x64, one run each. The DNS server never
+answers, and the resolver gives up after one second and one try (options timeout:1 attempts:1).
+"[spy]" lines come from a preload that logs every process.report.getReport() call: time taken, the excludeNetwork
+setting during the call, and the caller (first three frames, file names without their build hash). "main-thread stall"
+lines are the Gateway's own log; two of its monitors can report the same stall. Times are UTC.
+The hosts file in these containers has no entry for loopback addresses, so a loopback peer needs a reverse
+lookup like a remote one. Reports built by @openclaw/fs-safe in the Gateway (1 to 11 ms, on both sides) are left out.
+
+## 1. Matrix: first encrypted image, Gateway process
+
+openclaw qa matrix --provider-mode mock-openai --scenario matrix-e2ee-media-image (passes on both sides)
+
+```text
+[spy] 09:57:51.942Z start v24.24.0 /proc/self/maps: readable 8036 bytes
+[spy] 09:58:07.350Z getReport 57.2ms excludeNetwork=true dist/extensions/matrix/deps.mjs:48:53 < withoutReportNetwork (dist/extensions/matrix/deps.mjs:41:10) < isMuslRuntime (dist/extensions/matrix/deps.mjs:48:11)
+[spy] 09:58:07.412Z getReport 60.6ms excludeNetwork=true isMusl (@matrix-org/matrix-sdk-crypto-nodejs/index.js:26:52) < Object.<anonymous> (@matrix-org/matrix-sdk-crypto-nodejs/index.js:169:13) < Module._compile (node:internal/modules/cjs/loader:1941:14)
+```
+
+## 2. Copilot: one ordinary message
+
+Gateway RPC "agent" on the Copilot runtime. A custom provider points to a scripted model that answers
+"SCRIPTED REPLY", which arrives on both sides.
+
+```text
+[spy] 09:53:01.745Z start v24.24.0 /proc/self/maps: readable 8095 bytes
+[spy] 09:53:18.938Z getReport 77.7ms excludeNetwork=true isMusl (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:160:34) < getRuntimePlatform (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:163:86) < ensureRuntimeBundle (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:185:40)
+[spy] 09:53:18.938Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+```
+
+## 3. Copilot: setup verification
+
+Gateway RPC openclaw.setup.verify. A local server answers only the account lookup; no Copilot API is served, so the
+model turn times out on both sides.
+
+```text
+[spy] 09:53:01.665Z start v24.24.0 /proc/self/maps: readable 8087 bytes
+[spy] 09:53:12.409Z getReport 60.5ms excludeNetwork=true isMusl (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:160:34) < getRuntimePlatform (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:163:86) < ensureRuntimeBundle (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:185:40)
+[spy] 09:53:12.410Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+[spy] 09:53:15.400Z getReport 1068.6ms excludeNetwork=true isMusl (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:160:34) < getRuntimePlatform (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:163:86) < ensureRuntimeBundle (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:185:40)
+[spy] 09:53:15.400Z  in that report: worker thread "prepared-model-", one connection, local end 127.0.0.1 (no name, one lookup timeout), remote end api.example.ghe.com (in the hosts file)
+[spy] 09:53:15.400Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+09:53:15.413 [event-loop] main-thread stall: elapsedMs=1069 task="plugin:copilot" taskMs=1069
+[spy] 09:53:23.199Z getReport 74.3ms excludeNetwork=true dist/extensions/copilot/runtime-artifact.mjs:13:60 < withoutReportNetwork (dist/extensions/copilot/report-network.mjs:7:10) < runtimePlatform (dist/extensions/copilot/runtime-artifact.mjs:13:18)
+[spy] 09:53:23.404Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+[spy] 09:53:23.526Z getReport 78.1ms excludeNetwork=true dist/extensions/copilot/runtime-artifact.mjs:13:60 < withoutReportNetwork (dist/extensions/copilot/report-network.mjs:7:10) < runtimePlatform (dist/extensions/copilot/runtime-artifact.mjs:13:18)
+```
+
+## 4. The same, with /proc/self/maps unreadable (Landlock, EACCES)
+
+```text
+[spy] 09:53:01.580Z start v24.24.0 /proc/self/maps: EACCES
+[spy] 09:53:11.794Z getReport 57.8ms excludeNetwork=true isMusl (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:160:34) < getRuntimePlatform (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:163:86) < ensureRuntimeBundle (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:185:40)
+[spy] 09:53:11.795Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+[spy] 09:53:15.259Z getReport 1041.6ms excludeNetwork=true isMusl (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:160:34) < getRuntimePlatform (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:163:86) < ensureRuntimeBundle (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:185:40)
+[spy] 09:53:15.259Z  in that report: worker thread "prepared-model-", one connection, local end 127.0.0.1 (no name, one lookup timeout), remote end api.example.ghe.com (in the hosts file)
+[spy] 09:53:15.259Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+09:53:15.271 [event-loop] main-thread stall: elapsedMs=1042 task="plugin:copilot" taskMs=1042
+[spy] 09:53:23.132Z getReport 73.0ms excludeNetwork=true dist/extensions/copilot/runtime-artifact.mjs:13:60 < withoutReportNetwork (dist/extensions/copilot/report-network.mjs:7:10) < runtimePlatform (dist/extensions/copilot/runtime-artifact.mjs:13:18)
+[spy] 09:53:23.404Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+[spy] 09:53:23.529Z getReport 77.0ms excludeNetwork=true dist/extensions/copilot/runtime-artifact.mjs:13:60 < withoutReportNetwork (dist/extensions/copilot/report-network.mjs:7:10) < runtimePlatform (dist/extensions/copilot/runtime-artifact.mjs:13:18)
+```
+
+## 5. Alpine (musl), node:24-alpine, the plugins' functions called directly, normal DNS
+
+```text
+copilot copilot-sdk:linuxmusl-x64:dist/index.js -> @microsoft/copilot-sdk-linuxmusl-x64/prebuilds/linuxmusl-x64/copilot-runtime | validates: true
+  excludeNetwork during each report: ["fs-safe false","OpenClaw true","OpenClaw true"]
+matrix before: matrix-sdk-crypto.linux-x64-musl.node (16)
+matrix after:  matrix-sdk-crypto.linux-x64-musl.node (15994944)
+matrix native call: function
+  excludeNetwork during each report: ["OpenClaw true","matrix-sdk-crypto-nodejs true","matrix-sdk-crypto-nodejs true"] | setting afterwards: false
+node v24.24.0 glibc: none
+```
