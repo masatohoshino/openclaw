@@ -1,0 +1,82 @@
+# Before
+
+OpenClaw main f4e396bbe91, built from source, Node 24.24.0, Linux x64, one run each. The DNS server never
+answers, and the resolver gives up after one second and one try (options timeout:1 attempts:1).
+"[spy]" lines come from a preload that logs every process.report.getReport() call: time taken, the excludeNetwork
+setting during the call, and the caller (first three frames, file names without their build hash). "main-thread stall"
+lines are the Gateway's own log; two of its monitors can report the same stall. Times are UTC.
+The hosts file in these containers has no entry for loopback addresses, so a loopback peer needs a reverse
+lookup like a remote one. Reports built by @openclaw/fs-safe in the Gateway (1 to 11 ms, on both sides) are left out.
+
+## 1. Matrix: first encrypted image, Gateway process
+
+openclaw qa matrix --provider-mode mock-openai --scenario matrix-e2ee-media-image (passes on both sides)
+
+```text
+[spy] 07:33:57.217Z start v24.24.0 /proc/self/maps: readable 8097 bytes
+[spy] 07:36:03.161Z getReport 4053.4ms excludeNetwork=false isMuslRuntime (dist/extensions/matrix/deps.mjs:38:39) < resolveMatrixCryptoNativeBindingFilename (dist/extensions/matrix/deps.mjs:47:70) < resolveMatrixCryptoNativeBindingPath (dist/extensions/matrix/deps.mjs:61:19)
+[spy] 07:36:07.211Z getReport 4048.0ms excludeNetwork=false isMusl (@matrix-org/matrix-sdk-crypto-nodejs/index.js:26:52) < Object.<anonymous> (@matrix-org/matrix-sdk-crypto-nodejs/index.js:169:13) < Module._compile (node:internal/modules/cjs/loader:1941:14)
+07:36:07.217 [event-loop] main-thread stall: elapsedMs=7217 task=unattributed
+```
+
+## 2. Copilot: one ordinary message
+
+Gateway RPC "agent" on the Copilot runtime. A custom provider points to a scripted model that answers
+"SCRIPTED REPLY", which arrives on both sides.
+
+```text
+[spy] 09:46:12.364Z start v24.24.0 /proc/self/maps: readable 8144 bytes
+[spy] 09:46:33.277Z getReport 5084.0ms excludeNetwork=false isMusl (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:160:34) < getRuntimePlatform (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:163:86) < ensureRuntimeBundle (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:185:40)
+[spy] 09:46:33.277Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+09:46:33.292 [event-loop] main-thread stall: elapsedMs=3292 task=unattributed
+```
+
+## 3. Copilot: setup verification
+
+Gateway RPC openclaw.setup.verify. A local server answers only the account lookup; no Copilot API is served, so the
+model turn times out on both sides.
+
+```text
+[spy] 07:32:28.484Z start v24.24.0 /proc/self/maps: readable 8134 bytes
+[spy] 07:32:40.605Z getReport 3059.4ms excludeNetwork=false isMusl (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:160:34) < getRuntimePlatform (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:163:86) < ensureRuntimeBundle (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:185:40)
+[spy] 07:32:40.606Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+[spy] 07:32:47.454Z getReport 5076.3ms excludeNetwork=false isMusl (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:160:34) < getRuntimePlatform (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:163:86) < ensureRuntimeBundle (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:185:40)
+[spy] 07:32:47.454Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+07:32:47.468 [event-loop] main-thread stall: elapsedMs=5077 task="plugin:copilot" taskMs=5077
+07:32:47.468 [event-loop] main-thread stall: elapsedMs=5114 task=unattributed
+[spy] 07:33:00.290Z getReport 5079.3ms excludeNetwork=false runtimePlatform (dist/extensions/copilot/runtime-artifact.mjs:12:34) < Module.captureCopilotRuntimeArtifact (dist/extensions/copilot/runtime-artifact.mjs:28:19) < async Object.acquire (dist/extensions/copilot/runtime.mjs:85:44)
+07:33:00.293 [event-loop] main-thread stall: elapsedMs=5080 task="plugin:copilot" taskMs=5080
+[spy] 07:33:00.600Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+[spy] 07:33:04.727Z getReport 4082.0ms excludeNetwork=false runtimePlatform (dist/extensions/copilot/runtime-artifact.mjs:12:34) < captureCopilotRuntimeArtifact (dist/extensions/copilot/runtime-artifact.mjs:28:19) < async validateCopilotRuntimeArtifact (dist/extensions/copilot/runtime-artifact.mjs:49:19)
+07:33:04.729 [event-loop] main-thread stall: elapsedMs=4082 task="plugin:copilot" taskMs=4082
+```
+
+## 4. The same, with /proc/self/maps unreadable (Landlock, EACCES)
+
+```text
+[spy] 07:32:28.380Z start v24.24.0 /proc/self/maps: EACCES
+[spy] 07:32:40.618Z getReport 3059.7ms excludeNetwork=false isMusl (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:160:34) < getRuntimePlatform (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:163:86) < ensureRuntimeBundle (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:185:40)
+[spy] 07:32:40.619Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+07:32:40.730 [event-loop] main-thread stall: elapsedMs=3061 task="plugin:copilot" taskMs=3061
+07:32:40.730 [event-loop] main-thread stall: elapsedMs=3154 task=unattributed
+[spy] 07:32:47.528Z getReport 5078.3ms excludeNetwork=false isMusl (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:160:34) < getRuntimePlatform (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:163:86) < ensureRuntimeBundle (@microsoft/copilot-sdk/dist/runtimeArtifacts.js:185:40)
+[spy] 07:32:47.528Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+07:32:47.543 [event-loop] main-thread stall: elapsedMs=5079 task="plugin:copilot" taskMs=5079
+[spy] 07:33:00.365Z getReport 5074.8ms excludeNetwork=false runtimePlatform (dist/extensions/copilot/runtime-artifact.mjs:12:34) < Module.captureCopilotRuntimeArtifact (dist/extensions/copilot/runtime-artifact.mjs:28:19) < async Object.acquire (dist/extensions/copilot/runtime.mjs:85:44)
+07:33:00.368 [event-loop] main-thread stall: elapsedMs=5075 task="plugin:copilot" taskMs=5075
+[spy] 07:33:00.600Z spawn @microsoft/copilot-sdk-linux-x64/copilot-runtime
+[spy] 07:33:04.727Z getReport 4077.1ms excludeNetwork=false runtimePlatform (dist/extensions/copilot/runtime-artifact.mjs:12:34) < captureCopilotRuntimeArtifact (dist/extensions/copilot/runtime-artifact.mjs:28:19) < async validateCopilotRuntimeArtifact (dist/extensions/copilot/runtime-artifact.mjs:49:19)
+07:33:04.728 [event-loop] main-thread stall: elapsedMs=4077 task="plugin:copilot" taskMs=4077
+```
+
+## 5. Alpine (musl), node:24-alpine, the plugins' functions called directly, normal DNS
+
+```text
+copilot copilot-sdk:linuxmusl-x64:dist/index.js -> @microsoft/copilot-sdk-linuxmusl-x64/prebuilds/linuxmusl-x64/copilot-runtime | validates: true
+  excludeNetwork during each report: ["fs-safe false","OpenClaw false","OpenClaw false"]
+matrix before: matrix-sdk-crypto.linux-x64-musl.node (16)
+matrix after:  matrix-sdk-crypto.linux-x64-musl.node (15994944)
+matrix native call: function
+  excludeNetwork during each report: ["OpenClaw false","matrix-sdk-crypto-nodejs false","matrix-sdk-crypto-nodejs false"] | setting afterwards: false
+node v24.24.0 glibc: none
+```
