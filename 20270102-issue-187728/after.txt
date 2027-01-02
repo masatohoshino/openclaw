@@ -1,0 +1,76 @@
+AFTER: this change at 3eb7b946c3af2c084d1e544a6f9e5e4fb169a825 (parent 7091441cc5ebcf64d9e002dc2ecffeb6410f9e74), built with `pnpm build`
+Linux, Node 24, isolated loopback Gateways, each with a temporary state directory and a synthetic token.
+
+1. Real model (anthropic/claude-haiku-5-5), new session
+
+$ openclaw agent --agent main --message "I need a banner color, red or blue. It has to be my choice, so check with me before you go on."
+exit=0 elapsed=6.9s
+Which banner color do you want, red or blue? I won't make any changes until you choose.
+
+  session transcript: the model called ask_user and received
+  "ask_user cannot ask on this turn: this channel or client has no question input. Ask the question in your reply instead."
+
+$ openclaw agent --agent main --message "Use ask_user with a 30 second timeout to ask me whether the banner should be red or blue. Do not pick one yourself." --json
+exit=0 elapsed=7.3s
+payloads: ["I couldn't use the question tool in this channel, so I'm asking here: should the banner be **red** or **blue**? I won't pick one for you. ..."]
+
+Then, in the same session as the first command:
+$ openclaw agent --agent main --message "Blue."
+exit=0 elapsed=25.8s
+The banner color is set to blue. ...
+
+2. Scripted model that calls ask_user (30 s timeout) whenever the turn lets it
+
+$ openclaw agent --agent main --session-key agent:main:<case> --message "Pick a color for the banner." [--json]
+
+case                                          output   exit  elapsed  reply
+new session                                   text     0     11.1 s   Which color should the banner have: Red or Blue?
+new session                                   --json   0     10.3 s   Which color should the banner have: Red or Blue?
+session used in the Control UI (browser)      text     0     10.6 s   Which color should the banner have: Red or Blue?
+session used in the Control UI (browser)      --json   0     10.4 s   Which color should the banner have: Red or Blue?
+session used through the ACP bridge           text     0     3.5 s    Which color should the banner have: Red or Blue?
+session used through the ACP bridge           --json   0     3.1 s    Which color should the banner have: Red or Blue?
+
+Tool result the model received: ask_user cannot ask on this turn: this channel or client has no question input. Ask the question in your reply instead.
+
+3. A session that remembers a real Telegram group, scripted model
+   (a second bot mentioned the bot there first)
+
+$ openclaw agent --agent main --session-key <the group's session> --message "Pick a color for the banner."
+in the group: "Which color should the banner have?"  buttons: Red, Blue, Other…
+answered Red through the Gateway (question.resolve)
+exit=0 elapsed=5.4s  printed: You chose Red.
+in the group: the question is marked "Answered: Red"
+
+The same command after a turn from the Control UI in a browser in that session: the same, 5.3 s
+
+ACP turn in that session                         0.4 s  the client gets: Which color should the banner have: Red or Blue?   in the group: nothing
+ACP turn with _meta.deliver=true                 0.3 s  the client gets: Which color should the banner have: Red or Blue?   in the group: the same text, no buttons
+another client that sends no-question-input
+  itself on an agent call                        0.6 s  the client gets: Which color should the banner have: Red or Blue?   in the group: nothing
+
+A session that remembers Telegram but no chat to write to
+$ openclaw agent ... --message "Pick a color for the banner."
+exit=0 elapsed=1.0s  printed: Which color should the banner have: Red or Blue?   in the group: nothing
+
+4. --deliver to the same Telegram group, scripted model
+
+$ openclaw agent --agent main --message "Pick a color for the banner." --deliver --reply-channel telegram --reply-to <test group> --json
+in the group: "Which color should the banner have?"  buttons: Red, Blue, Other…
+answered Red through the Gateway (question.resolve)
+exit=0 elapsed=10.0s  reply: "You chose Red."  delivery: sent
+
+5. Neighboring cases, scripted model
+
+Control UI open on the session (browser)             no panel; the question appears in the chat as the agent's reply, and the command prints it
+message sent while another client's run is active    exit 0  41.6 s  Which color should the banner have: Red or Blue?  (it waited for that run to end)
+secrets tool, action request (30 s timeout)          exit 0  33.8 s  No credential arrived  (unchanged)
+question in the turn resumed after sessions_yield    exit 0  51.0 s  No answer arrived, so I will use Blue.  (unchanged)
+--local                                              exit 0   8.9 s  ask_user fails at once (no Gateway), no wait  (unchanged)
+
+6. The same command with an older Gateway, 2026.12.27: as before this change, in every case
+
+new session                                          No answer arrived, so I will use Blue.  (46.7 s; main's command 46.6 s)
+the Telegram group's session                         question with buttons in the group, answered Red, printed: You chose Red. (5.4 s)
+the same after a turn from the Control UI            the same (5.5 s)
+ACP turn, with and without _meta.deliver             Which color should the banner have: Red or Blue?
